@@ -1,32 +1,32 @@
-# TASKS.md — Phase 1: Discovery & Planning
+# TASKS.md — "When Everything Blooms" (codename Isla)
 
-Backend: sequential subagents (agent teams and workflows are not enabled in this environment). Each agent writes only its own file under `.claude/council/sessions/<session>/deliberation/`.
+Backend: sequential subagents (agent teams and workflows are not enabled here). One writer per file per round.
 
-| Studio role | Agent (model) | Phase 1 assignment | Status |
+## Phase 1: Discovery & Planning — status: complete pending Sensei's answers
+| Studio role | Agent (model) | Owns | Status |
 |---|---|---|---|
-| Chief Architect | Claude Opus (main) | Asset audit, interview, delegation, synthesis, final docs | in progress |
-| Asset Specialist | Chief Architect | ASSETS.md | done |
-| Research Agent | Scout (sonnet) | Design study of Stardew Valley, Fields of Mistria and peers: loops, pacing, what to borrow and avoid | R1 ✓ R2 ✓ R3 running |
-| World Designer + Creative Writer | general-purpose (opus) | 3 original concepts (different cultural identities), island layout, mystery spine | R1 ✓ R2 ✓ R3 running |
-| Game Designer + UI/UX | Advocate (opus) | Core loop, day structure, player journey, dual PC/touch input | R1 ✓ R2 ✓ R3 running |
-| Graphics Engineer / Art Director | Artisan (opus) | Art direction, palette/lighting unification, camera, asset gap strategy | R1 ✓ R2 ✓ R3 running |
-| Technical Architect / Gameplay Eng | Architect (opus) | Stack, systems architecture, save/load, data model, performance | R1 ✓ R2 ✓ R3 running |
-| Project Manager | Strategist (sonnet) | MVP cut line, phased roadmap with testable milestones | R1 ✓ R2 ✓ R3 running |
-| QA / Risk | Skeptic (opus) | Failure modes, scope risks, test strategy, concept validation | R1 ✓ R2 ✓ R3 running |
+| Chief Architect, Asset Specialist | Claude Opus (main) | ASSETS.md, DECISIONS.md, TASKS.md, CHANGELOG.md, CLAUDE.md, rulings v1–v3, GDD doc | done |
+| Research | Scout (Sonnet) | docs/research/REFERENCE_GAMES.md (Parts 1–2) | done |
+| World Designer, Writer | general (Opus) | docs/design/WORLD.md | done (v2) |
+| Game Designer, UI/UX | Advocate (Opus) | GAME_DESIGN.md | done (v2) |
+| Art Director, Graphics | Artisan (Opus) | docs/design/ART_DIRECTION.md | done (v2) |
+| Technical Architect | Architect (Opus → Sonnet) | ARCHITECTURE.md | done (v2) |
+| Project Manager | Strategist (Sonnet) | ROADMAP.md (Options A/B/C) | done (v2) |
+| QA, Risk | Skeptic (Opus) | TESTING.md, LICENSES.md, v2 review | done (v2) |
+| Independent reviewer | Craftsman (Sonnet) | read-only cross-doc review (R3) | done |
+| Integration | general (Sonnet) | applies rulings-v3 fixes across docs | done (see integration-log.md) |
 
-## Round 3 document ownership (one writer per file)
-| File | Owner |
-|---|---|
-| ARCHITECTURE.md | Architect |
-| GAME_DESIGN.md | Advocate |
-| docs/design/WORLD.md | World Designer |
-| docs/design/ART_DIRECTION.md | Artisan |
-| ROADMAP.md | Strategist |
-| TESTING.md, LICENSES.md | Skeptic |
-| docs/research/REFERENCE_GAMES.md | Scout |
-| DECISIONS.md, TASKS.md, CHANGELOG.md, CLAUDE.md, ASSETS.md | Chief Architect |
+## Owner inputs needed (see the GDD "Decisions needed from you")
+- Week 1: licence sources for nature, castle-low-poly, beach-2, noel, construction, golf (S4).
+- Week 2: character look (S2), camera angle (S1 screenshots 20/25/30°), playtester list incl. an iPhone.
+- Before week 4: season model ceiling (D-029), tone (Tamsin, Wyn), jar vs frost beds, opportunities O1–O6, cast size, finale in view.
+- Week 6–8 (G2): scope Option A/B/C; name/brand.
 
-## Owner inputs needed (blocking)
-- Choose a concept (D-009).
-- Licence sources for the 12 packs (S4 / LICENSES.md).
-- Pick the camera after S1 screenshots (D-011).
+## Phase 2 (starts after the week-1 inputs): spikes S1–S4 → G0
+| Task | Owner | Exit check |
+|---|---|---|
+| Repo scaffold, deploy (unlisted `beta` channel, noindex) | Architect | live private link with build stamp |
+| S1 render/perf on full 80×64 greybox, perspective, held edge, jar emitter | Architect + Artisan | ARCHITECTURE §22 pass table |
+| S2 character kit + expression set | Artisan | Sensei picks look |
+| S3 touch controls (≥5 testers at PT0) | Advocate | ≤1 wrong-tile action per tester |
+| S4 licence ledger | Skeptic + Sensei | first-slice packs VERIFIED |

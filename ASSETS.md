@@ -20,7 +20,7 @@ Visual reference: one labelled contact sheet per pack in `docs/reference/contact
 | **nature** | 72 | 900 | ~1 u ≈ 1 m | ★★★★★ | Backbone: trees (incl. orange autumn trees, bare trees, snowy pines 10–12), grass, flowers, rocks, logs, potted plants, overgrown **plant-ruins** |
 | **beach-2** | 77 | 1,800 | ~1 m | ★★★★★ | Coast: 13 palms, boats/rowboat/raft/sailboat, docks, cabins on stilts, **2 market shops**, coral, seaweed, fishing rods & floats, buoys, picnic tables |
 | **castle-low-poly** | 44 | 2,600 | ~1 m | ★★★★ | **Village houses** (blue/red roof, single and packs), windmills (animated), fountain, lanterns, braziers, flags, watchtowers, walls as old ruins. Weapons/sieges are off-theme. |
-| **noel** | 99 | 1,200 | ~1 m | ★★★★ | **Winter season set**: snowy pines/rocks/logs/bushes, chalets, ice caves/pillars (a frozen mystery area?), sleds, snowmen, gifts, string lights (also usable for festivals) |
+| **noel** | 99 | 1,200 | ~1 m | ★★★★★ (core, D-028) | **Winter region / winter season set**: snowy pines/rocks/logs/bushes, chalets, ice caves/pillars (a frozen mystery area?), sleds, snowmen, gifts, string lights (also usable for festivals) |
 | **golf** | 97 | 740 | ~1 m | ★★★ | 78 modular **grass-on-earth blocks**: reusable as terraced cliffs, plateaus and raised garden beds once flags/holes are hidden. Wooden fences, flowery arches, orange cottage towers, windmills. |
 | **medieval-dungeon** | 23 | 800 | ~1 m | ★★★ | **Hidden ruins / caves**: walls, columns, door frame, urns, barrels, chests (animated lid), chains, torches. Traps work as puzzle mechanisms. |
 | **construction** | 49 | 1,070 | real-size, small (0.1–0.5 m tools) | ★★★ | **Player tools** (axe, shovel, hammer, saw, wheelbarrow, ladder), building-site props for restoration projects (bricks, cement bags, planks, pallets). Container/power tools are off-theme. |
@@ -38,9 +38,9 @@ windmill, windmill-02 (blades) · fortune-wheel · slot-machine-02 · outboard-0
 
 | Priority | Missing | Notes / options |
 |---|---|---|
-| **Critical** | Player character and villagers (rigged, walk/idle/tool animations) | None in the packs. Options: procedural rig-less characters in code (as Pocket World's `makeCharacter()` does), a CC0 rigged low-poly base, or AI 3D generation (Higgsfield `generate_3d` is connected). |
+| **Critical** | Player character and villagers (rigged, walk/idle/tool animations) | None in the packs. Decided (D-013): procedural skinned chibi kit built in code; a CC0 rigged base only as a licence-verified fallback; no AI-generated characters. |
 | **Critical** | Crops and growth stages (seed→sprout→mature→harvest) | None. Low-poly crops are simple enough to generate procedurally, matching the palette. |
-| **Critical** | Terrain: ground tiles, tilled soil, sand, water, cliffs, paths | Golf blocks cover cliffs. Ground, soil, sand and water should be procedural (tile mesh + shader), which also enables season tinting. |
+| **Critical** | Terrain: ground tiles, tilled soil, sand, water, cliffs, paths | All procedural (tile mesh + shader, D-018), which also enables per-region season tinting. Golf blocks only as props where they fit the grid. |
 | High | Farm animals and pets | Only penguins (noel). |
 | High | Watering can, hoe, fishing gear, fish | Shovel/axe/hammer exist; fishing rods exist (beach). |
 | High | House interior furniture and decor | Only benches, tables, barrels, chests, planters. Decoration is a core loop, so this needs a plan. |
@@ -69,7 +69,7 @@ windmill, windmill-02 (blades) · fortune-wheel · slot-machine-02 · outboard-0
 
 ## 7. Integration rules (binding)
 
-- Assets stay outside `src/`. Only a curated subset is copied into `public/models/<pack>/` by a script, with a generated `asset-manifest.json` (id, path, pack, scale, footprint, tags, collision type, season variants).
+- Assets stay outside `src/`. Only a curated subset is bundled into `public/assets/` by the pipeline (ARCHITECTURE.md §14) by a script, with a generated `asset-manifest.json` (id, path, pack, scale, footprint, tags, collision type, season variants).
 - Load with `GLTFLoader` + `DRACOLoader`; clone from a cache; instance repeated props (`InstancedMesh`) where possible.
 - Every placed object declares a **footprint in tiles** for placement and collision.
-- Excluded by default: cardboard, fall-guys, casino money/slots, street vehicles/signs, construction power tools/container, castle weapons/siege. Any exception is logged in `DECISIONS.md`.
+- Excluded from shipping: cardboard and fall-guys packs (whole). Casino: dice, cards and fortune wheel are festival props only with Sensei's sign-off; money and slots are excluded. Excluded by default: street vehicles/signs, construction power tools/container, castle weapons/siege. Any exception is logged in `DECISIONS.md` (D-028).

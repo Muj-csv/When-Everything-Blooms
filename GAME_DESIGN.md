@@ -1,300 +1,339 @@
-# GAME_DESIGN.md: Isla design source of truth
+# GAME_DESIGN.md: When Everything Blooms (codename Isla)
 
-Owner: Advocate (Game Designer + UI/UX). Status: **Phase 1 proposal to Sensei**; no production code. Binding: `CLAUDE.md`, rulings R-01–R-12.
-Scope: this file is **concept-agnostic**. It says "the island", "the restoration ledger", "the mystery", "the home".
-Names, places, culture, story and the specific first restoration live in `docs/design/WORLD.md`. Pasintabi, the recommended
-concept, appears here only as a labelled *example*. Research evidence lives in `docs/research/REFERENCE_GAMES.md`.
-All numbers are **tuning values in data tables**, not constants. Playtests change them.
+Owner: Advocate (Game Designer + UI/UX). Status: **Phase 1, rewritten for Sensei's final direction** (`docs/brief/03-final-creative-direction.md`). Binding: `CLAUDE.md`, `rulings-v2.md` (V-01…V-11).
+This file owns **systems, rules, numbers, UI and the first-30-minutes script**. Names, lore, places, inhabitants, creatures, festivals and memory objects live in `docs/design/WORLD.md`; region IDs here are the V-07 placeholders (`hub`, `spring`, `summer-coast`, `autumn`, `winter`, `observatory`, `sanctuary`).
+All numbers are **tuning values in data tables**, not constants. Crop stage counts live **only here** (§6); ART_DIRECTION and ROADMAP reference them.
 
-## 1. Vision
-A forgotten island comes back to life **by your own hands**. Each place you restore shows you something it remembers,
-so the mystery of the island arrives as a reward for your work. The days are calm, the evenings are curious, and
-a session fits ten minutes on a phone in bed as well as an hour at a desk.
+## 1. Vision, pillars and design tests
 
-### Design pillars
-1. **Bring it back by hand.** Restoration is physical, visible and player-driven: materials go in, the world changes
-   on screen. Nothing fixes itself without the player's work.
-2. **Every restoration remembers.** Each completed project gives a short memory. The mystery is told through places
-   and objects, never through walls of text.
-3. **Calm days, curious nights.** No pressure, no failure. Daylight is for tending; evening has its own small purpose.
-4. **Point at the thing.** One input model: you point at what you care about and the character does the sensible
-   thing. Phone and PC are equal, neither is a port.
-5. **A good ten minutes.** Every session can end at a satisfying point. Stop, close the tab, lose nothing.
+An ordinary newcomer arrives on an island whose seasons have stopped. Each region is held in one moment of the year. By tending, mending and befriending, the player lets the year grow back, one season at a time, and learns, without being told, what "blooming" really means. Players find it for its beauty, stay for its world, remember it for how it made them feel.
 
-### Anti-pillars: Isla never has
-- Combat, health bars, or anything that can kill the player or a crop.
-- Fail states: failed quests, quest timers, lost items, coin penalties, fainting punishments.
-- Hidden timers, or anything that expires because the player didn't know about it.
-- Real-time-clock gating: no events tied to the device date, no daily-login rewards, no FOMO events, no growth
-  while the game is closed.
-- Paying coins to skip restoration. Restoration costs effort and materials, never money.
-- Monetisation that touches gameplay; reflex- or precision-gated progression.
-- Blocking tutorials, text walls, or "press X to continue" lessons. Teach by doing.
-- Auto-actions that destroy the player's work (auto-tool never touches a planted tile, a placed object or a restored structure).
+**Pillars**
+1. **Bring it back by hand.** Restoration is physical and visible: materials go in, the world changes on screen. Nothing fixes itself.
+2. **Every place remembers.** Restorations and discoveries give short memories. The story is told by places and objects, never by text walls.
+3. **Calm days, curious nights.** No pressure, no failure. Daylight is for tending; dusk and night are for wonder.
+4. **Weather you can carry.** The signature verb: bottle a little of a held season and use it somewhere else (§5).
+5. **Point at the thing.** One input model on phone and PC: point at what you care about, the character does the sensible thing.
+6. **A good ten minutes.** Every session can end at a satisfying point. Close the tab, lose nothing.
 
-Research basis (paraphrased; see `REFERENCE_GAMES.md`): visible, optional, forgiving pressure is accepted; hidden or
-wall-clock pressure draws the strongest backlash. Self-repairing restoration reads as passive; staged, material-driven
-projects with a visible payoff are the open gap Isla aims at.
+**Anti-pillars: the game never has** combat or health; crop death; fail states (failed quests, timers, lost items, coin penalties, fainting); hidden timers or missable-forever content; real-clock gating (device date, daily login, FOMO, growth while closed); coins buying restoration, friendship, memories or festival access; monetisation that touches play; reflex-gated progress; blocking tutorials; auto-actions that destroy player work (auto-tool never touches a planted tile, placed object or restored structure). Romance is out of scope (S).
+
+**Design tests** (Sensei: "Farming teaches players to nurture. Restoration teaches them to heal. Relationships teach them to care. The narrative teaches them to embrace change."). Every system proposal names the test it serves and must pass T0 plus its own line; a system that serves no test is cut.
+
+| Test | Owner system | Passes if… | Fails if… |
+|---|---|---|---|
+| T0 Respect | all | It respects time, rewards curiosity, makes experiments cheap and reversible, adds no pressure. | It needs a wiki, punishes absence, or hides a deadline. |
+| T1 Nurture | farming, jars, creatures | Attention and patience are rewarded; neglect only **pauses** things. | Optimal play becomes a spreadsheet, or anything withers. |
+| T2 Heal | restoration, memories | The change is visible, permanent, made by the player's effort, and gives a memory. | It is bought, automatic, or invisible. |
+| T3 Care | friendship, festivals | Progress means **knowing** someone and showing up; their life goes on without you. | Friendship is bought with gifts, decays, or NPCs only serve the player. |
+| T4 Change | seasons, narrative | Something changes for good, and the game honours what came before. | Change reads as loss or failure, or nothing ever really changes. |
+| T5 Bloom | all | It adds to a larger sense of growth and discovery (Sensei §18). | It is a side activity that leads nowhere. |
 
 ## 2. Core loop at three timescales
 
 | Timescale | Loop | Purpose |
 |---|---|---|
 | Moment (seconds) | **Point → Act → Feel → Collect** | Every action gives readable feedback in ≤ 2 s. |
-| Day (one in-game day, ~10–12 real min) | **Wake → Tend → Venture → Return → Rest** | The heartbeat: something changed overnight, something waits for tomorrow. |
-| Long-term (days to seasons) | **Notice → Explore → Gather → Farm & craft → Restore → Remember → Unlock** | The spine: the island comes back, area by area. |
+| Day (10 real min) | **Wake → Tend → Venture → Return → Rest** | Something changed overnight; something waits for tomorrow. |
+| Long-term (days → the year) | **Notice → Explore → Gather → Farm & Craft → Restore → Remember → Unlock** (S: preserved) | The island comes back; the year grows back. |
 
-**Moment rules:** the target highlights before anything happens; the character walks there if needed, picks the right
-tool and plays one beat (thunk, leaf burst, soil darkens); drops arc into the player; a "+3 Wood" pill shows.
-Holding repeats the action. Nothing needs timing.
-
-**Day beats:** *Wake* (wake card names one overnight change) · *Tend* (water, harvest, replant, 2–3 min) ·
-*Venture* (gather and explore toward an open restoration) · *Return* (deliver to the ledger, sell surplus) ·
-*Rest* (sleep any time; sleep card shows Today / Tomorrow; autosave).
-
-### Long-term loop (builds on Sensei's sketch: Explore → Gather → Farm & craft → Restore → Unlock)
+**Moment rules:** the target highlights before anything happens; the character walks there, picks the right tool, plays one beat (thunk, leaf burst, soil darkens); drops arc into the player; a "+3 Wood" pill shows. Holding repeats. Nothing needs timing.
+**Day beats:** *Wake* (wake card names one overnight change) · *Tend* (2–3 min) · *Venture* (gather, explore, fill a jar) · *Return* (deliver to the ledger, sell surplus, visit someone) · *Rest* (sleep any time; sleep card shows Today / Tomorrow).
 
 ```mermaid
 flowchart LR
-    N["Notice<br/>a ghost outline of what was here"] --> E["Explore<br/>find the way to it"]
-    E --> G["Gather<br/>wood, stone, fibre, forage"]
-    G --> F["Farm & craft<br/>crops and made materials"]
-    F --> R["Restore<br/>deliver to the ledger; the place changes"]
-    R --> M["Remember<br/>a memory card: the mystery advances"]
-    M --> U["Unlock<br/>path, seed, recipe, resident, comfort"]
+    N["Notice<br/>a ghost outline, a held-season edge, a glint"] --> E["Explore<br/>find the way"]
+    E --> G["Gather<br/>materials, forage, weather in a jar"]
+    G --> F["Farm & Craft<br/>crops and made things"]
+    F --> R["Restore<br/>deliver; the place changes"]
+    R --> M["Remember<br/>a memory: the mystery advances"]
+    M --> U["Unlock<br/>path, seed, jar, inhabitant, a season"]
     U --> N
-    D(("Daily heartbeat:<br/>crops grow overnight")) -. feeds .-> F
-    U -. new seeds and areas .-> D
+    D(("Daily: crops grow overnight")) -. feeds .-> F
+    P(("People: routines, moments")) -. asks for .-> R
 ```
-
-Changes to the sketch: **Notice** starts the loop (a new player needs a visible goal before exploring means anything);
-**Remember** lands the mystery at the moment of greatest satisfaction; **farming** also runs as its own daily clock.
+**Notice** starts the loop (a newcomer needs a visible thing to wonder about); **Remember** lands the mystery at the moment of greatest satisfaction; the biggest **Unlock** is a season returning to the year (§4).
 
 ## 3. Day structure and time rules
 
 | Rule | Value / behaviour |
 |---|---|
 | Day span | 06:00 → 02:00 game time (20 game hours). |
-| Day length | `dayLengthRealMinutes`, a data value. 0.3 ships at **10** (30 real s per game hour); range 10–12. |
-| Day 1 | Starts at **15:00**, so evening → sleep → morning sprouts fit inside the first session. |
-| Clock pauses | Any sheet, card, dialogue or menu; title screen; hidden tab or locked phone. Runs indoors. |
-| Sleep | Bed, any time. "Sleep until morning?" sheet with a Tomorrow preview. Before 18:00 it adds "It's still early." |
-| 00:00 | Soft nudge: world dims slightly, one line ("It's late. Home is that way."), footprints toward home. |
-| 02:00 | Character dozes off wherever they are and wakes at home at 06:00. **No penalty of any kind.** |
-| Overnight | Crops grow, ledger stages advance (Rebuilds), sell box pays out, soil dries. Shown on the wake card. |
-| Pace setting | Normal (data default) / Relaxed (+50 %) in 0.3.1; Timeless (clock moves only when you sleep) later. |
-| Wall clock | Never read. Game time is the only time. Nothing happens while the game is closed. |
+| Day length | `dayLengthRealMinutes = 10` (S) → **30 real s per game hour** (1 game min = 0.5 s). Tuned from playtest bedtime logs. |
+| Pace setting | **Normal** 10 min · **Relaxed** 15 min (0.3.1) · **Timeless** later: the clock moves only when you sleep or choose "Wait until evening" at a bench, so night content stays reachable (D-022). |
+| Day 1 | Starts at **15:00**: arrival, planting, dusk discovery and sleep fit in ~5 real minutes (§14). |
+| Clock pauses | Any sheet, card, dialogue or menu; title; hidden tab or locked phone. Runs indoors. |
+| Sleep | Bed, any time. "Sleep until morning?" sheet with a Tomorrow preview; before 18:00 adds "It's still early." |
+| 00:00 / 02:00 | Soft nudge (world dims, one line, footprints home) / the character dozes off and wakes at home at 06:00. **No penalty.** |
+| Overnight tick | Crops advance (§6), jar effects end at dawn, Rebuild stages advance, sell box pays, soil dries, fill spots refill. All shown on the wake card. |
+| Wall clock | Never read. Nothing happens while the game is closed. |
 
-### Cozy rules
-- **No stamina in 0.3.** Time of day is the only budget. Revisited at the week-6 gate (R-08), only if playtests show
-  "days feel aimless" *and* late bedtimes. The first fix to try is day length or content, not a second limiter.
-- **Crops pause, never die.** An unwatered crop droops slightly and waits. Coming back after a week is a welcome.
-- **No fail states.** Partial deliveries are kept forever. Dropped items never despawn. Nothing expires.
-- **Pause and save anywhere.** Autosave on sleep, on `visibilitychange`/`pagehide`, on area change and every 2 game
-  hours. Resume puts you back mid-day where you were. A small leaf icon shows saving; never a modal.
-- **No real-time-clock gating** (see anti-pillars).
+**Cozy rules.** No stamina in 0.3 (S); time of day is the only budget; revisit only if playtests show a real balance problem, and try day length or content first. Crops pause, never die. Partial deliveries kept forever; drops never despawn; nothing expires. **Saving (V-10):** canonical save on sleep, on restoration completed and on area change; snapshot on `visibilitychange`/`pagehide`. Resume returns you mid-day. A small leaf icon shows saving, never a modal.
 
-## 4. System catalogue
+## 4. Seasons: "the year grows back" (V-02)
 
-| System | Call | Reason |
+**Rules as designed** (the doc is written to V-02):
+
+| Rule | Value / behaviour |
+|---|---|
+| Where time moves | Only the `hub` (farm + settlement) has a calendar. Held regions keep their own frozen hour of light ("held light", ART_DIRECTION.md) and their season never changes; night-only rules (Moonbean, dewlings) apply in the hub only. |
+| Starting year | One season: **the Lean Spring** (season id `leanSpring`), a 7-day loop (`seasonLengthDays = 7`, tune 7–10). After day 7 the wake card says "The Lean Spring again." The repeat is itself a quiet clue. Total days on the island still count up in the Journal, so progress never looks reset. |
+| Releasing a season | Restoring a held region's **ancient landmark** (a large Rebuild, §7) releases its season. Release 1 (`spring`) turns the Lean Spring (`leanSpring`) into full spring (`spring`); releases 2–4 (`summer-coast`, `autumn`, `winter`) each add a season. The calendar grows 1 → 2 → 3 → 4 seasons. |
+| Calendar order | Seasons always run in natural order. **Recommended release order follows the calendar** (spring, summer, autumn, winter), so the year grows like a year; WORLD.md owns the final region order. |
+| What a release changes | (1) the hub calendar gains the season from the next season change; (2) the region starts cycling with the hub calendar; (3) that season's familiar crops reach the seed stall; (4) its festival unlocks (§9); (5) inhabitants' routines and lines gain a seasonal variant; (6) a Year petal fills in the Journal; (7) a release Memory. |
+| Held regions | Always in their season, visitable once their gate opens (WORLD.md): explore, gather, find memories, fill jars. No farming outside the hub in v1. |
+| After release | The region cycles, but each keeps a **fill spot** that holds a little of its old weather, so jars never stop working (T4: honour what came before). |
+| Farm in an unreleased season | Impossible: the hub never enters an unreleased season, and its seeds are not sold. When the calendar moves on, out-of-season familiar crops go **dormant** (pause, curled leaves, "Resting until spring"), never die, and resume when their season returns. |
+| Magical crops | Ignore the calendar; they follow conditions (§6). They carry farming through the single-season opening. |
+| Jars vs seasons | Jars change **conditions** on a few tiles, never the season. You cannot grow a summer crop in spring with a jar. |
+| 0.3 | The Lean Spring only; no season change (V-04: seasons cycling is a Won't). Data is season-aware from day one. |
+
+**Honest evaluation.** Strengths: progress is legible on the calendar itself; it ties to the narrative seed (letting a loved moment end); it gives early builds only one hub season to make. Risks:
+1. **Art load is bigger, not smaller, late in the game.** A released region that cycles needs four looks; 6 regions × 4 seasons = 24 looks. Mitigation: a season is a **layer** (IslaMaterial grade + foliage tint + ground cover + 3–5 swap props), never a re-authored map.
+2. **Identity loss.** The everlasting autumn wood is only autumnal a quarter of the time after release. On theme, but some players will feel it as loss (T4 risk). Keep releases joyful: the region gains life (creatures, inhabitants, new paths), and its fill spot keeps the old weather.
+3. **Opening monotony.** One 7-day loop can feel like a time loop. The first release should land within about 2–3 hub loops; magical crops and jars carry the variety until then.
+4. **Winter last** gives the classic "dead farm season" at the end. Winter needs its own magical crops (frost-loving) and winter-only activities.
+
+**Alternative for Sensei, "anchored regions" (cheaper, same hub rules).** The hub calendar grows exactly as above, but released regions **do not fully cycle**: they keep their home season as their base look and take only a 30–40 % tint of the hub's season, plus seasonal creatures and weather events. Cost: one look per region plus a grade. Loss: a weaker "let it go" payoff. Recommendation: build to V-02; decide at the first release build whether region cycling is affordable, with anchored regions as the fallback.
+
+## 5. Weather jars (V-03): the signature mechanic
+
+A jar bottles a small, local, temporary piece of a region's held weather and lets it out somewhere else.
+
+| Aspect | Rule |
+|---|---|
+| Getting jars | Jars are key items, never bought. The first sits on the cottage shelf (0.3: one jar; see WORLD.md for the object's story). More come only from restoration unlocks. **Max 3 jars** in the whole game. |
+| Filling | Stand at a **fill spot** (one or more per held region, kept after release; in 0.3 the icicle cluster at the rime-line) with an empty jar: Act → 1.5 s fill, the jar changes look. A fill spot gives **one fill per jar per day**; it visibly dims when used and brightens at dawn (readable, not hidden). |
+| Carrying | Empty jars sit in the Bag's key-item strip (no slot cost). A filled jar is a **hotbar choice** (1 slot); same-weather jars stack in one slot (×2). A filled jar keeps its weather indefinitely: no decay. No HUD meter; jar icons differ by **shape and glyph** (snowflake, droplet, sun-ray, swirl), not only colour. |
+| Using | Select the jar, point at a tile: a dashed **footprint preview** (3×3) shows exactly what will change before you commit. Act = uncork (1 s release beat). The jar returns empty. |
+| Duration | Until the next **dawn**, so it lasts through the overnight tick (crops feel it). |
+| Area | 3×3 tiles; one late unlock widens a jar to 5×5 (V-03 range). No global weather control. |
+| Stacking | One weather per tile. Same weather again on a tile: no extra effect, label "Already frost-touched". A different weather on overlapping tiles replaces the older one on those tiles only. No combinations in v1. Max active effects = jars owned (≤3), which also caps particles. |
+| Feedback | Uncork: per-tile tint + one small emitter (V-03 render rule, ≤1 draw per effect inside the ≤6-draw ambient bucket; no full-screen effect on phones). Tile label: "Frost-touched until dawn". Wake card names what it helped. Reduced motion: no particles, a static tile pattern. |
+| Can't fail | Wrong place, wrong crop: nothing bad happens, the label explains ("Turnips don't mind frost"), the jar is spent and refills tomorrow. |
+| Cadence | **One new jar type per build after 0.3**, each adding ONE system connection (V-03). |
+
+**Jar types across the game** (working names; WORLD.md may rename; one primary system each):
+
+| # | Jar (working name) | Filled in | Primary system | Effect |
+|---|---|---|---|---|
+| 1 | **Jar of Rime** (a stilling of rime) | `winter` | Farming | Frost-touched soil: frost-loving crops (Moonbean) grow faster. Later: freezes a still-water tile to walk on (puzzle). |
+| 2 | First Rain | `spring` | Farming | Waters 3×3 until dawn; a rain-loving creature comes out there (see WORLD.md). Lands with or after the `spring` release; before it Hushmeadow gives no rain stilling. |
+| 3 | Warm Haze | `summer-coast` | Exploration | Dries a flooded or muddy path section for the day, opening a shortcut or a hidden spot. |
+| 4 | Shore Wind | `summer-coast` | Puzzles | Turns vanes and chimes, lifts leaf or sand drifts off buried objects (memory finds). |
+| 5 | Autumn Mist | `autumn` | Creatures | Calls a shy creature to the area; mist also shows old footprints that lead to a secret. |
+| 6 | Clear Night | `observatory` | Farming + exploration | Bottled open sky: covered tiles count as "under open sky" (Moonbean under a roof); shows star-lines for observatory puzzles. |
+| 7 | Stillness | `sanctuary` | Narrative only | Not a tool. A jar that holds one moment; the story asks when to open it (World Designer's call). |
+
+**0.3 jar: Jar of Rime, ONE effect (frost-touched soil 3×3 until dawn). Should; cut first (D-020).** It is safe in the cut order: the jar is cut before the second crop, so it never ships without Moonbean. It needs the 0.3 visible held edge to be `winter` (WORLD.md / Chief Architect to confirm); if the edge is another region, the jar is cut, not redesigned. T1: it rewards noticing the frost rim and experimenting; T0: the footprint preview makes the result predictable.
+
+## 6. Farming and crops
+
+**Tile states:** ground → tilled dry → tilled wet → planted (stage n, dry/wet) → ripe → harvested (tilled dry). Tilled soil never reverts or grows weeds; no quality tiers, fertiliser or sprinklers in v1. Extra tile tags: `frost-touched` (natural frost rim beside a `winter` edge, or a Jar of Rime), `covered` (under a canopy, roof or awning; in later builds also rainy/cloudy nights).
+**Growth tick (overnight):** each crop checks its own rule (`advanceWhen`, `bonusWhen` in `CropDef`; ARCHITECTURE adds the fields). Failing the rule = **paused**, never lost.
+
+| | **Turnip** (Must) | **Moonbean** (Should) |
 |---|---|---|
-| Restoration ledger | **v1 (0.3: one Repair)** | The game's identity; must be in the first friend build (R-08). |
-| Farming | **v1 (0.3: 1 crop, 2nd is a Should)** | The daily heartbeat. No quality tiers, fertiliser or sprinklers in v1. |
-| Gathering (trees, rocks, weeds, forage) | **v1 (0.3)** | Feeds restoration; nature and beach assets exist. |
-| Day–night | **v1 (0.3)** | Structures the day; carries night-time mystery cheaply with lighting. |
-| Sell box + seed stall, one currency | **v1 (0.3)** | Minimal economy that keeps seeds flowing. |
-| Memory cards (Remember) | **v1 (0.3: one)** | Delivers the mystery as a reward (R-08). |
-| Onboarding hints (footprints, idle pulse) | **v1 (0.3)** | Teaching by doing, no tutorial screens. |
-| Inspect (one-line observations) | 0.3.1 | Highest mystery value per hour; cheap once the dialogue box exists. |
-| Returning resident (talking villager) | 0.3.1 | Needs dialogue UI + character variant (R-07); proves "people return as the island heals". |
-| Rebuild projects (overnight stages) | 0.3.1 | Morning anticipation; scaffold props exist. |
-| Rain (sun + rain only) | 0.3.1 | Rain waters crops: a gift, never a loss. |
-| Crafting (one workbench, ~8 recipes) | Phase 3 | Recipes unlock by restoring, linking the loops. Largest single add (~8 h). |
-| Night mystery events (a light, a sound) | 0.3.1 | Gives evenings purpose; one light + one Inspect line. |
-| Brush (drag to plant/water many tiles) | later | Delight, not a blocker; tap + hold-to-repeat covers it. |
-| Fishing | later | Must be reflex-free (generous hook window, assist toggle); a full touch design problem. |
-| Outdoor decoration | later | Placement on touch needs its own mode (place, rotate, move, undo). |
-| Seasons | later | Systems are season-aware in data from day one; v1 ships one season. 14-day seasons proposed. |
-| Animals / ambient wildlife | later | No assets or rigs. Ambient wildlife returning after restoration comes first. |
-| Villager friendship, gifting, requests | later | Requests live on the ledger/Journal; no separate quest system. |
-| House interior decoration | later-later | Interior furniture is an asset gap; house upgrades come via restoration. |
-| Stamina / energy | not in v1 | See cozy rules. If ever added: food gives bonuses, never requirements; no fainting. |
-| Combat, crop death, timed quests, daily login, competitive MP, pay-to-skip | **never** | Anti-pillars. |
-| Romance / marriage | not planned | Writing budget beyond solo scope. Sensei's call. |
+| Role | Familiar starter: teaches the loop | First magical crop: teaches "this island is different" |
+| Season | Spring (also autumn, later) | Any: condition-driven |
+| Visual stages (art kit subset) | 0 seed mound · 1 sprout · 2 ripe (3 meshes) | 0 seed mound · 1 sprout · 2 vine · 3 ripe (4 meshes) |
+| Advance rule | +1 stage per night **if watered that day** | +1 stage per night **under open sky**; no watering needed |
+| Bonus | none (frost has no effect: "Turnips don't mind frost") | On **frost-touched** soil: +2 stages that night |
+| Nights to ripe | **2 watered nights** | **3 open-sky nights**; 2 if frost-touched on the first night (or every night on the natural rim) |
+| Paused cue | slight droop, label "Thirsty: waiting for water" | closed bud, label "Can't see the sky" |
+| Seed source / price | Seed stall, **10** coins (starting coins 50) | 4 seeds from the first Repair's unlock (0.3); later the stall at 25 |
+| Sell value (relative) | **25** = 2.5× seed (base unit) | **≈ 3 Turnips (75)**; later also a restoration input |
+| Non-colour cues | mound with dimple → two round leaves → tall leaf fan + bulb shoulder above the soil line, slow bob | mound with a crescent mark → one curled tendril → vine twined on a short stake, pods closed → pods split open with a soft pulse |
+| Auto-tool | ground + seeds → till & plant; dry → water; ripe → harvest; wet → "1 night left" | ground + seeds → till & plant; planted → "Waiting for night sky" (no water verb); ripe → harvest |
 
-## 5. The restoration ledger
+**Readable without colour:** dry soil = cracked-line texture, matte; wet = smooth + sheen + droplet glints; frost-touched = crystal hatch on tile edges + rime sparkle; covered (shown only while Moonbean seeds are held) = dashed roof glyph on the tile. Ripe = tallest silhouette + slow sparkle + bob (reduced motion: static tick glyph). Labels say the rule **before** planting: holding Moonbean seeds over a covered tile reads "Covered: Moonbeans need open sky".
 
-The ledger is the island's to-do list, shown **in the world first** (ghost outlines, scaffolding, material piles) and
-in the Journal second. It lists every known project per area with its stage and what it still needs.
+**Rules for future magical crops**
+1. **One condition each**, readable from the world (sky, frost, mist, tide, sound, a creature nearby) and stated by the highlight label at planting time.
+2. **The baseline grows on ordinary farm tiles** with no jar: conditions speed it up, change its yield or give a variant; they never gate the crop entirely.
+3. Never harmed by any condition; the worst case is a pause.
+4. Season-agnostic (familiar crops follow released seasons; magical crops follow conditions).
+5. A purpose beyond selling: a restoration input, creature food, a festival offering or a jar interaction (T5).
+6. 2–4 stage advances, ≤4 meshes from the crop kit, a silhouette or motion cue unique among crops.
+7. Stays inside ART's per-stage triangle and instancing budget.
 
-**Stages** (every project, data-driven):
+## 7. The restoration ledger
+
+The ledger is the island's to-do list, shown **in the world first** (ghost outlines, material piles, scaffolds) and in the Journal second.
 
 | Stage | World look | Player sees |
 |---|---|---|
 | 1. Overgrown | Ruin, weeds, broken pieces; a faint ghost outline of what stood there | Tap → ledger card with icons and fill |
-| 2. Scaffold (Rebuilds only, 1–3 sub-stages) | Scaffolding, plank piles, tarps from the construction pack | Each delivered stage completes **overnight**; wake card names it |
-| 3. Restored | The finished structure; 4–6 s transformation (dust → settle → shimmer), skippable after 1 s | Remember card, then Unlock |
-| 4. Lived-in | A few days later: light in a window, laundry, birds, a resident | Ambient payoff; no action required |
+| 2. Scaffold (**Rebuilds only**, 1–3 sub-stages) | Scaffolding, plank piles, tarps | Each delivered stage completes **overnight**; wake card names it |
+| 3. Restored | 4–6 s transformation (dust → settle → shimmer), skippable after 1 s | Remember card, then Unlock |
+| 4. Lived-in | Days later: light in a window, a creature, an inhabitant's routine stop | Ambient payoff; no action needed |
 
-**Project types:** **Repair** (one delivery, completes instantly; early and frequent) and **Rebuild** (2–4 staged
-deliveries with overnight progress). Keep 2–3 projects open at once from the first week so the player chooses.
+**Types:** **Repair** = one delivery, **completes instantly** with the transformation moment; no scaffold (V-10, overrides WORLD's scaffold for the first Repair). **Rebuild** = 2–4 staged deliveries with overnight progress. **Landmark** = the big Rebuild in a held region that releases its season (§4). Who works overnight on Rebuilds is WORLD.md's call. Keep 2–3 projects open at once so the player chooses.
+**Inputs:** gathered, grown, found or crafted materials (Phase 3), occasionally a jar effect ("thaw the frozen gate with warm haze"). **Restoration never costs coins, and restoration inputs are never sold in shops** (closes the WORLD shop-item contradiction).
+**Ledger card:** ghost image of the restored state, material icons with have/need fill, Deliver all / Deliver chosen, stage dots. Tapping a material icon highlights where to find it nearby. Partial deliveries are kept.
+**Payoff:** one transformation + one Remember card (≤ 3 lines over a renderer still, replayable from the Journal; it should point at objects already in the world) + one Unlock (path, seed, jar, inhabitant returning, comfort, ambient change, or a season). Tests: T2, T4.
 
-**Inputs:** raw materials (0.3), crafted materials (Phase 3), occasionally a harvest or forage item, and optionally a
-concept-specific gesture before work starts. *Example (Pasintabi):* a hold-to-ask-permission action at an overgrown
-site, rewarded softly and never punished. Restoration never costs coins.
+## 8. Friendship (no romance)
 
-**Ledger card:** ghost image of the restored state, material icons with have/need fill and count, Deliver all / Deliver
-chosen, stage indicator. Tapping a material icon briefly highlights where to get it nearby. Partial deliveries are kept.
+Depth over count: 4–6 core inhabitants for 1.0, introduced one at a time (V-05). Who they are: WORLD.md.
 
-**Payoff per completion:** one transformation + one Remember card (≤ 3 lines over a still from the renderer, CSS tint,
-replayable from the Journal) + one Unlock (new path or area, seed or recipe, returning resident, a comfort such as
-bag space, or an ambient change). Completing an area closes a chapter of the mystery and opens the next path.
-*Example (Pasintabi):* the fog ring around the island thins with each completion (see WORLD.md).
-
-## 6. Farming spec
-
-**Tile states:** farmable ground → tilled dry → tilled wet → planted (stage 0–3, dry or wet) → ready → harvested
-(back to tilled dry). Tilled soil does not revert or grow weeds in v1 (no chores).
-
-**Growth:** a crop advances one stage per night **if watered that day**. Soil dries at dawn. Unwatered = paused,
-never lost. 0.3 crops: *fast* (2 watered nights, seeds 10, sells 25) and, if the Should lands, *slow* (4 watered nights,
-seeds 25, sells 80). All crops carry a season tag in data for later.
-
-**Readable without colour** (each state has a shape, texture or motion cue as well as a colour):
-
-| State | Colour cue | Non-colour cue |
-|---|---|---|
-| Dry soil | lighter | cracked-line texture, matte |
-| Wet soil | darker | smooth texture + specular sheen + a few droplet glints |
-| Growth stage | — | distinct silhouette height and leaf count per stage |
-| Paused (unwatered) | — | slight droop; label reads "Thirsty: waiting for water" |
-| Ready | — | taller silhouette, slow sparkle, gentle bob (static tick glyph under reduced motion) |
-
-**Auto-tool on farm tiles:** ground + seeds held → till and plant in one action · tilled empty → plant if seeds held,
-otherwise a hint · planted dry → water · ready → harvest · planted wet → label shows nights left. Never re-tills a crop.
-
-## 7. Progression and unlock pacing (targets to verify in playtests)
-
-| Window | Target |
+| Aspect | Rule |
 |---|---|
-| **First 30 min** (build 0.3) | Arrive, plant, sleep, see sprouts; first Repair + Remember at 15–20 min; first harvest, sell and replant by ~30 min. See §12. |
-| **First week** (days 1–7, ~1–1.5 h) | Area 1: 3–4 projects (at least 1 Repair, 1 Rebuild, 1 that brings a resident back). A new verb, crop or area every 1–2 in-game days. Crafting unlocked by a restoration. |
-| **First season** (days 1–14, ~3 h, later builds) | Area 1 complete → first mystery chapter closes; area 2 open; 6–8 projects restored; a community gathering as the capstone (concept-specific). |
+| Shown as | A **five-petal bloom** per person in the Journal (no numbers, no hearts). Behind it, points in data. |
+| Grows by | Showing up: the first chat each day (small); helping their **personal project**, which is a ledger entry about something they care about, not a fetch quest (large); a liked gift (medium, once per day); being with them at a festival or Moment. |
+| Gifts | Optional. Each person has a few **loves**, hinted in their own words and recorded in the Journal once heard. Disliked gifts get an honest, kind reaction and **never** cost friendship. Gifts alone cannot fill the last two petals (no buying friendship, T3). |
+| Never | Decay, jealousy, negative points, timed requests, a "best friend" ranking. |
+| Routines | 3–4 anchor places per day, at least one not their workplace; seasonal and arc variants. The Journal's People page fills in **as you observe** ("Mornings: by the well"); no hidden timetable to look up. |
+| Moments (heart-event equivalent) | One per petal. An inhabitant **invites** you ("Come by the old pier some evening"). The invitation sits in the Journal and **waits** until you go; no expiry. Each Moment becomes a Memory. Petals 4–5 also need island progress (a restoration or a released season), so arcs pace with the year, not with gift grinding. |
+| Not only for the player | They talk to each other (ambient two-person exchanges), visit restored places, react to each restoration and season (one line per person per milestone), and change routines as their arc moves. Shops have an **honesty box** when the keeper is away: the stall is never "closed", and the keeper has a life beyond the counter. |
+| Knowing them | Learned facts (loves, worries, routines, history) are listed on their page. Knowledge is the visible progress (T3). |
 
-Pacing rule: early, one completion every 1–2 in-game days; later, every 3–4. Unlocks prefer **new things to do**
-(a verb, a place, a person) over bigger numbers.
+Writing budget per person (solo scope): ~30 rotating daily lines, 5 Moments, ~8 milestone reactions, 1 personal project chain. Not in 0.3 (V-04: talking villagers are Won't).
 
-## 8. Economy sketch
+## 9. Festivals as milestones
 
-- One currency. Earned only through the sell box (pays out overnight, total shown on the wake card). Starting coins: 50.
-- Spent on seeds (0.3); later on comforts and decoration. **Never** required for restoration, never a gate on the mystery.
-- Coins appear in the bag, shop and sell box sheets, **not on the HUD**, so profit stays secondary to restoration.
+| Rule | Behaviour |
+|---|---|
+| Unlock | Each festival is bound to one season and unlocks when that season is released (V-06). Non-season festivals (if WORLD.md adds them for `observatory`/`sanctuary`) unlock by landmark. WORLD.md maps Sensei's seeds to seasons. |
+| First time | A **milestone celebration**: inhabitants invite you after the release, and it **starts the first evening you arrive at the venue**. It cannot be missed. |
+| After that | Yearly on a fixed day of its season, marked on the calendar 2 days ahead. Optional; skipping costs nothing; it returns next year. |
+| Shape | Gathering (each present inhabitant has one festival line) → one **participation** activity (no scores, nothing to lose) → a shared Moment → Memory + keepsake. The clock pauses during the activity; afterwards you walk home and sleep. |
+| Keepsakes | Never "this year only": anything missed is offered again next year. |
+| Cost guard | A festival = one scene dressing + one activity + lines; reuse prop packs (V-09). Tests: T3, T4, T5. |
+
+## 10. Economy and how progress is measured
+
+- One currency. Earned through the sell box (pays overnight, shown on the wake card); the seed stall also buys produce directly at the counter (a counter sale, paid on the spot). Spent on seeds, later comforts and decoration. **Coins appear only in the Bag, shop and sell-box sheets, never on the HUD** (S).
+- Coins never buy restoration, inputs to restoration, jars, friendship, memories or festival access. A player who never sells can still restore everything; a player who only farms is never stuck.
 - Raw materials sell cheaply (wood 2, stone 3) so selling them is possible but rarely wise.
-- Balance target: a player who only farms is never stuck, and a player who never sells can still restore everything.
+- **Progress lives in the Journal**, and the title screen's save summary uses it (not coins):
 
-## 9. Input model: "point at the thing"
+| Measure | Where | Example |
+|---|---|---|
+| The Year | Journal cover: 4 petals fill as seasons return | "1 of 4 seasons" |
+| Restoration ledger | Journal → Island | "3 places restored in the spring meadow" |
+| Memories | Journal → Memories | restoration, discovery, Moment and festival memories, replayable |
+| Friendships | Journal → People | bloom petals + things you know about each person |
+| Discoveries | Journal → Discoveries | crops grown, creatures met, keepsakes found, firsts ("First harvest") |
 
-Gameplay systems receive **intents** only: `Move(dest|dir)`, `Target(entity|tile)`, `Act(target)`, `Repeat`,
-`Inspect(target)`, `SelectSlot(n)`, `Zoom(step)`, `Menu(id)`, `Back`. Devices map into them (Architect owns the layer).
-The target decides the verb; the held item matters only when it is valid on the target. The hotbar holds
-**choices (seeds, items), never tools**.
+## 11. Input: "point at the thing"
+
+Gameplay systems receive **intents** only: `Move(dest|dir)`, `Target(entity|tile)`, `Act(target)`, `Repeat`, `Inspect(target)`, `SelectSlot(n)`, `Zoom(step)`, `Menu(id)`, `Back` (Architect owns the layer). The target decides the verb; the held item matters only when valid on the target. The hotbar holds **choices (seeds, filled jars, items), never tools**.
 
 | Intent | Mouse + keyboard | Touch |
 |---|---|---|
-| Move | WASD / arrows (screen-relative) or click ground (A* path) | Tap ground (A* path, ripple marker); press-and-drag on ground = follow finger; optional virtual stick (setting) |
-| Target | Mouse hover; with keys, nearest valid thing in the facing arc within 1.5 m | Touch-down highlights the thing |
-| Act | Click target (walks there) · E / Space on auto-target | Release on the same target (moved < 10 px) · Action button (bottom-right) |
-| Repeat | Hold click / hold E | Hold on target (toggle mode in settings) |
+| Move | WASD / arrows (screen-relative) or click ground (A* path) | Tap ground (ripple marker); press-and-drag = follow finger; optional virtual stick |
+| Target | Hover; with keys, nearest valid thing in the facing arc within 1.5 m | Touch-down highlights |
+| Act | Click target · E / Space on auto-target | Release on the same target (moved < 10 px) · Action button |
+| Repeat | Hold click / hold E | Hold on target (toggle in settings, 0.3.1) |
 | Inspect (0.3.1) | Right-click · F | Long-press 500 ms |
-| Hotbar | 1–8, mouse wheel | Tap slot; swipe strip to page |
-| Zoom (3 snapped steps) | + / −, Ctrl + wheel | Pinch; + / − buttons in settings |
-| Menu / back | Esc, I, J, M | Menu button; Back on sheet; tap outside |
+| Hotbar · Zoom | 1–8, wheel · + / −, Ctrl + wheel (3 snapped steps) | Tap slot, swipe strip · pinch |
+| Menu / back | Esc, I, J, M | Menu button; Back; tap outside |
 
-**Highlight before commit:** on PC hover is the highlight; on touch the highlight appears on touch-down and the act
-commits on release. Spike S3 (week 3) tests this on friends' phones; if it fails, the fallback is virtual stick +
-facing-tile action. **Camera:** fixed isometric, projection picked by Sensei after spike S1 (R-03), no rotation in
-v1, 3 snapped zoom steps with a viewport-based default (about 10–12 tiles across the narrow axis), soft follow.
-Occlusion per R-04 (player silhouette; dither-fade of occluders if S1 passes). Last-used input wins for glyphs.
+**Unkeep** (WORLD.md) is not Repeat: it is a distinct gesture, a hold on a key-item target only, with a progress ring. **Highlight before commit** (hover on PC; touch-down on phones, commit on release); S3 tests it on friends' phones, fallback = virtual stick + facing-tile action. **Camera:** perspective diorama (V-08), fixed angle, no rotation in v1, 3 snapped zoom steps, default ≈ 10–12 tiles across the narrow axis, soft follow. Occlusion per ARCH/ART; the target ring is always on top (D-021). Jar footprint previews use the same always-on-top ring style. Last-used input wins for glyphs.
 
-## 10. HUD and screen inventory
+## 12. HUD and screen inventory
 
-**HUD** (minimal; the world carries the information):
-
-| Element | Position | Shown | 0.3 |
+| HUD element | Position | Shown | 0.3 |
 |---|---|---|---|
-| Clock pill (sun/moon arc, "Day 2 · 14:20") | top-left | always | yes |
+| Clock pill ("The Lean Spring · Day 2 · 14:20", sun/moon arc) | top-left | always | yes |
 | Save leaf | beside clock | while saving or on failure | yes |
 | Menu button (48 px) | top-right | always | yes |
-| Hotbar (seeds/items) | bottom-centre; PC auto-hides after 6 s idle | always | yes |
-| Action button (64 px) | bottom-right, touch only | when a target is in range | yes |
+| Hotbar (seeds / filled jars / items) | bottom-centre; PC auto-hides after 6 s idle | always | yes |
+| Action button (64 px) | bottom-right, touch only | target in range | yes |
 | Pickup pills (stack of 3) | bottom-left | transient, `aria-live` | yes |
-| World verb label | above target | on highlight | yes |
-| **Never on HUD** | coins, quest tracker, minimap, energy bar | | |
+| World verb label / footprint preview | above / on target | on highlight | yes |
+| **Never on HUD** | coins, quest tracker, minimap, energy bar, friendship meters | | |
 
-**Screens:** Loading (island silhouette progress) · Title (Begin / Continue with save summary; "What's new" line) ·
-Name sheet (one field) · Menu hub (Bag · Journal · Settings; Map later) · Ledger card · Seed stall · Sell box ·
-Sleep sheet → Day-end page → Wake card · Remember card · Settings (text size, reduced motion, controls, graphics,
-audio, save export/import) · Bug-report button + build stamp (in menu) · System cards (no WebGL, slow load, storage
-blocked, save failed, low-fps "Light graphics?"). Later: workbench, chest, dialogue box, map, decoration mode.
-**Sheet rule:** one primary action (filled), one ghost secondary; Esc / Back / tap-outside closes; opening any sheet
-pauses the clock and dims, but keeps, the scene behind it.
+**Screens:** Loading (island silhouette progress) · Title (Begin / Continue with the Journal summary; "What's new" line) · Name sheet · Menu hub (Bag · Journal · Settings; Map later) · Journal (Island, Memories, Discoveries in 0.3; People later) · Ledger card · Seed stall · Sell box · Sleep sheet → Wake card · Remember / Memory card · Settings (text size, reduced motion, controls, graphics override, audio volume when SFX land: Should) · **Credits** (V-09 attributions) · Bug-report button + build stamp · System cards (no WebGL, slow load, storage blocked, save failed). Later: dialogue box, workbench, map, decoration mode.
+**Low FPS:** the quality tier **drops automatically** on sustained low frame rate (D-022, V-10 numbers); no prompt, no toast. Settings → Graphics shows "Auto (lowered for smoothness)" and allows an override.
+**Sheet rule:** one primary action (filled), one ghost secondary; Esc / Back / tap-outside closes; opening any sheet pauses the clock and dims, but keeps, the scene.
 
-## 11. Accessibility baseline
+## 13. Accessibility baseline
 
 | Item | Rule | 0.3 |
 |---|---|---|
-| Text size | 100 / 125 / 150 / 175 %; body ≥ 16 CSS px on phone; all UI in the DOM overlay | proposed Must |
-| Reduced motion | `prefers-reduced-motion` + toggle: no shake, flashes, bobbing; transformation becomes a crossfade | proposed Must |
-| Contrast | HUD text on solid/blurred plates ≥ 4.5:1; UI elements ≥ 3:1; never text straight on the 3D scene | yes |
-| Colour-blind | every state has a non-colour cue (§6); outlines differ by thickness/dash, not hue | yes |
-| Touch / motor | targets ≥ 48 px (44 absolute minimum); no multi-touch required; hold can become toggle | yes / toggle 0.3.1 |
-| Keyboard | whole game playable keyboard-only; visible focus rings; Esc closes top sheet | yes |
-| Screen readers | menus and sheets are real DOM with roles (`dialog`, `tablist`), labelled icon buttons, `aria-live` toasts | yes |
-| Time | clock pauses in all menus; nothing fails from lateness; Relaxed / Timeless pace | pause yes; pace later |
-| Audio | every gameplay sound has a visual cue; captions for mystery sounds | when audio lands |
-| Photosensitivity | no full-screen flashes | yes |
+| Text size | 100 / 125 / 150 / 175 %; body ≥ 16 CSS px on phone; all UI in the DOM overlay | Must |
+| Reduced motion | `prefers-reduced-motion` + toggle: no shake, flashes, bobbing, jar particles; transformation becomes a crossfade | Must |
+| Contrast | text on plates ≥ 4.5:1, UI ≥ 3:1; never text straight on the 3D scene | yes |
+| Colour-blind | every crop, soil, jar and friendship state has a shape, texture, glyph or motion cue (§5, §6) | yes |
+| Touch / motor | targets ≥ 48 px (44 absolute minimum); no multi-touch needed; hold → toggle | yes / toggle 0.3.1 |
+| Keyboard | whole game keyboard-only; visible focus rings; Esc closes top sheet | yes |
+| Screen readers | real DOM sheets with roles (`dialog`, `tablist`), labelled icon buttons, `aria-live` toasts | yes |
+| Time | clock pauses in all menus; nothing fails from lateness; Relaxed / Timeless pace | pause yes; pace 0.3.1+ |
+| Audio / photosensitivity | every sound has a visual cue, captions for mystery sounds; no full-screen flashes | when audio lands / yes |
 
-## 12. First 30 minutes: build 0.3 "First Harvest" (per R-08)
+## 14. First 30 minutes: build 0.3 (V-04 priority order)
 
-Persona: a friend opens the link from a group chat on a mid-range phone, at night, with ~10–15 minutes of
-attention and no farming-sim experience. Secondary: a PC genre veteran who skips text and uses WASD.
-Times assume a 10-min day; game time in brackets. Specific places and the first structure come from WORLD.md.
+Persona: a friend opens the link on a mid-range phone at night, ~10–15 minutes of attention, no farming-sim experience. Secondary: a PC veteran who skips text and uses WASD. Places, the Repair, the discovery object and the held edge come from WORLD.md.
+**Clock maths:** 30 real s = 1 game hour while unpaused; **(P)** = clock paused (cards, sheets). Average player; the last ~7 minutes are buffer for slow readers and wanderers.
 
-| Real time | Beat | What teaches / delights | Feeling |
+| Real time | Game time | Beat (priority served) | Feeling |
 |---|---|---|---|
-| 0:00 | Load (~5 s on 4G target, R-05) → Title: **Begin** is the only button | No account, no permissions | curious |
-| 0:15 | Name sheet, one pre-filled field | | light ownership |
-| 0:30 [D1 15:00] | Arrival in golden light; 2-line letter card with one strange detail (skippable) | Mystery hook in the first minute | intrigued |
-| 0:50 | Glowing footprints toward the home, visible on screen | Movement taught by doing; pulse after 8 s idle | oriented |
-| 1:30 | Overgrowth blocks the door: tap it, pulled by hand, +Fibre | "Tap the thing" learned | competent |
-| 2:15 | Chest inside: tools granted silently; seed pouch on a seeds-only hotbar | No tool switching, ever | delight |
-| 3:00 [~16:30] | Pre-cleared 3×3 plot: tap = till + plant; tap again = water | Hold-to-repeat hint on tile 2 | capable |
-| 5:00 [~17:30] | A ghost outline glows within sight of the plot: the first Repair. Tap → ledger card | Icons + fill; material icon highlights nearby trees/rocks | purpose |
-| 5–8 [18:00+] | Gather a little; dusk, lanterns light near the home | Partial deliveries kept | flow |
-| ~9:00 | Bed → Sleep sheet: "Today: planted 9 seeds. Tomorrow: sprouts." Save leaf | Natural stop point | warm closure |
-| ~9:30 [D2 06:00] | Wake card: "Your seeds sprouted." Sprouts visible; soil dry again | Overnight change = reason to return | anticipation |
-| 10–17 | Water, then gather the rest (e.g. ~8 wood + 4 stone, all within sight) | Costs tuned so this lands by ~17 min | flow |
-| ~17:00 | Deliver → 4–6 s transformation → **Remember card** (still + ~3 lines; last line points at the mystery) | The game's identity, delivered | delight, wonder |
-| ~18:30 | Unlock: a locked place or path now marked; one line hints at "what's next" | Ends on a question | hooked |
-| ~21:00 | Water, sell surplus, sleep | Sell box payout shown tomorrow | calm |
-| ~22:00 [D3 06:00] | Wake card: "Ready to harvest. You earned 24." Harvest pops with an arc | **First Harvest** | pride |
-| 23–30 | Sell, buy seeds at the stall, replant; end-of-build card: "Thanks for playing 0.3" + Report a bug | The loop is complete | ownership |
+| 0:00–0:20 (P) | — | Load (≤ 5 s target, 10 s cap) → Title: **Begin** only → Name sheet, one pre-filled field | curious |
+| 0:20–0:35 (P) | — | Arrival card: 2 lines, one strange detail, skippable | intrigued |
+| 0:35 | D1 15:00 | Clock starts in golden light. Glowing footprints to the home; the **held-region edge** is in view across the farm (1, Notice) | oriented |
+| 1:05 | 16:00 | Overgrowth at the door: tap, pulled by hand, +Fibre. Chest by the door: tools granted silently, 9 Turnip seeds on the hotbar (2) | competent |
+| 1:30–2:15 | 16:50 → 18:20 | 3×3 plot: tap = till + plant, tap = water; hold-to-repeat hint on tile 2 (3) | capable |
+| 2:35–2:50 (P) | 19:00 | Dusk; a ghost outline glows within sight: the first Repair. Tap → ledger card (4) | purpose |
+| 3:20–3:45 (P) | 20:00 | A glint at the held edge, visible only at dusk. Tap → the **discovery object** goes into the Bag as a keepsake + a Memory card (5). Curiosity beat inside 5 min | wonder |
+| 3:45–5:15 | 20:00 → 23:00 | Gather a little near home; partial delivery optional; lanterns light | flow |
+| 5:15–5:30 (P) | 23:00 | Bed → Sleep sheet: "Today: planted 9 Turnips. Tomorrow: sprouts." **Canonical save** (7). (Staying up: nudge at 5:45, doze at 6:45, no penalty) | warm closure |
+| 5:30–5:40 (P) | D2 06:00 | Wake card: "Your Turnips sprouted." Soil dry again | anticipation |
+| 5:40–6:00 | 06:00 → 06:40 | Water 9 tiles | routine |
+| 6:00–9:00 | 06:40 → 12:40 | Gather the rest (~8 wood + 4 stone, all within sight; costs tuned to ~3 min) | flow |
+| 9:00–9:40 (P) | 12:40 | Deliver → **instant Repair** + 4–6 s transformation → **Remember card**, which gives the Day 1 keepsake a second meaning. **Canonical save** (4) | delight |
+| 9:40–10:10 | 12:40 → 13:40 | Unlock: 4 Moonbean seeds inside the restored place + a path marked. The seed label teaches the rule ("Grows on nights under open sky. Frost helps.") (3, Should) | intrigued |
+| 10:10–10:25 | 13:40 → 14:10 | **Jar (Should):** an empty jar waits on the cottage shelf; take it, fill it at the icicle cluster on the rime-line (1.5 s) (6) | curious |
+| 10:25–11:15 | 14:10 → 15:50 | Walk back, preview the 3×3 footprint, uncork: frost spreads; plant 4 Moonbeans in it. **No-jar build:** plant 2 on the natural frost rim and 2 anywhere open | experimenting |
+| 11:15–14:15 | 15:50 → 21:50 | Free time: follow the marked path to its end (a view into the held region, "more next build"), forage, drop spares in the sell box | calm |
+| 14:15–14:30 (P) | 21:50 | Sleep sheet: "Today: restored a place. Tomorrow: Turnips ready." Save | content |
+| 14:30–14:40 (P) | D3 06:00 | Wake card: "Turnips are ready. Frost settled on your Moonbeans. The sell box paid 6." | anticipation |
+| 14:40–15:00 | 06:00 → 06:40 | **First Harvest:** 9 Turnips pop in arcs (hold-to-repeat) (3) | pride |
+| 15:00–15:30 | 06:40 → 07:40 | Walk to the stall | |
+| 15:30–16:00 (P) | 07:40 | Sell sheet, then seed stall: sell 6 (150), buy 9 seeds (90) | ownership |
+| 16:00–16:45 | 07:40 → 09:10 | Replant and water | routine |
+| 16:45–21:15 | 09:10 → 18:10 | Day 3 free play: the fill spot has brightened, refill if you like; the restored place shows its first lived-in change (ambient creature: Could); wander | belonging |
+| 21:15–21:40 (P) | D3 18:10 → D4 06:00 | Sleep sheet → Wake card: "Your Moonbeans are ripe." (frost path: 2 nights; no-jar open-sky Moonbeans are at "vine", ripe on D5) | anticipation |
+| 21:40–22:00 | 06:00 → 06:40 | Harvest glowing Moonbeans: the first magical crop | wonder |
+| 22:00–22:30 | 06:40 → 07:40 | Walk to the stall | |
+| 22:30–23:00 (P) | 07:40 | Sell: one Moonbean ≈ three Turnips. End-of-build card: "Thanks for playing 0.3" · Report a bug · Keep playing | hooked |
+| 23:00–30:00 | — | Buffer for slower players, the no-jar path, portrait play | |
 
-**Alternate paths:** returning player sees **Continue · "Day 2 · Morning · <structure> restored"**; the veteran skips
-cards (Esc), plays WASD + E, and the passive hints never block. Portrait is playable (one zoom step closer,
-full-width sheets); landscape is tuned. **Edge paths:** no WebGL, slow load (Retry after 10 s), storage blocked
-("Progress won't be kept in this mode": Play anyway), save failure (leaf warning, auto-retry), unreachable tap
-(walk to nearest point, marker shakes), bag full (drops stay, glowing), stuck (Menu → Go home, free).
-**Empty states are the instructions:** empty bag "Things you pick up go here"; empty Memories "Restore something to remember it".
-**PT1 check questions:** Did you see the memory? What do you think happened here? When did you go to bed each day?
+**Alternate paths:** returning player sees **Continue · "The Lean Spring · Day 3 · 1 place restored"**; the veteran skips cards (Esc), plays WASD + E, and passive hints never block. Portrait is playable (one zoom step closer, full-width sheets); landscape is tuned. **Edge paths:** no WebGL, slow load (Retry after 10 s), storage blocked ("Progress won't be kept in this mode": Play anyway), save failure (leaf warning, auto-retry), unreachable tap (walk to nearest point, marker shakes), bag full (drops stay, glowing), stuck (Menu → Go home, free), Moonbean under cover (label explains; the bean waits). **Empty states teach:** empty Bag "Things you pick up go here"; empty Memories "Restore something to remember it".
+**PT1 check questions:** What do you think happened here? What did the frost do? When did you go to bed each day? Did anything feel like a chore?
 
-## 13. Open design questions for Sensei
+## 15. System catalogue
 
-1. **Stamina:** OK to ship 0.3 with none and decide at the week-6 gate from playtest evidence? (Recommend: yes.)
-2. **Who finishes Rebuilds overnight:** unseen helpers, returning residents, or the island itself? Shapes the mystery's tone (World Designer proposes per concept).
-3. **Coins off the HUD:** OK to make profit deliberately secondary? (Recommend: yes.)
-4. **Day length:** start 0.3 at 10 min and tune from bedtime logs, or start at 12? (Recommend: 10.)
-5. **Portrait:** playable but landscape-tuned in 0.3, or portrait-first? (Recommend: landscape-tuned.)
-6. **Concept gesture:** should the chosen concept's signature action (e.g. Pasintabi's ask-permission hold) gate restoration, or only reward it? (Recommend: reward only.)
-7. **Romance:** confirm "not planned".
-8. **The Remember beat:** does each memory belong to one person of the island's past, or to the island itself?
+| System | Call | Reason |
+|---|---|---|
+| Hub slice + held-region edge; movement, auto-tool, saving | **0.3 Must** | Priorities 1, 2, 7; the edge is the first Notice. |
+| Farming: Turnip / Moonbean | **0.3 Must / Should** | Priority 3; Moonbean is cut second (D-020). |
+| Restoration ledger: one Repair → Remember | **0.3 Must** | Priority 4; the game's identity. |
+| Discovery: one object + memory | **0.3 Must** | Priority 5; uses the Memory card, no dialogue system. |
+| Weather jar: Jar of Rime, one effect | **0.3 Should** | Priority 6; cut first. |
+| Gathering, day–night, sell box + seed stall, Journal (3 tabs), onboarding hints | **0.3** | Support the loop. |
+| One ambient creature | 0.3 Could | Lived-in payoff only, no behaviour. |
+| Inspect, Relaxed pace, hold-toggle, night mystery light | 0.3.1 | Cheap, high mystery value. |
+| First inhabitant (talking), Rebuilds, second jar | 0.4+ | One new connection per build (V-03). |
+| Friendship petals, Moments, People page | after the first inhabitant | Depth over count (V-05). |
+| Season release + calendar growth | first landmark build | V-02; needs the season layer (§4). |
+| Festivals | with the first release | Milestones, never chores. |
+| Creatures with behaviour | per jar build | Each tied to a jar or a restoration. |
+| Crafting (one workbench, ~8 recipes) | Phase 3 | Recipes unlock by restoring. |
+| Timeless pace; natural rain (waters crops, pauses Moonbeans, never a loss) | later | D-022; weather as a gift. |
+| Brush planting, fishing (reflex-free), decoration, house interiors, customisation | later | Each needs its own touch design or assets. |
+| Stamina | not planned | S; only if playtests show a real problem. |
+| Romance | out of scope | S. |
+| Combat, crop death, timed quests, daily login, competitive MP, pay-to-skip | **never** | Anti-pillars. |
+
+## 16. Open design questions for Sensei
+
+1. **Season model:** confirm V-02 ("the year grows back"), knowing that fully cycling regions roughly quadruple region art late in the game, or pick "anchored regions" (§4) as the cheaper fallback? (Recommend: V-02, decide at the first release build.)
+2. **Release order:** may releases follow the calendar (spring, summer, autumn, winter) so the year grows in order? This makes winter last and needs winter magical crops.
+3. **Theme risk:** "someone loved those moments too much" can make restoring feel like taking something away. Should releases be framed as the held moment being **kept safe** (memory, fill spot) rather than lost? (Recommend: yes; it protects the cozy feel.)
+4. **Friendship display:** a five-petal bloom with no numbers, and gifts that cannot fill the last two petals. OK?
+5. **Moonbean needs no water**, only open sky. Is the contrast with Turnip the right first lesson about magic? (Recommend: yes.)
+6. **Jar limits:** max 3 jars in the whole game, one fill per jar per day. Enough play without micromanagement?
+7. **Solo scope:** 6 regions × full arcs for 4–6 inhabitants × 4+ festivals × 7 jars is a multi-year solo plan. Accept a 1.0 defined as hub + the four season regions, with `observatory` and `sanctuary` as the ending chapters, built last?
+8. **Emotional depth vs cozy:** how heavy may the mystery get (grief, departure)? A line here guides WORLD.md and keeps the tone safe for a friend playing at night.

@@ -1,65 +1,77 @@
-# LICENSES.md — Licence ledger (Isla)
+# LICENSES.md — Licence ledger (When Everything Blooms, codename Isla)
 
-Owner: Skeptic (template); evidence supplied by Sensei. Status today: **every row is UNVERIFIED**. The asset files carry no licence, readme or copyright metadata, so rights cannot be inferred from them.
+Owner: Skeptic (template and checks); evidence supplied by Sensei. Binding: rulings-v2 **V-09**, D-028, ARCHITECTURE §15/§18, TESTING §7.4.
+**Status today: every row is UNVERIFIED.** Sensei states the packs are open-source (D-028). That is recorded here as a claim. The asset files carry no licence, readme or copyright metadata, so a pack becomes VERIFIED only when its source URL and licence text are recorded and checked.
 
-## Rules (R-09, R-10)
-1. **Playtest links stay private/unlisted (with `noindex`) until every pack used in the build is VERIFIED** and S4 is complete (R-09). A web build serves the GLB files to anyone who opens DevTools, so "redistribution in web build" is the column that matters most.
-2. **Assets without a verified licence do not ship in public builds** (R-10). An UNVERIFIED pack may be used in private prototypes only, and it must be swappable.
-3. **Never ship:** the three cardboard box-head characters, anything using the "fall-guys" name, and the quarantined groups: cardboard, fall-guys, casino money/slots, street vehicles/signs, construction power tools/container, castle weapons/siege.
-4. CI fails if a banned name or a quarantined path appears in `dist/`. No pack is added to the manifest until its row says VERIFIED or the build is private.
-5. Any new asset or dependency needs a reason in `DECISIONS.md` and a row here.
+## Why "open-source" is not enough on its own
+Open licences differ, and a public web build triggers most of the differences:
+- **Redistribution:** a web build serves every GLB and texture to anyone with DevTools. "Free for personal use" or "do not redistribute" licences are not open-source and block a public build.
+- **Derivatives:** our pipeline recolours atlases and bakes geometry (ART §8). **No-derivatives (ND)** licences forbid that. **Share-alike (SA)** may bind the remastered files.
+- **Attribution:** CC-BY needs credit in the form the author asks, sometimes per model, not per pack.
+- **Non-commercial (NC):** fine for a free playtest, but it blocks any later paid release without re-licensing.
+- Code (three.js, Draco, Preact, the candy-shop shaders) has its own notice requirements.
+
+## Rules
+1. **Dev previews** may use UNVERIFIED packs. **Public-channel builds** (`main`, `beta`; ARCH §18) ship only packs that are VERIFIED or RESTRICTED-with-limits-met. CI fails a public-channel build if a shipped pack has `licence: null`/`unknown`, an `attributionRequired` pack has no Credits text, or a pack is missing from `credits.json`.
+2. Friend links stay on `beta` with `noindex` until **G5** (ROADMAP §11): this ledger complete for every shipped pack **and** the in-game Credits screen live. A link shared "only with friends" is still public once forwarded; until G5 a missing row means the pack leaves the build, not that the gate is bypassed.
+3. **Excluded whatever the licence:** cardboard (whole pack, incl. the box-head characters); fall-guys (whole pack, and the name appears nowhere in code, data or `dist/`); casino money and slot machines; street vehicles, signs and barriers; noel ski, slalom, road-barrier and warning-sign props and penguins; castle weapons, siege and archery; construction power tools and container; anything with a logo. CI greps `dist/` for banned names.
+4. **Festival-only with Sensei's sign-off:** casino **dice, cards, fortune wheel** (curation `approved: true` plus a DECISIONS.md entry; CI fails a casino-tagged model without it); noel gifts and baubles (recoloured, festival only). The casino row must still be VERIFIED before any signed-off prop ships.
+5. **noel is a core pack** (winter region and the 0.3 held edge).
+6. **Credits text is generated, not hand-edited:** `tools/licences` parses the ledger table below (keep the column names stable) into the manifest (`licence`, `sourceUrl`, `attribution`, `attributionRequired`) and `src/data/credits.json`. The Credits screen renders that file from the title screen and pause menu.
+7. Any new asset, font, sound or runtime library needs a reason in `DECISIONS.md` and a row here before it is used.
 
 ## Status values
-- **UNVERIFIED:** no evidence yet.
-- **PENDING:** evidence supplied, being checked.
-- **VERIFIED:** licence text saved in the repo, proof of purchase or source recorded, redistribution in a web build explicitly allowed.
-- **RESTRICTED:** allowed with limits (e.g. attribution, no source redistribution); limits written in Notes.
-- **REJECTED / QUARANTINED:** must not ship; stays out of the manifest.
+- **UNVERIFIED:** no source URL or licence text recorded.
+- **PENDING:** source URL and licence text recorded; waiting for the independent check.
+- **VERIFIED:** checked by someone other than the person who filled it; game use, public web redistribution and recolouring are allowed by the licence text itself (or a saved author message).
+- **RESTRICTED:** allowed with limits (e.g. attribution form, NC); limits written in the row.
+- **EXCLUDED:** never ships (rule 3); tracked so nobody adds it later by accident.
 
-## Ledger
-Licence text goes in `docs/licenses/<pack>/` (copy of the licence, receipt, page capture). Paths below are the planned locations.
+## Ledger: asset packs
+`Slice` = used in the 0.3 hub slice per WORLD §4-§5 and §11. Licence text goes in `docs/licenses/<pack>/` (licence copy, source page capture with date).
+| Pack | Use (V-09) | Slice | Source URL | Author | Licence (SPDX) | Text location | Web redistribution OK? | Recolour/derivatives OK? | Attribution required? | Credits screen text | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nature | core | **yes** | | | | docs/licenses/nature/ | | | | | UNVERIFIED |
+| castle-low-poly | core | **yes** | | | | docs/licenses/castle-low-poly/ | | | | | UNVERIFIED |
+| beach-2 | core | **yes** | | | | docs/licenses/beach-2/ | | | | | UNVERIFIED |
+| noel | **core** (winter) | **yes** (rime-line) | | | | docs/licenses/noel/ | | | | | UNVERIFIED |
+| construction | core (hand tools, planks, ladder) | **yes** | | | | docs/licenses/construction/ | | | | | UNVERIFIED |
+| golf | core set pieces (fences, arch, windmills) | **yes** (Telltale, vine fence) | | | | docs/licenses/golf/ | | | | | UNVERIFIED |
+| street-furniture | core, selective | if used (ART hub list) | | | | docs/licenses/street-furniture/ | | | | | UNVERIFIED |
+| medieval-dungeon | conditional (Keeping, hives) | no | | | | docs/licenses/medieval-dungeon/ | | | | | UNVERIFIED |
+| candy-shop (26 GLBs) | conditional (icons only) | no | | | | docs/licenses/candy-shop/ | | | | | UNVERIFIED |
+| candy-shop shaders (`*.js`, three r186) | code; only if reused | no | | | | docs/licenses/candy-shop-shaders/ | | | | | UNVERIFIED |
+| casino | festival-only: dice, cards, wheel (sign-off) | no | | | | docs/licenses/casino/ | | | | | UNVERIFIED |
+| cardboard | **excluded** | no | n/a | n/a | n/a | n/a | NO (rule 3) | n/a | n/a | n/a | EXCLUDED |
+| fall-guys | **excluded** (name banned) | no | n/a | n/a | n/a | n/a | NO (rule 3) | n/a | n/a | n/a | EXCLUDED |
+| little-elsewhere-pocket-world | reference code; only if code is reused | no | | | | docs/licenses/pocket-world/ | | | | | UNVERIFIED |
 
-| Pack | Source URL | Author | Licence name | Licence text location | Proof of purchase | Redistribution in web build allowed? | Attribution required? | Status |
-|---|---|---|---|---|---|---|---|---|
-| beach-2 | | | | docs/licenses/beach-2/ | | | | UNVERIFIED |
-| candy-shop (26 GLBs) | | | | docs/licenses/candy-shop/ | | | | UNVERIFIED |
-| candy-shop shaders (`*.js`, three r186) | | | | docs/licenses/candy-shop-shaders/ | | | | UNVERIFIED |
-| cardboard (quarantined, never ships) | | | | docs/licenses/cardboard/ | | NO (R-10) | | UNVERIFIED |
-| casino (quarantined, never ships) | | | | docs/licenses/casino/ | | NO (R-10) | | UNVERIFIED |
-| castle-low-poly | | | | docs/licenses/castle-low-poly/ | | | | UNVERIFIED |
-| construction | | | | docs/licenses/construction/ | | | | UNVERIFIED |
-| fall-guys (quarantined, never ships) | | | | docs/licenses/fall-guys/ | | NO (R-10) | | UNVERIFIED |
-| golf | | | | docs/licenses/golf/ | | | | UNVERIFIED |
-| medieval-dungeon | | | | docs/licenses/medieval-dungeon/ | | | | UNVERIFIED |
-| nature | | | | docs/licenses/nature/ | | | | UNVERIFIED |
-| noel | | | | docs/licenses/noel/ | | | | UNVERIFIED |
-| street-furniture | | | | docs/licenses/street-furniture/ | | | | UNVERIFIED |
-| little-elsewhere-pocket-world (reference project code; only if code is reused) | | | | docs/licenses/pocket-world/ | | | | UNVERIFIED |
-| three.js (pinned version) | https://github.com/mrdoob/three.js | three.js authors | MIT (confirm) | docs/licenses/three/ | n/a | | Keep the copyright and licence notice | UNVERIFIED |
-| Draco decoder (self-hosted) | https://github.com/google/draco | Google | Apache-2.0 (confirm) | docs/licenses/draco/ | n/a | | Keep the notice | UNVERIFIED |
-| gltf-transform (build tool only; not shipped) | https://github.com/donmccurdy/glTF-Transform | Don McCurdy | MIT (confirm) | docs/licenses/gltf-transform/ | n/a | n/a (build tool) | n/a | UNVERIFIED |
-| Fonts (one row per font; none chosen yet) | | | | docs/licenses/fonts/ | | | | UNVERIFIED |
-| Audio, if any is added later | | | | docs/licenses/audio/ | | | | UNVERIFIED |
-| Preact or other runtime libraries, if used | | | | docs/licenses/libs/ | | | | UNVERIFIED |
+## Ledger: code, fonts, audio
+Entries marked "(confirm)" are from general knowledge; confirm against the pinned version's own LICENSE file before PENDING.
+| Item | Source URL | Licence (SPDX) | Shipped? | Credits screen text | Status |
+|---|---|---|---|---|---|
+| three.js 0.187.0 | https://github.com/mrdoob/three.js | MIT (confirm) | yes | "three.js, MIT License, (c) three.js authors" | UNVERIFIED |
+| Draco decoder (self-hosted) | https://github.com/google/draco | Apache-2.0 (confirm) | yes | "Draco, Apache License 2.0, Google" | UNVERIFIED |
+| Preact + @preact/signals | https://github.com/preactjs | MIT (confirm) | yes | "Preact, MIT License" | UNVERIFIED |
+| idb-keyval | https://github.com/jakearchibald/idb-keyval | Apache-2.0 (confirm) | yes | "idb-keyval, Apache License 2.0" | UNVERIFIED |
+| gltf-transform, sharp, Vite, Vitest, Playwright | (build/test only) | various (confirm) | no | not required; may be thanked | UNVERIFIED |
+| Fonts (one row each; none chosen) | | | | | UNVERIFIED |
+| Audio (one row each; none chosen) | | | | | UNVERIFIED |
 
-The pack count is 12 model packs: beach-2, candy-shop, cardboard, casino, castle-low-poly, construction, fall-guys, golf, medieval-dungeon, nature, noel, street-furniture. The quarantined rows are tracked so that nobody adds them later by accident. Entries marked "(confirm)" in the open-source rows are from general knowledge; confirm against the pinned version's own LICENSE file before marking VERIFIED.
+## What Sensei supplies per pack (start with the six slice packs; target end of week 1, S4)
+1. **Source URL** of the page the pack came from, plus a dated screenshot or PDF of it.
+2. **Author** as shown on that page.
+3. **Licence name and full text** (saved to the path above). If the page links a licence (e.g. CC0, CC-BY 4.0), save that page too. If individual models carry different licences, list each one.
+4. Answers from the licence text: (a) use in a game? (b) public web build where files can be downloaded? (c) recolouring and modification? (d) credit required, in what words? (e) commercial use (for later)?
+5. If (b) or (c) is unclear, ask the author and save the reply. **Unclear counts as not allowed.**
+6. No receipts or payment details are needed for free downloads; for anything bought, an order screenshot without card details.
+If a pack cannot be verified, it stays in dev previews only and a verified or procedural replacement is planned (logged in DECISIONS.md).
 
-## What Sensei needs to supply for each pack
-Please gather these for the packs the first build uses first (the nature, beach-2, castle-low-poly, noel and golf packs are the likely candidates; the world designer's pack list decides). For each pack:
-1. **Source URL** of the page you got it from (store page, marketplace listing or download page).
-2. **Author or seller name** as shown on that page.
-3. **Licence name and the licence text.** Save the full text or a PDF/screenshot of the licence page, with the date you captured it. If the page only says "standard licence", save the marketplace's licence terms as they were on the day of purchase.
-4. **Proof of purchase or free download:** receipt, order email, or account download history. Screenshot with the order ID is enough; do not send card numbers or payment details.
-5. **The three questions answered from the licence text:** (a) May the files be used inside a game or app? (b) May the files be distributed inside a public web build, where users can download them? (c) Is credit required, and in what form?
-6. If the licence does not clearly answer (b), write to the seller and save their answer. Unclear counts as NOT allowed.
+## How a row moves to VERIFIED
+- Every column filled (or "n/a"); the licence file exists at the path and matches the row.
+- Web redistribution and recolouring are "yes" in the licence text or a saved author message.
+- If attribution is required, the **Credits screen text** is the exact wording the licence asks for, and Playwright sees it on the Credits screen.
+- Checked by someone other than the person who filled the row; the checker's name and date go in the commit.
 
-If a pack cannot be verified, say so. The plan then is to leave it out of the public build and use a verified or procedural replacement (logged in `DECISIONS.md`).
-
-## How a row moves to VERIFIED (checked by someone other than the person who filled it)
-- All columns filled, no blank cells except "n/a".
-- The licence file exists at the stated path and its text matches what the row says.
-- Redistribution in a web build is "yes" in the licence text itself, or in a saved seller message.
-- If attribution is required, the credit line is added to the in-game credits screen and to this file before shipping.
-
-## Credits (to be completed from the ledger)
-None yet.
+## Credits screen (generated from the ledger; TESTING §7.4)
+Not live yet. Order: game credit line, then asset packs (alphabetical), then code libraries, fonts, audio. CC0 packs are listed with thanks even though credit is not required.

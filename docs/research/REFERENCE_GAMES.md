@@ -139,3 +139,93 @@ Honourable mention: instant play from a link, with save anywhere and short sessi
 - Night Nabbers: https://discourse.threejs.org/t/night-nabbers-a-free-3d-raccoon-stealth-heist-game-in-the-browser-three-js-webgl2-runs-on-phones/97257
 - Slow Roads (web.dev): https://web.dev/case-studies/slow-roads
 - three.js tips (Utsubo): https://www.utsubo.com/blog/threejs-best-practices-100-tips
+
+---
+
+## Part 2 — When Everything Blooms (2026-11-27)
+
+Scope: research for the "When Everything Blooms" (WEB) direction (`docs/brief/03-final-creative-direction.md`, `rulings-v2.md`). Sources are paraphrased; URLs inline. Section 6 lists what was not verified.
+
+### 1. Prior art: seasons as places, held seasons, carried or controlled weather
+
+| Game | Similar | Different | WEB distinction |
+|---|---|---|---|
+| Zelda: Oracle of Seasons (2001) | Seasons are the central magic. Season spirits' towers each unlock one more season; the villain's meddling throws the seasons into chaos. Season changes open paths (frozen water, climbable vines). https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Oracle_of_Seasons | Link switches the whole region's season at will with a rod; the villain is external. | WEB regions are each *held* in one season and the year *grows* in the hub. Seasons are released by restoration, never switched on demand. The cause is love, not a villain. |
+| Seasons After Fall (2016) | A fox collects fragments from four Season Guardians until it can switch seasons freely; puzzles are "act in one season, switch, return". https://www.tuni.fi/playlab/the-heart-of-the-forest-the-power-of-the-seasons-make-a-journey-through-seasons-after-fall | Player-global season toggle; side-scrolling puzzle-platformer. | Avoid a player-facing "season wheel". WEB changes the local tile area with a jar, not the region. |
+| Ary and the Secret of Seasons (2020) | Seasons in the village are in disarray; "Seasonal Spheres" make a temporary dome of one season that opens paths and freezes enemies. https://www.pushsquare.com/reviews/ps4/ary_and_the_secret_of_seasons | Action-adventure; domes are tools for puzzles and combat. | Closest mechanical cousin to a jar (local, temporary, season-flavoured). Differentiate with *carried and bottled* weather (an object you hold, plant and give), a farming consequence, and no combat use. |
+| Cloud Shepherd (jam, 2024) | Rain-god-in-training herds clouds so crops grow. https://foosel.itch.io/cloud-shepherd | Small puzzle jam game. | Shows "weather serves crops" is common; the novelty in WEB is *transport* plus *regional held seasons*. |
+| Stardew Valley, Fae Farm, Sun Haven | Seasons are the farming calendar; Stardew's own research notes in this file apply. | Seasons are a global clock and crops die at season end. | WEB's calendar is a progression track (one season, then more), the inverse of the genre default. |
+
+Also adjacent (not fetched): Narnia's "always winter" is the cultural root of a frozen land; Breath of the Wild and Wind Waker use weather or wind as an ability. Treat these as reference points players will bring, not as precedent to cite.
+
+**Flags for looking derivative**
+- "Switch seasons freely to solve puzzles" is the Oracle of Seasons / Seasons After Fall signature. Never ship a season toggle that works anywhere, any time.
+- "Local dome of a season" (Ary) is the nearest mechanic. The jar must stay *bottled, carried, delivered*, and linked to farming and creatures, not used as a combat or puzzle tool.
+- "A villain froze the seasons" is the stock cause. The brief's "someone loved the moment too much" is the differentiator, so do not reveal it early or dilute it with an antagonist.
+- Held seasons plus a restoration-of-colour arc invite comparison to Cozy Grove (helping ghosts restores colour to the island). https://www.gamedeveloper.com/design/q-a-designing-for-empathy-in-wholesome-life-sim-i-cozy-grove-i-  Keep the unlock tied to *letting a season go*, not to colour restoration alone.
+
+### 2. Emotional reveal and environmental storytelling: concrete techniques
+
+| Technique | Evidence | Apply to WEB |
+|---|---|---|
+| Plant a small thing early that you pay off late (the opening goal is answered at the end) | A Short Hike: the opening wait for a call and no-signal setup is answered by the summit call; the mother's surgery is withheld from the player until then; music drops to wind only for the scene; side-quest results are echoed back in the final report. https://media.gdcvault.com/gdc2024/GNR/Papers/Copas+GNR+-+A+Short+Hike.docx.pdf | Make the first Remember-card object (bell, letter, flower) reappear in the finale. Withhold *one* fact (who held the seasons) until the last act. Strip music for the reveal. |
+| Knowledge, not items, is the reward | Outer Wilds: collectibles and upgrades were removed so curiosity is the only motive; each place holds several clues combined by the player; old conversations point to the next mystery. https://www.gamedeveloper.com/design/live-die-repeat-how-i-outer-wilds-i-piques-curiosity-in-an-ambivalent-solar-system | Memory objects should unlock *understanding* (a journal "rumour" chain) before they unlock content. Each held region gets 3 to 5 clues that only mean something together. |
+| Players need context before they care | Same Outer Wilds article: an early meteor opening failed because players did not yet know their village. | Do not open on the weather-keepers' disappearance. Give 10 to 15 minutes of ordinary life first, then the first strange object. |
+| Objects carry character, sequence and absence | Unpacking: item traits imply personality, order implies time passing, left-behind items imply earlier occupants, gaps invite the player's theories. https://www.gamedeveloper.com/gdc2022/gdc-2022-unpacking-a-narrative-through-1-000-household-items | Author the keeper's belongings as a timeline (cheerful, then repeated, then preserved). Insignificant objects first; same objects reread at the end. |
+| Recurring places and people across vignettes; late-added unifying thread | Edith Finch: recurring locations and characters make earlier stories resonate later; the family-curse thread was added late once the team saw every story was about a death; the developer avoided a sentimental final line. https://www.pcgamer.com/au/the-making-of-what-remains-of-edith-finch/ | Reuse each memory location in two eras. Resist a final speech that explains the title. |
+| The world itself shows the change; healing keeps the cracks | Gris: the broken grey world fills with colour as abilities return, the temple keeps its cracks, recasting earlier setbacks as part of recovery. https://medium.com/critsumption/going-through-the-motions-the-mechanics-of-grief-in-gris-e6097cf733e | Restored regions should show visible scars (a mended bell with a seam). That supports "acceptance" over "everything is fixed". |
+| Death or farewell as design, built from researched real emotion | Spiritfarer: team researched end-of-life care and drew on their own losses for the cast; each spirit has a flower and animal form; the hug became the core caring verb. https://gamedeveloper.com/design/inside-the-thoughtful-design-of-thunder-lotus-i-spiritfarer-i- | Pick one repeated gesture (e.g. giving a jar, ringing a bell) so the final "letting go" is a verb the player has practised, not a cutscene. |
+
+**How titles pay off.** None of the sources I fetched explains title payoff directly, so this is my inference. Gris and A Short Hike pay the title off through the *state of the world* at the end (colour, flight), not through dialogue. For WEB: reuse "bloom" in small, concrete, non-flower contexts earlier (a friendship "blooms" in an NPC aside; a festival is "the Longest Bloom"), then let the last scene show a bloom that is not a plant. Keep the literal word unexplained in the intro, per the brief. **Spiritfarer's and Gris's endings were not independently verified here beyond the cited pages.**
+
+### 3. NPC depth in cozy games
+
+What players and critics say makes villagers lovable:
+- Believable contradictions and small details (a childhood dream, a gruff person who comes to enjoy company), warmth and humour, and ties to other villagers. Players still ask for more scenes where characters speak for themselves, not only relative to the farmer. https://forums.stardewvalley.net/threads/spoilers-thoughts-on-the-non-romancable-npcs.57022/ (forum thread, player opinion)
+- Fields of Mistria's cast is praised for shared histories between NPCs (childhood friends, a bartender remembering a dance), unexpected quirks and ever-surfacing new dialogue. https://www.pcgamer.com/games/life-sim/fields-of-mistrias-cast-has-me-head-over-heels-in-a-way-no-farm-sim-has-since-stardew-valley/ (the article does not discuss daily routines)
+- Stardew's creator says he would spend more time on the characters, and that some open threads (Lewis and Marnie) work because players finish them in their heads. https://www.pcgamer.com/games/sim/eric-barone-has-regrets-about-not-fleshing-out-stardew-valleys-characters-more-but-likes-that-its-so-open-ended-since-it-makes-things-more-personal-for-each-player
+
+What small teams did:
+- **Serialise.** Cozy Grove wrote a couple dozen character stories and released them in small pieces over months; each character's backstory was written first and drove the design; spreading the reading keeps it from overwhelming players. https://www.gamedeveloper.com/design/q-a-designing-for-empathy-in-wholesome-life-sim-i-cozy-grove-i-
+- **Tier the cast.** Core (full arc), supporting (lighter), background (ambient). Differentiate by behaviour and motivation rather than new art; connect characters into a network; run an "identity test" (remove one trait; if they feel hollow, integrate the trait). https://www.fellowtraveller.games/blog/designing-a-citys-worth-of-characters (a city-scale game, but the method transfers)
+- **Short arcs, echoed back.** A Short Hike gives each resident one small arc and reflects the player's completed side quests in the final scene (source in section 2).
+- **Researched emotional core.** Spiritfarer (section 2).
+
+**Recommended count (my judgement, consistent with V-05).** 4 core inhabitants for the 0.3 to 0.5 builds; 5 to 6 by 1.0. Each core has: one routine on a weekly loop, one relationship with another core NPC, one private struggle linked to a held season, one item in the memory chain. Add 3 to 4 light supporting NPCs with 2 to 3 lines and one tie each, and ambient figures at festivals. Release arc beats as seasons return so content is serialised for free.
+
+### 4. Cozy creature design without combat (examples)
+
+| Creature | Behaviour and role | Takeaway |
+|---|---|---|
+| Slime Rancher slimes | Species have diets, a nocturnal glowing type, a flyer that escapes pens, and byproducts (plorts) that sell; eating another's plorts creates hybrids and a hostile hazard. https://www.siliconera.com/caring-slime-ranchers-common-slimes/ | One diet plus one by-product per creature gives ecosystem purpose cheaply. Hazard-via-neglect without combat. |
+| Viva Pinata | Visitors depended on a bird-friendly garden; the Toco bird fetched seeds from outside; baby designs were custom, not shrunken adults; cost control dropped an idea needing an extra model per species. https://gamedeveloper.com/design/rare-s-i-viva-pinata-i-giving-the-world-buzzlegums-and-fudgehogs | Creatures arrive because the *conditions* are right (WEB: a jar of autumn mist calls a shy creature). Budget model count early. |
+| Spiritfarer spirits | Each has an animal form and flower association; the hug is the verb. | Tie each creature to a plant and a memory; one affectionate verb. |
+| Cozy Grove bears | Ghost bears' stories restore colour and unlock resources. | Creature help unlocks material and place, not stats. |
+| Oracle of Seasons / Seasons After Fall guardians | Season guardians are the keepers of each season. | Do not copy "four season guardians". Use *lonely, misplaced* creatures whose habits depend on a held season. |
+
+Suggested WEB rules: one ecosystem job per creature (pollinate, seed-carrier, frost-warden, light-bringer), one weather trigger, one memory tie. Keep to rigid parts or the existing chibi kit (R-07).
+
+### 5. Name and title check (not a legal opinion)
+
+Findings from web search only (itch.io and Steam pages fetched, not a trademark search):
+- No game titled exactly "When Everything Blooms" appeared in results.
+- **"Everything Blooms"** (itch.io): a short visual novel / word game for the 2025 CiGA Game Jam where you drag words to write a spring poem. https://qiuqiu0529.itch.io/everything-blooms-en
+- **"When the Moon Blooms"** (itch.io): a visual novel and stat-raising hybrid inspired by Stardew Valley and Harvest Moon, tagged Cozy, Farming, Life Simulation; in development with a demo prologue. Two itch pages exist (Galaxsea Worlds and craboozled, which look like the same project). https://galaxseaworlds.itch.io/when-the-moon-blooms and https://craboozled.itch.io/when-the-moon-blooms . Note: it is a visual novel, not a farming sim as sometimes described.
+- Other close names: "When We Bloom" (itch.io, https://sweetxsage.itch.io/when-we-bloom), "Blooms of April" (Steam, Oct 2025, a poetry game, https://store.steampowered.com/app/4011900), "Moonlit Journey: Homestead" (Steam, farm RPG, coming soon, https://store.steampowered.com/app/4937730). None is the same product.
+- **"Moonbean"**: no crop of that name found in the Sun Haven wiki page checked or in Moonlight Peaks (its only moon crop found was "Moonfruit"). Search results otherwise returned only unrelated pages. Not found is not proof of absence.
+
+Risk assessment: **low confusion risk for exact name, moderate discoverability risk.** The "X blooms" pattern is crowded on itch.io and Steam, and "When the Moon Blooms" shares the "When the ___ Blooms" cadence and the cozy-farming tags, so searches and typo-matches will collide.
+
+Mitigations:
+1. Pair the title with a distinctive subtitle or tagline and a stable short name (e.g. "When Everything Blooms: A Keeper's Island" is a placeholder; owner decides) and use it on the deployment page, OG tags and page title.
+2. Give the island and its world a unique searchable proper noun (the codename or an invented island name) to put in tags and shares, so players find the game by it rather than by "blooms".
+3. Re-run the check immediately before the public link and before any store listing: search itch.io, Steam, Google Play, App Store and a trademark database (USPTO/WIPO/IPOPHL, owner's market), and register a domain and handle. For "Moonbean", keep it unless a conflict appears; its low-cost fallback is a name change in data only.
+
+### 6. What was not verified
+
+- Exact-phrase search is weak in this search tool; absence of "When Everything Blooms" and "Moonbean" is unconfirmed beyond the pages named. No Steam or itch native search, no trademark database, no store-wide search was run.
+- Which of the two "When the Moon Blooms" pages is the real developer page, and its release plans.
+- Spiritfarer's and Gris's final-scene specifics, and Outer Wilds' ending payoff, came from secondary pieces that did not cover them; Outer Wilds, Edith Finch and Unpacking articles did not discuss title payoff.
+- Whether Mistria and Stardew routines are praised in the sources (the Mistria article does not discuss routines); the forum thread is one thread, not a survey.
+- Small-team postmortems on NPC counts: only Cozy Grove and general design articles were reachable; the Cozy Grove GDC talk and the A Short Hike GDC video were not watched.
+- Seasons After Fall and Ary were read through one review each; Oracle of Seasons through Wikipedia. Weather-carrying prior art beyond the above (e.g. other jam or indie titles) was searched once and no strong match was found.

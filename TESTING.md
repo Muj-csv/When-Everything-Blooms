@@ -1,6 +1,6 @@
-# TESTING.md — Quality bar, test strategy, risk register (Isla)
+# TESTING.md — Quality bar, test strategy, risk register (When Everything Blooms, codename Isla)
 
-Owner: Skeptic. Status: Phase 1 plan; no production code exists yet. Rulings referenced as R-xx (see session rulings). Nothing below counts as done until its evidence exists (CLAUDE.md).
+Owner: Skeptic. Status: Phase 1 plan, updated for Sensei's final direction (`docs/brief/03-final-creative-direction.md`) and rulings-v2 (V-01..V-11). No production code exists yet. Canonical numbers come from rulings-v2 **V-10** and `ARCHITECTURE.md` §17; this file references them and never redefines them. Rules: GAME_DESIGN.md. Data model: ARCHITECTURE.md. Nothing below counts as done until its evidence exists (CLAUDE.md).
 
 ## 1. Quality bar (a build may be shared only if all hold)
 1. Zero open P0 and zero open P1 bugs.
@@ -8,9 +8,9 @@ Owner: Skeptic. Status: Phase 1 plan; no production code exists yet. Rulings ref
 3. No console errors on boot or during the smoke run. Build stamp visible. Bug-report button works.
 4. Performance gates (section 5) pass on every T1 device.
 5. Save-safety tests (section 6) pass, including a migration from every committed fixture.
-6. `LICENSES.md`: every pack used in the build is VERIFIED, or the link is private/unlisted + `noindex` (R-09). No quarantined asset in `dist/` (R-10).
-7. CI green: types, lint, unit, integration, asset lint, build, Playwright smoke, size budget, banned-name grep.
-8. Culture checklist signed by Sensei for any Filipino-inspired text or content (R-11).
+6. Licences (V-09, section 7.4): **private/preview builds** may use UNVERIFIED packs. **Public-channel builds** (`main`, `beta`) need every shipped pack VERIFIED in `LICENSES.md` and listed on the in-game Credits screen. The wider-audience step (G5) also needs the name check in 7.4.
+7. CI green: types, lint, unit, integration, `content:validate`, build, size gate, banned-name grep, Playwright smoke.
+8. No excluded asset in `dist/` (cardboard, the "fall-guys" name, casino money/slots, and the other V-09 exclusions); casino dice/cards/wheel only with `approved: true` and Sensei's sign-off.
 
 ## 2. Workflow: nothing is "done" without evidence
 `Implementation -> Independent review -> Testing -> Integration -> Approval`
@@ -23,177 +23,207 @@ Owner: Skeptic. Status: Phase 1 plan; no production code exists yet. Rulings ref
 | Integration | Chief Architect | Merged to main, CI green, tagged immutable deploy, previous tag kept for rollback. |
 | Approval | Chief Architect for routine work; Sensei for creative identity, art direction, platform and major architecture | Logged in DECISIONS.md. |
 
-Rules:
-- Never report a test, device run or review that did not happen. A skipped check is listed as skipped.
-- A P0/P1 fix is not closed without a regression test in the same change.
-- Friend builds are frozen during a round: only P0 hotfixes.
-- Gate items needing a real phone or Sensei's input stay "waiting on Sensei" until that evidence arrives.
+Rules: never report a test, device run or review that did not happen; a skipped check is listed as skipped. A P0/P1 fix is not closed without a regression test in the same change. Friend builds are frozen during a round (P0 hotfixes only). Items needing a real phone or Sensei's input stay "waiting on Sensei" until that evidence arrives. **Cross-doc rule:** a test that pins a number cites its source doc and section; if docs disagree, the test follows the V-11 owner and the conflict is logged in the council review.
 
 ## 3. Test pyramid (one developer, browser game)
-Principle: test the simulation hard, the renderer lightly, the device by hand. The simulation core is three.js-free and runs under Node (R-02), with a fixed tick, seeded RNG and injected clock. Nothing in the sim is mocked.
+Test the simulation hard, the renderer lightly, the device by hand. The sim core is three.js-free and runs under Node (ARCH §4), with a fixed 60 Hz step, seeded RNG streams and no wall clock. Nothing in the sim is mocked.
 
 | Layer | Approx. count (0.3) | Run time | Tooling |
 |---|---|---|---|
-| Unit | 120-200 | under 5 s | Vitest |
+| Unit | 150-230 | under 5 s | Vitest (Node, no jsdom) |
 | Integration | 15-25 | under 30 s | Vitest (Node); `fake-indexeddb` (needs a DECISIONS.md entry) |
-| E2E smoke | 6-8 | 1-3 min | Playwright, Chromium headless; a WebKit project for API gaps only |
-| Manual device | per friend build | 15-20 min | Checklist in section 5 |
-
-Playwright WebKit is not iOS Safari. It cannot sign off memory, thermal or storage-eviction behaviour.
+| E2E smoke | 8-10 | 1-3 min | Playwright, chromium + webkit, desktop + mobile viewport |
+| Manual device | per friend build | 15-20 min | Checklist in section 5 (Playwright WebKit is not iOS Safari: no memory, thermal or eviction sign-off) |
 
 ### 3.1 Unit (must cover)
-- **Time:** day rollover on sleep and at forced sleep; day 1 starts 15:00; day length read from data (10-12 min start); a 10-minute background gap yields at most one clamped tick of catch-up; days advance by game events, never wall time.
-- **Crops:** plant, stage transitions, watered vs dry, crops pause rather than die, harvest yield under a fixed seed, early harvest is a no-op, plant on untilled or occupied tile rejected, tile cleared after harvest, second crop (if built).
-- **Inventory:** stack add, overflow, max stack, full inventory returns "didn't fit" and loses nothing, remove more than held rejected, unknown ID rejected, zero or negative quantity rejected, buy/sell atomic (inputs consumed only if output fits and money is enough).
-- **Economy:** integer money only; sell-box payout at day end; shop exact-funds purchase.
-- **Grid and auto-tool:** world to tile at map edges, footprints, collision, A* path around obstacles and to an unreachable target, auto-tool picks the right action for the targeted tile.
-- **Restoration:** contributions accumulate, completion fires exactly once, "Remember" card triggers once, state survives save/load.
-- **Save:** see section 6.
-- **Data tables:** every item/crop/asset ID referenced exists; every manifest entry has scale and footprint.
-- **Determinism:** same seed plus same command list gives the same state hash after 10 in-game days.
+- **Time** (GAME_DESIGN §3): `dayLengthRealMinutes` read from data (10) = 30 real s per game hour; Day 1 starts 15:00; day span 06:00 → 02:00; nudge at 00:00, doze at 02:00 runs the same DailyTick as sleep, no penalty; clock pauses on any sheet/card/menu and hidden tab; a 10-minute background gap yields at most one clamped catch-up; days advance only by sleep/doze, never wall time.
+- **Inventory:** stack add, overflow, max stack, "didn't fit" loses nothing, over-remove rejected, unknown id rejected, zero/negative qty rejected, buy/sell atomic.
+- **Economy:** integer coins only; coins never on the HUD; sell box pays in the DailyTick; seed purchase needs exact funds; **the §14 Day-3 script is reproducible** with the chosen sell rule (review X13); restoration never costs coins and no restoration input is sold.
+- **Grid and auto-tool:** world→tile at map edges; footprints; collision; A* around obstacles and to an unreachable target (walk to nearest, marker shakes); auto-tool table; **till never applies to a planted tile**; a selected jar routes to `useJar`, never `act`.
+- **Restoration** (V-10): Repair completes **in the delivery step** (no scaffold, no overnight); Rebuild stages complete only in the DailyTick; partial deliveries persist; `restorationCompleted` and the Remember card fire exactly once; survives save/load; Remember card pauses the clock.
+- **Data tables / content:validate:** every referenced id exists; every manifest model has scale and footprint; banned names absent; two jar types sharing `since` fails.
+- **Determinism:** golden run (ARCH §19): fixed seed + scripted Commands for 7 days incl. one jar and one season release → state-hash snapshot, equal on Node, chromium and webkit.
 
-### 3.2 Integration (Node)
-- Asset lint (every manifest change): paths exist, GLB parses and Draco decodes, triangles within per-category cap, bounding box x scale within footprint +/-20%, no banned names, no file from a quarantined pack, texture size cap unless an exception is logged.
-- Save store: IndexedDB write-verify-swap, backup rotation, two simulated tabs (one writer).
-- Size budget: first download at most 5 MB (R-05); JS gzip budget set after S1.
+### 3.2 Crops: Turnip and Moonbean (GAME_DESIGN §6 owns the numbers)
+| ID | Case | Expected |
+|---|---|---|
+| CR-1 | Turnip planted + watered D1, watered D2 | stage 0 → 1 → 2 (ripe) at D3 wake; 3 data stages, 3 meshes |
+| CR-2 | Turnip not watered one night | same stage, `paused` flag, label "Thirsty: waiting for water"; never dies after 30 dry days |
+| CR-3 | Turnip on frost-touched soil | no growth change; label "Turnips don't mind frost" |
+| CR-4 | Moonbean, open sky, never watered | +1 per night; ripe after 3 nights (4 stages); no water verb offered |
+| CR-5 | Moonbean on a `covered` tile | paused, "Can't see the sky"; the label shows **before** planting while seeds are held |
+| CR-6 | Moonbean frost-touched night 1 (jar), open sky night 2 | stage 0 → 2 → 3; ripe at D+2 |
+| CR-7 | Moonbean on the natural frost beds | ripe in 2 nights; stage never exceeds ripe (no overflow when +2 hits stage 2) |
+| CR-8 | Moonbean with jar flag off (cut path) | frost beds alone ripen it; no story beat or hint references a jar |
+| CR-9 | Harvest before ripe | no-op with a label; ripe harvest gives yield under a fixed seed and clears to tilled dry |
+| CR-10 | Familiar crop when the calendar leaves its season (post-0.3) | `dormant`, never dies, resumes when the season returns; magical crops ignore the calendar |
+| CR-11 | §14 first-30-minutes fixture | scripted Commands reproduce: D3 Turnips ripe; D4 Moonbeans ripe (frost path); D5 ripe (open-sky path) |
 
-### 3.3 Playwright smoke (every PR and before each friend build)
-Requires the hook `window.__isla`, active only with `?test=1` (also `?seed=`): `ready` (promise), `getState()`, `dispatch(cmd)`, `fps()`, `stateHash()`. The hook is never active in a normal player URL.
+### 3.3 Weather jars (GAME_DESIGN §5 rules; ARCH §12 model)
+| ID | Case | Expected |
+|---|---|---|
+| J-1 | Fill at a fill spot | `charge = 1`, `source = region`; fill spot dims; a second fill of the same jar that day is rejected with a reason; brightens at dawn |
+| J-2 | `useJar` validation | rejected with no charge, indoors, other area; out of reach → `moveTo` then use; the jar returns empty |
+| J-3 | Area bounds | 3×3 centred on the tile; clamped at every map edge and corner; **no wrap** to the next row (`i = z*width + x`) or negative index; never larger than 5×5; footprint preview tiles == applied tiles |
+| J-4 | Overlap | same weather again: no extra effect, "Already frost-touched"; a different weather replaces the older on overlapped tiles only (review X9) |
+| J-5 | Expiry at dawn | DailyTick order: growth reads the effect **before** expiry; effect used at 01:50 then doze at 02:00 still counts that night; an effect made 00:00-02:00 belongs to the same game day; `weatherEffectEnded` emitted exactly once; `fx` rebuilt |
+| J-6 | Save | mid-day save with a live effect restores the effect list and an identical `fx` bitmask; hide snapshot keeps it; no effect survives past the next DailyTick after reload |
+| J-7 | Caps | ≤3 active effects; at most one emitter (newest effect gets it); reduced motion: no particles, static tile pattern |
+| J-8 | Stacking | same-weather filled jars stack ×2 in one slot (or ARCH changes `stackMax`; review X9) |
+
+### 3.4 Season system: "the year grows back" (V-02; ARCH §10)
+| ID | Case | Expected |
+|---|---|---|
+| SE-1 | New game | `calendar.released` = the hub season only; every region with `released = false` reports `effectiveSeason = heldSeason` whatever the calendar |
+| SE-2 | Release event | completing a restoration with `releases` emits `restorationCompleted` then `seasonReleased` **once, in the same step**; `released = true`; season inserted in canonical order, no duplicate; `newToCalendar` correct |
+| SE-3 | First spring release | the Lean/early spring → full spring change is represented and observable (review X2); not a silent no-op |
+| SE-4 | Idempotence | re-delivery, replayed Command envelopes and reload never re-emit or duplicate |
+| SE-5 | No mid-season jump | the current season runs to its end; the new one enters at the next rollover; crops planted before release are unchanged |
+| SE-6 | Cycling | 1, 2, 3, 4 released seasons cycle in canonical order; an out-of-order `dbg releaseSeason` still yields canonical order; `year++` on wrap |
+| SE-7 | Save and migration | fixtures: pre-release, released-awaiting-rollover, post-rollover; `heldSeason` copied into the save survives an authored-content edit; a `released` region whose season is missing from the list is repaired and logged; 0.3 schema-1 save migrates to the first release build |
+| SE-8 | Determinism | the golden run with a release gives one hash; release → reload → continue == uninterrupted run; shuffling region insertion order does not change the hash (sorted-id iteration) |
+| SE-9 | Render | the release tween rebuilds no chunks (counter); no seam at the region border; reduced motion = 600 ms crossfade |
+| SE-10 | Later rules (when confirmed) | first-time festival cannot be missed; WORLD's "year stops on its last day until the Yearwheel" holds across sleep and reload |
+
+### 3.5 Integration (Node)
+- Asset lint on every manifest change: paths exist, GLB parses, Draco decodes, triangle caps, bbox × scale within footprint ±20 %, no banned names, no quarantined path, texture size cap unless logged.
+- Save store: IndexedDB write-verify-swap, `current → bak0..bak2` rotation, two simulated tabs (one writer).
+- Size gate: first download ≤5 MB gz, main JS ≤450 KB gz (ARCH §17).
+
+### 3.6 Playwright smoke (every PR and before each friend build)
+Uses the hook **`window.__isla`, present in dev/test builds only** (removed from prod by `define`; ARCH §19): `ready`, `dispatch(cmd)`, `step(n)`, `state()`, `hash()`, `loadSave(json)`, `exportSave()`. Only `?bench` and `?tier=` work in prod.
 1. Boot: `ready` resolves within 20 s in CI; zero console errors; build stamp visible.
-2. Load island: scene populated, player at the spawn tile.
+2. Island: scene populated, player at the arrival tile; held-region edge in view.
 3. Move: keyboard and tap-to-move reach target tiles; collision blocks a rock.
 4. Till, plant, water: tile states change; seed consumed.
-5. Sleep: day increments; crop stage advances.
-6. Harvest: yield appears in inventory; sell box pays at day end.
-7. Save, reload: `page.reload()`; state hash equal; export then import equal.
-8. Hide: `visibilitychange` hidden produces an autosave.
-Also one iPhone-profile touch run (tap to move, no scroll/zoom/callout). At most 1-2 golden screenshots with tolerance.
+5. Sleep: day increments; crop advances; wake card text.
+6. Harvest and sell: yield in inventory; sell box pays in the DailyTick.
+7. Repair: deliver → transformation → Remember card → unlock; canonical save written.
+8. Save, reload: `page.reload()`; `hash()` equal; export then import equal.
+9. Hide: `visibilitychange: hidden` writes the suspend snapshot.
+10. Mobile viewport: no `post-*` chunk requested; Credits lists every manifest pack.
+Also one iPhone-profile touch run (no scroll, zoom, callout). At most 1-2 golden screenshots with tolerance (not gating).
 
 ## 4. Gates by stage
-- **Pre-commit:** `tsc --noEmit`, ESLint, Vitest on changed files.
-- **CI:** all of section 3, build, size budget, banned-name grep and quarantine-path check on `dist/`.
-- **Before each friend build (about 20 min, manual):** T1 device checklist, 15-min iPhone soak with perf HUD, FIRST PROOF, previous-build save migrates, ledger check.
+- **Pre-commit:** `tsc --noEmit`, ESLint (module boundaries; no `Math.random`/`Date` in the sim), Vitest on changed files.
+- **CI:** all of section 3, `content:validate`, build, size gate, banned-name grep and quarantine check on `dist/`, public-channel licence gate (7.4).
+- **Before each friend build (~20 min, manual):** T1 checklist, 10-min iPhone soak with the perf overlay, FIRST PROOF, previous build's save migrates, ledger check.
+- **Cut order if 0.3 is behind at end of week 5 (D-020):** (1) weather-jar prototype, (2) dither occlusion, (3) Moonbean, (4) audio, (5) Remember card shrinks to an Inspect line. Never cut: the transformation moment, the discovery object, save versioning. Each cut path is tested (CR-8; **J-9:** jar flag off → no jar interactable, icicles and shelf jars are props, the 0.3 run completes).
 
-## 5. Performance gates and device matrix
-Budget (R-05, mid-range phone): draw calls target <=80, hard cap <=150 (warn above 120); <=150k visible triangles; <=5 MB first download; ~5 s to playable on 4G (fail above 8 s); DPR cap 1.5; one shadow map; Low/Mid/High tiers; no post-processing on phones.
-
-| Metric | Desktop | Mid/low phone |
+## 5. Performance gates and device matrix (V-10; ARCH §17)
+| Budget | Target | Hard cap / fail |
 |---|---|---|
-| Median FPS / 1% low | >=60 / >=45 | >=30 / >=24 |
-| Heap drift over 15 min | <=10% | <=10% |
-| Frames over 100 ms | 0 outside loads | 0 outside loads |
-| Context loss or page reload in soak | 0 | 0 |
-| Actors on screen | 8 max (R-07), within the above | same |
+| Frame time p95 | desktop ≤16.7 ms; mid phone ≤33 ms (≥30 fps) | low Android ≤40 ms (floor); no public build while low-device `?bench` p95 > 40 ms |
+| Draw calls (shadow pass included) | ≤80 | ≤150 (warn above 120) |
+| Visible triangles | ≤150k | — |
+| First download (gz) | ≤5 MB | 5 MB (CI fails) |
+| Time to playable | ~5 s on 4G | 10 s |
+| DPR | 1.5 on phones; 2.0 on desktop High | — |
+| Tiers | auto-picked from the first 5 s; auto-drop one step on sustained p95 over cap (post → shadows → grass → DPR), ≤1 per 30 s, never auto-raise, **no toast** | forced slowdown triggers exactly one drop |
+| Frames over 100 ms | 0 outside loads | — |
+| Heap | ≤150 MB, drift ≤10 % over the soak | 250 MB |
+| Actors | ≤8 animated (R-07) | — |
 
 | Tier | Devices | When |
 |---|---|---|
 | T1 | Sensei's phone; at least one iPhone on Safari; desktop Chrome | every friend build |
-| T2 | Low-end Android (<=4 GB RAM, Chrome); desktop Firefox; iPad Safari if available | every playtest round |
+| T2 | Low-end Android (≤4 GB RAM, Chrome); desktop Firefox; laptop iGPU; iPad Safari if available | every playtest round |
 | T3 | In-app browsers (Messenger, Discord); Samsung Internet | every round, quick check |
+In-app browsers: the "open in Safari/Chrome to keep your save" banner shows and saves are not silently stranded. Detect input by pointer events and `(pointer: coarse)`, never by user-agent. Run a friend device survey first.
 
-In-app browsers: confirm the "open in your browser" prompt shows and that saves are not silently stranded there. Detect input by pointer events and `(pointer: coarse)`, never by user-agent. Run a friend device survey first (model, OS, browser, where they open links).
-
-## 6. Save-safety tests (Critical; 95% branch coverage on `save/`)
-1. Round trip: `deserialize(serialize(s))` equals `s`.
-2. Migration: every `fixtures/saves/v1..vN.json` loads into the current version; a new fixture ships in the same change as any schema change.
+## 6. Save-safety tests (Critical; 95 % branch coverage on `save/`)
+1. Round trip: `deserialize(serialize(s))` equals `s`, including `calendar.released`, `regions`, `areas[].effects`, jar `meta` and fill-spot state.
+2. Migration: every `tests/fixtures/saves/v1..vN.json` loads into the current schema; a new fixture ships with any schema change; migrations are never deleted.
 3. Corrupt JSON or failed validation falls back to the newest valid backup and tells the player.
-4. A save from a newer build is refused and never overwritten.
-5. Write is temp key, verify, swap; killing the write mid-way leaves the old save intact.
-6. Quota exceeded: visible error, old save kept.
-7. Two tabs: only one writes (lock/BroadcastChannel); the other shows a notice.
-8. Import validation: reject unknown keys, `__proto__`, wrong types, oversize input; text rendered with `textContent` only.
-9. Autosave on `visibilitychange` and `pagehide`; `webglcontextlost` does not lose unsaved state.
-10. Export file and string both re-import identically.
-11. `navigator.storage.persist()` requested; the 7-day WebKit eviction risk is stated in the playtest brief and export is encouraged.
-12. Forward-only migrations keep the pre-migration backup for one version.
+4. A save with `schema > current` opens read-only and is never overwritten.
+5. Write is serialize → parse → shape check → atomic rotate; killing the write mid-way leaves the old save intact.
+6. Quota exceeded: visible leaf warning, old save kept, auto-retry.
+7. Two tabs: `navigator.locks` keeps one writer; the other opens read-only with a notice.
+8. Import: rejects unknown keys, `__proto__`, wrong types, oversize input; text rendered with `textContent` only.
+9. Triggers (V-10): canonical save on sleep, on `restorationCompleted`, on area change; suspend snapshot on `pagehide`/`visibilitychange`, resumable once, cleared by the next canonical save; `webglcontextlost` loses nothing.
+10. Export file and string re-import identically.
+11. `navigator.storage.persist()` requested after the first sleep; result in bug reports; WebKit 7-day eviction risk stated in the playtest brief; export encouraged.
+12. Schema 1 already contains season state, effects and fill spots (ARCH §14), so 0.3 → first release build needs no ad-hoc patch.
 
-## 7. Spikes S1-S4 (gate G0, end of week 2, before feature work; R-09)
-Pass or fail is recorded with device, build stamp and numbers. A fail triggers the fallback, not a silent downgrade of the bar.
+## 7. Spikes S1-S4 (gate G0, end of week 2, may slip one week; ARCH §22 gates win)
+Pass or fail is recorded with device, build stamp and numbers. A fail triggers the listed fallback, never a silent lowering of the bar.
 
-**S1 Render/perf.** Full 80x64 greybox, instanced props at planned density, both cameras behind one rig, occlusion, one shadow map, Mid tier, on iPhone Safari, low-end Android and desktop.
-- PASS: phone gates in section 5 held through a 15-min soak; draw calls <=150 (target 80), triangles <=150k; first download <=5 MB; playable <=8 s throttled 4G; tap accuracy >=95% of 40 taps on the intended tile, per camera; blind screenshot pair (both projections) delivered to Sensei, who picks (tie goes to orthographic, R-03).
-- Occlusion: dither-fade ships only if it costs <=2 ms per frame on the low-end Android; otherwise silhouette only (R-04).
-- FAIL fallbacks: lower tier defaults, chunk streaming, smaller visible radius. If still failing, "phone equal" becomes "phone supported", which is Sensei's decision.
+### 7.1 S1 render/perf (~16 h; cut order: dither, codec comparison, skinned clones)
+Full 80×64 greybox, planned prop density, **perspective** rig (orthographic only if perspective fails), silhouette + dither occlusion, one shadow map, IslaMaterial at full permutation, Mid tier, on iPhone Safari, low-end Android and desktop.
+- Frame time, draw calls, triangles, download and time to playable per section 5.
+- **Perspective tap accuracy:** 200 scripted taps on terrace edges, near every screen edge including the top quarter, at pitch 40° and 35°, phone zoom 9/12/16, landscape and portrait: **0 mis-picks**. The intended tile is computed from the tile centre jittered ±0.35 tile, so this tests picking maths. Report results per screen band (top / middle / bottom). If it fails: larger touch assist, then the ortho switch, then re-run.
+- Occlusion: player never fully hidden (frames sampled every 250 ms); occlusion CPU ≤0.2 ms; dither GPU <0.5 ms on the mid phone; draw calls unchanged while fading; else silhouette only. Target ring always on top (D-021).
+- Held-edge tint: 0 extra draws, ≤0.3 ms GPU on the low device, no seam, release tween rebuilds no chunks.
+- Jar emitter: tint + 1 emitter inside the ambient ≤6 draws, ≤0.5 ms on the low device, no hitch >50 ms at start or expiry; else tint-only or cut (D-020).
+- Shaders: first-frame hitch ≤50 ms after loading; IslaMaterial not slower than Standard; tier picked within 5 s.
+- Stability: 10-min iPhone Safari soak, no reload or context loss; heap ≤150 MB; forced `WEBGL_lose_context` recovers.
+- Screenshots for Sensei at the tested pitches and FOVs (include 25°; review C4).
 
-**S2 Character kit.** Procedural rigid-part chibi, skinned, with idle, walk and tool timings in data (R-07).
-- PASS: Sensei picks it from a side-by-side with the packs as matching the world; 8 animated actors fit inside the S1 budget on the low-end Android; no AI-generated character parts.
-- FAIL: CC0 rigged base, only after its licence is verified and logged.
+### 7.2 S2 character kit (~6 h)
+Procedural rigid-part chibi, skinned, idle/walk/tool timings in data. PASS: Sensei approves the look; walk, idle and one tool read at phone size; 8 actors ≤1 ms CPU on the low device; no AI-generated parts; **an expression set (eye shapes, 3 postures, head tilt) reads at the default zoom** (review C6). FAIL: CC0 rigged base, only after its licence is VERIFIED.
 
-**S3 Touch controls (3 friends, week-3 playtest).** Scripted task: walk to a plot, till 4 tiles, plant, water, harvest, one-handed on their own phones.
-- PASS: at most 1 wrong-tile action per tester; nobody asks for help; no page scroll, zoom, text selection or callout; works in at least one in-app browser.
-- FAIL: virtual joystick plus a facing-tile action.
-- If the Pasintabi hold gesture is added later, the script adds: 400-500 ms hold with progress ring, cancel on drag, `-webkit-touch-callout: none`, `user-select: none`.
+### 7.3 S3 touch controls (PT0, week 3)
+Scripted task: walk to the plot, till 4 tiles, plant, water, harvest, one-handed, on testers' own phones, portrait and landscape. PASS: at most 1 wrong-tile action per tester; nobody asks for help; no page scroll, zoom, text selection or callout; works in at least one in-app browser. Record wrong-tile taps **per screen band**. Recommend ≥5 testers (3 is the ROADMAP minimum). FAIL: virtual stick + facing-tile action. If a hold gesture (unkeep) is added later: 400-500 ms hold with a progress ring, cancel on drag, distinct from hold-to-repeat, `-webkit-touch-callout: none`, `user-select: none`.
 
-**S4 Licence ledger.** `LICENSES.md` completed with Sensei's evidence.
-- PASS: every pack used in the slice is VERIFIED with a license text and proof, redistribution in a web build is allowed; Draco decoder and three.js notices present and self-hosted; banned-name grep clean.
-- Not yet verified: private/unlisted links with `noindex`, and the pack stays out of `dist/`.
+### 7.4 S4 licence ledger and the public-link gate (week 1; owner input)
+- PASS (S4): every pack in the greybox and the 0.3 slice (WORLD §4, §11: nature, castle-low-poly, beach-2, noel, construction, golf) is **VERIFIED** in `LICENSES.md` (source URL, licence text saved, web redistribution and recolouring allowed); three.js and Draco notices present; banned-name grep clean. An entry alone is not a pass.
+- **Public-channel CI gate:** every manifest pack has `licence` non-null and not `unknown`; `attributionRequired` packs have attribution text; every pack is in `credits.json`; casino-tagged models need `approved: true`; `beta` serves `noindex`.
+- **Credits screen:** reachable from the title screen and pause menu; Playwright asserts every manifest pack plus engine/tool credits are listed with the LICENSES.md "Credits screen text".
+- **G5 wider audience (manual):** the above, plus a title/name search re-run (itch.io, Steam, stores, a trademark database) and the result logged in DECISIONS.md (review C7).
 
 ## 8. Friend-playtest protocol
-**Before:** one frozen build, one intake channel, a 2-3 question brief. Links private until S4 is complete. Sensei picks the testers.
-
-**Consent (shown before play, and in the brief):**
-- Playtest of unfinished software; progress may be lost; export your save if you care about it.
-- The bug button sends: build stamp, device/OS/browser, GPU name, screen size, last 200 log lines and your save. No names, accounts or contacts.
-- Testing is optional and can stop at any time; ask for the data to be deleted any time.
-- Anyone under 18 needs a guardian's OK. Keep screenshots and recordings private unless the tester agrees.
-
-**Script (about 20-30 min):**
-1. Open the link from where you normally open links (Messenger, Discord, browser). Note what happens.
-2. Play without help until you want to stop. Think aloud if you can.
-3. Task list: move around; till, plant and water 4 tiles; sleep; harvest and sell; finish the first restoration.
-4. Close the tab, reopen, check your farm is still there.
-5. Questions: What did you think you were supposed to do? What confused you? Did anything feel fake or touristy? (R-11)
-
-**Collect:** device matrix row, load time, any crash or reload, wrong-tile taps, time to first harvest, where they paused, whether the hook (mystery) was noticed, the culture question, and a 1-5 "would play tomorrow".
-
-**After:** triage within 48 h. Ideas go to a separate suggestions list, never the bug list. Ratings and quotes are filed per round.
+**Before:** one frozen build, one intake channel, a 2-3 question brief. Friend links use the `beta` channel with `noindex` until G5. Sensei picks the testers. The brief says the story touches on loss and change (review C5).
+**Consent (shown before play and in the brief):** unfinished software, progress may be lost, export your save; the bug button sends build stamp, device/OS/browser, GPU, screen, last 200 log lines, last 200 commands and your save, with no names, accounts or contacts; testing is optional and can stop at any time; data deleted on request; anyone under 18 needs a guardian's OK; screenshots private unless the tester agrees.
+**Script (20-30 min):** open the link from where you normally open links; play without help until you want to stop, thinking aloud if you can; move around, till, plant and water, sleep, harvest and sell, finish the first restoration; close the tab, reopen, check the farm.
+**Core questions:** What did you think you were supposed to do? What confused you? Did anything feel like a chore? When did you go to bed each day? Would you play tomorrow (1-5)?
+**Narrative discovery (0.3):** What did you find in the hedge? Whose do you think it is? What might "with T." mean? Did you notice the light on the hill, or the sprout drawn on things? What do you think happened on this island? *Observe:* found the keep unprompted before day 2 (target ≥3 of 5); linked the sprout doodle to the seed packets.
+**Held-region edge (0.3):** What is going on past the snow line? Did the still snowflakes look deliberate or like a bug (ART §11.5)? Did you want to go there? *Observe:* attempts to walk into the edge; time spent looking at it; anyone reporting the frozen scene as a bug.
+**Jar (if shipped):** What did the jar do? Did you plan where to use it? Would you use it again?
+**Later builds (tone):** How did that scene make you feel? Sad in a good way or a bad way? Did anyone feel like the bad guy?
+**Collect:** device row, load time, crashes/reloads, wrong-tile taps by screen band, time to first harvest, pauses, discovery and edge observations, 1-5 rating.
+**After:** triage within 48 h; ideas go to a suggestions list, never the bug list.
 
 ## 9. Bug-report template (the in-game button pre-fills starred fields)
 ```
 Title:            [specific, e.g. "Crop disappeared after reload"]
-*Build stamp:     (auto)
-*Device / OS / browser / GPU / screen / DPR: (auto)
-*In-app browser:  (auto yes/no)
+*Build stamp, device / OS / browser / GPU / screen / DPR / tier, in-app yes/no, storage.persist: (auto)
 Severity guess:   P0 / P1 / P2 / P3 (section 10)
 What I was doing:
-Steps to reproduce: 1.  2.  3.
-Expected:
-Actual:
-Frequency:        Always / Sometimes / Once
-*Save export:     (auto-attached)
-*Last 200 log lines: (auto-attached)
-Screenshot or video:
+Steps to reproduce: 1.  2.  3.        Expected:        Actual:        Frequency: Always / Sometimes / Once
+*Save export, last 200 log lines, last 200 commands, screenshot: (auto-attached)
 ```
 
 ## 10. Severity levels
 | Level | Definition | Response |
 |---|---|---|
 | P0 | Crash, save loss or corruption, unrecoverable stuck state, security or licence breach | Stop the round, hotfix, regression test, release note |
-| P1 | Blocks the core loop (cannot plant, sleep, harvest, sell, or tap targets) or fails a perf gate | Fix before the next friend build |
+| P1 | Blocks the core loop (cannot plant, sleep, harvest, sell, restore or tap targets) or fails a perf gate | Fix before the next friend build |
 | P2 | Wrong but playable (visual glitch, bad hint, wrong text) | Scheduled |
 | P3 | Polish or idea | Suggestion list |
 
-## 11. Risk register (condensed; L=likelihood, I=impact)
+## 11. Risk register (L = likelihood, I = impact)
 | ID | Risk | L | I | Signal | Mitigation | Owner |
 |---|---|---|---|---|---|---|
-| K1 | Scope creep beyond R-08 Won't list | H | H | Tasks for non-slice systems appear; phase slips twice | R-08 boundary; new system needs a DECISIONS entry naming what it displaces | Chief Architect |
-| K2 | Solo burnout or stall; 6-week target optimistic | H | H | No playable build for 14 days; time on tooling | Playable build every 2 weeks; cut order: second crop, then hero model; allowed pauses | Sensei + Strategist |
-| K3 | Licences unverified or redistribution forbidden | H | Crit | Ledger row has no evidence | LICENSES.md; private links; ship only verified packs; swap plan | Sensei |
-| K4 | Trademark exposure (cardboard, fall-guys names, brand logos) | M | H | Banned name in `dist/` | R-10 quarantine; CI grep | Architect + QA |
-| K5 | iOS memory, context loss, thermal throttling | H | H | Silent reload; fps drops after 5-10 min | S1 soak; DPR cap; handle context loss; tiers | Architect |
-| K6 | Save loss or corruption, including eviction and in-app browsers | H | Crit | "My farm is gone" | Section 6; export; backups; in-app warning | Architect |
-| K7 | Touch targeting errors | H | H | Wrong-tile actions | S3; tile highlight before commit; joystick fallback | Advocate |
-| K8 | Player hidden by buildings; occlusion cost | M | M | Testers lose the character | R-04 silhouette; dither if gate passes | Architect |
-| K9 | No character or crop art; style mismatch | M | H | Placeholder capsules at week 3 | S2; procedural crops; IslaMaterial for all loaders | Artisan |
-| K10 | Cultural misrepresentation (Pasintabi) | M | H | Tester says "touristy" | R-11 checklist; Sensei validates Tagalog; glossary | World Designer + Sensei |
-| K11 | Clone perception ("Stardew in 3D") | M | M | Testers say so in 10 min | Mystery hook in the first 20 min; original UI | Advocate |
-| K12 | Sim time bugs (backgrounded tab, rollover) | M | M | Crops skip stages | Clamped tick; event-driven days; tests 3.1 | Architect |
+| K1 | Scope creep: full vision ~73 weeks (ROADMAP §2) | H | H | Non-slice tasks appear; phase slips twice | Option A baseline; V-04 Won't list; new system needs a DECISIONS entry naming what it displaces | Chief Architect + Sensei |
+| K2 | Solo stall; 0.3 at week 6 optimistic | H | H | No playable build for 14 days | Build every 2 weeks; D-020 cut order (jar first); communicate weeks 6-8 | Sensei + Strategist |
+| K3 | "Open-source" packs unverified, or recolour/redistribution forbidden | H | Crit | Ledger row has no source URL | S4 week 1; swap plan; public-channel CI gate | Sensei |
+| K4 | Trademark exposure (cardboard, fall-guys, logos) | M | H | Banned name in `dist/` | V-09 exclusions; CI grep | Architect + QA |
+| K5 | iOS memory, context loss, thermal throttling | H | H | Silent reload; fps drops after 5-10 min | S1 soak; DPR cap; context-loss rebuild; auto-drop | Architect |
+| K6 | Save loss (eviction, in-app browsers) | H | Crit | "My farm is gone" | Section 6; export; backups; in-app banner | Architect |
+| K7 | Touch mis-taps in perspective (top-edge tiles ~0.55×) | H | H | Wrong-tile actions in the top band | S1 per-band picks; S3 humans; scaled touch assist; landscape-tuned | Advocate |
+| K8 | Player hidden by buildings; occlusion cost | M | M | Testers lose the character | Silhouette; dither only if gate passes; ring on top | Architect |
+| K9 | Character/crop art mismatch; kit can't emote | M | H | Capsules at week 3; flat Moments | S2 incl. expression set; procedural crops; IslaMaterial | Artisan |
+| K10 | Tone: grief and guilt (Tamsin, Wyn) too heavy for cozy | M | H | Testers call it sad in a bad way | Sensei decision; Tamsin's own wish; tone questions (section 8) | World Designer + Sensei |
+| K11 | Clone perception ("Stardew in 3D"); signature jar cut from 0.3 | M | H | Testers say so in 10 min | Discovery and held edge in the first 5 min; tint-only jar instead of no jar | Advocate |
+| K12 | Sim time bugs (backgrounded tab, rollover, 00:00-02:00) | M | M | Crops skip stages; effects expire early | Clamped tick; event-driven days; J-5 | Architect |
 | K13 | Stale or mixed builds | M | M | "Works after hard refresh" | Hashed filenames; no service worker; version check | Architect |
 | K14 | Playtest feedback chaos | H | M | Same bug reported 3 ways | Build stamp, bug button, one channel, frozen builds | QA |
 | K15 | Owner cannot maintain AI-written code | M | H | Owner cannot explain an approved module | Small reviews; plain patterns; per-system notes | Chief Architect |
 | K16 | Untrusted input (imports, names) | L | L | none | Schema validation; `textContent` | Architect |
+| K17 | Cross-doc drift (council review X1-X20) | H | M | Code follows the wrong doc | V-11 owners fix before week 4; tests cite sources | Chief Architect |
+| K18 | Season state bugs (duplicate release, lost held state) | M | H | Region flips back after an update | SE-1..SE-10 in schema 1 | Architect |
+| K19 | Held light reads as a bug | M | M | Testers report a frozen scene | Suspended particles, slowed wind; edge questions (section 8) | Artisan |
+| K20 | Title discoverability ("When the Moon Blooms") | M | M | Searches return the other game | Brimble in subtitle/OG; name check at G5 | Sensei + Scout |
 
 ## 12. Known issues
-None yet. No code exists. Open pre-build blockers are tracked in `LICENSES.md` (all packs UNVERIFIED) and in the spike table above, not as bugs.
-
-Update rule: every known issue gets an ID (KI-n), severity, build stamp, repro, owner and status; closed issues stay listed with the fixing change.
+None yet (no code). Pre-build blockers live in `LICENSES.md` (all packs UNVERIFIED), section 7 and the council review (`deliberation/v2/skeptic-review.md`), not as bugs. Update rule: every known issue gets an ID (KI-n), severity, build stamp, repro, owner and status; closed issues stay listed with the fixing change.
