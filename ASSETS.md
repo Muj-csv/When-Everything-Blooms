@@ -10,6 +10,8 @@ Visual reference: one labelled contact sheet per pack in `docs/reference/contact
 - **Style:** stylised low-poly with flat or soft gradient colour. Most packs use **one tiny palette-atlas texture** (512² PNG or ~25 KB JPEG) and a single material, so they batch well and look related.
 - **No skinned/rigged characters.** 33 files contain simple node animations (spinning wheels, windmill blades, trap motion, a chest lid).
 - **Poly budget is web-friendly:** median 160–2,600 triangles per model; worst case about 13.5k.
+- **Texture duplication (measured):** the 677 files total 25.5 MB. Embedded images make up 18.3 MB of that, but there are only **52 unique images (4.0 MB)**, so 14.3 MB (56%) is duplicate data. The build pipeline strips it (D-012).
+- **Correction after council R1 (Artisan):** golf modular blocks don't fit the 1 m grid. Terrain is generated in code in their style, and golf pieces are used only where they fit (D-018).
 
 ## 2. Pack-by-pack
 
