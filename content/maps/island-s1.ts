@@ -54,3 +54,88 @@ export const SLICE_ROWS: readonly (readonly [number, string])[] = [
   [52, `~~~~~~~~~~~~~~~~~~~~~~HH~~~~~~~~~~~~~~`],
   [58, `~~~~~~~~~~~~~~~~~~~~~~AA~~~~~~~~~~~~~~`],
 ];
+
+// ── Prop placement (real pack asset ids from public/assets/manifest.json; null = code-built, D-037) ──────────
+/** Weighted picks: [asset id | null for a code-built crop, weight]. */
+export type Picks = readonly (readonly [string | null, number])[];
+
+/** Per-tile dressing. Each tile rolls once; the first band whose cumulative `p` exceeds the roll places. */
+export interface TileRule { glyphs?: string; terrain?: 'forest' | 'sand'; bands: readonly { p: number; picks: Picks; vary?: boolean }[] }
+
+/** Building stamps: scan the glyph area on a stride and drop a footprint-sized model wherever it fits. */
+export interface StampRule { glyph: string; picks: Picks; stride: readonly [number, number]; chance?: number; area?: readonly [number, number, number, number] }
+
+/** Fence runs along x through the first tile row of a glyph band, one piece every `pitch` metres. */
+export interface RunRule { glyph: string; asset: string; pitch: number }
+
+/** Hand-placed set pieces: footprint min corner (tiles), quarter-turn yaw, vertical offset in metres. */
+export interface Placed { asset: string; x: number; z: number; yaw?: 0 | 1 | 2 | 3; dy?: number }
+
+const HUB_TREES: Picks = [['tree-cypress-a', 3], ['tree-cypress-b', 3], ['tree-round-a', 2], ['tree-round-b', 1]];
+const GRASS: Picks = [['grass-tuft-a', 4], ['grass-tuft-b', 3], ['grass-tuft-c', 3]];
+const FLOWERS: Picks = [['flower-cup', 1], ['flower-bud', 1]];
+
+export const PLACED: readonly Placed[] = [
+  // Middlemead (WORLD §5.3)
+  { asset: 'house-blue', x: 28, z: 27 },                       // Keeper's Cottage (C)
+  { asset: 'house-red', x: 44, z: 33 },                        // Wyn's shop (S)
+  { asset: 'ruin-tower', x: 50, z: 30 },                       // Wendhouse ruin (R): tall piece at the back (north-west)
+  { asset: 'ruin-wall', x: 50, z: 32 },
+  { asset: 'plank-stack', x: 52, z: 30 },                      // Rebuild materials waiting
+  { asset: 'ladder', x: 55, z: 30 },
+  { asset: 'well', x: 48, z: 38 },                             // the well (o)
+  { asset: 'lamp-post', x: 31, z: 30 }, { asset: 'lamp-post', x: 47, z: 36 },
+  { asset: 'bench', x: 46, z: 41 }, { asset: 'bench', x: 51, z: 40, yaw: 2 },
+  { asset: 'stump', x: 36, z: 31 }, { asset: 'tree-round-b', x: 34, z: 27 }, { asset: 'tree-round-a', x: 25, z: 31 },
+  { asset: 'bramble', x: 38, z: 28 }, { asset: 'plant-ruin', x: 38, z: 29 }, { asset: 'rock-small', x: 39, z: 29 }, // Telltale, overgrown (t)
+  { asset: 'fence-vine', x: 40, z: 24 },                       // closed north stile (g)
+  { asset: 'arch-flowery', x: 22, z: 36, yaw: 1 },             // west stile to Hushmeadow
+  { asset: 'honesty-counter', x: 41, z: 48 },                  // Corwin's sell crate ($)
+  { asset: 'rowboat', x: 49, z: 48 },                          // Oswin's unfinished boat (b)
+  { asset: 'wheelbarrow', x: 48, z: 46 }, { asset: 'plank-stack', x: 50, z: 46 }, // Oswin's yard (Y)
+  { asset: 'jetty', x: 44, z: 46, yaw: 1, dy: -1.9 }, { asset: 'jetty', x: 44, z: 53, yaw: 1, dy: -1.9 },
+  { asset: 'rowboat', x: 46, z: 56, yaw: 1, dy: -0.3 },        // Corwin's rowboat at the arrival (A)
+  // The held edge: Stillwick's rime-line (WORLD §11), x 48-59, z 20-27
+  { asset: 'snow-fence-long', x: 48, z: 26 }, { asset: 'snow-bush', x: 53, z: 26 },
+  { asset: 'snow-bush', x: 48, z: 27 }, { asset: 'snow-bush', x: 50, z: 27 }, { asset: 'snow-bush', x: 52, z: 27 },
+  { asset: 'snow-pine-full', x: 48, z: 24 }, { asset: 'snow-pine-narrow', x: 50, z: 24 }, { asset: 'snow-pine-narrow', x: 51, z: 25 },
+  { asset: 'snow-rock-big', x: 58, z: 24 }, { asset: 'snow-pine-tall', x: 59, z: 26 },
+  { asset: 'icicle-a', x: 53, z: 24 }, { asset: 'icicle-b', x: 53, z: 25 },
+  { asset: 'snow-pine-full', x: 46, z: 21 }, { asset: 'snow-pine-narrow', x: 52, z: 21 }, { asset: 'snow-rock-big', x: 56, z: 22 },
+  { asset: 'snow-streetlight', x: 50, z: 20 }, { asset: 'snow-log-pile', x: 47, z: 23 },
+  { asset: 'hushbill', x: 54, z: 22 }, { asset: 'hushbill', x: 55, z: 22, yaw: 3 }, { asset: 'hushbill', x: 60, z: 18, yaw: 1 },
+  // Wendmills (WORLD §4): held regions, so the sails stand still.
+  { asset: 'wendmill-sails', x: 54, z: 13 }, { asset: 'wendmill-sails', x: 15, z: 11 }, { asset: 'wendmill-sails', x: 65, z: 37 },
+  { asset: 'wendmill-green', x: 11, z: 36 },
+];
+
+export const STAMPS: readonly StampRule[] = [
+  { glyph: '#', picks: [['house-blue', 1], ['house-red', 1]], stride: [1, 1] },
+  { glyph: 'h', picks: [['stilt-cabin', 1]], stride: [4, 6], chance: 0.5, area: [60, 30, 71, 47] },
+  { glyph: '*', picks: [['chalet-a', 1], ['chalet-b', 1]], stride: [6, 5], chance: 0.55, area: [48, 4, 76, 19] },
+];
+
+export const RUNS: readonly RunRule[] = [{ glyph: 'n', asset: 'fence-wood', pitch: 1.46 }];
+
+export const TILE_RULES: readonly TileRule[] = [
+  { glyphs: 'n', bands: [{ p: 0.5, picks: GRASS }] },
+  { terrain: 'forest', bands: [
+    { p: 0.36, picks: [['tree-amber-a', 2], ['tree-amber-b', 4], ['tree-amber-c', 3], ['tree-bare-a', 1]], vary: true },
+    { p: 0.52, picks: [['grass-leafy', 1]] },
+  ] },
+  { glyphs: '*', bands: [
+    { p: 0.055, picks: [['snow-pine-tall', 1], ['pine-snowcap', 1]], vary: true },
+    { p: 0.08, picks: [['snow-rock-low', 1]] },
+    { p: 0.1, picks: [['snow-bush', 1]] },
+  ] },
+  { glyphs: '^', bands: [{ p: 0.05, picks: [['rock-small', 1]] }, { p: 0.09, picks: [['pine-slim', 1], ['pine-short', 1]], vary: true }] },
+  { glyphs: 'F', bands: [{ p: 0.6, picks: [[null, 1]] }] },
+  { glyphs: 'm', bands: [{ p: 0.3, picks: GRASS }, { p: 0.45, picks: FLOWERS }, { p: 0.47, picks: [['tree-cypress-a', 1], ['tree-cypress-b', 1]], vary: true }] },
+  { glyphs: '"_', bands: [
+    { p: 0.025, picks: HUB_TREES, vary: true },
+    { p: 0.032, picks: [['rock-small', 2], ['stump', 1]] },
+    { p: 0.25, picks: GRASS },
+    { p: 0.28, picks: FLOWERS },
+  ] },
+  { terrain: 'sand', bands: [{ p: 0.015, picks: [['rock-small', 1]] }] },
+];

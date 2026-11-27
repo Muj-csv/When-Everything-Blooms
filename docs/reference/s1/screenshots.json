@@ -5,10 +5,11 @@
   "stats": {
     "fov20-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.1,
-      "props": 939,
-      "propMeshes": 58,
-      "trisPerKind": {
+      "lastChunkBuildMs": 0.2,
+      "mode": "packs",
+      "props": 807,
+      "propMeshes": 56,
+      "greyTrisPerKind": {
         "tree": 900,
         "pine": 1020,
         "house": 2108,
@@ -17,8 +18,192 @@
         "grass": 52,
         "crop": 90
       },
+      "pack": {
+        "models": 54,
+        "instances": 755,
+        "visibleInstances": 130,
+        "cullMs": 0.4,
+        "culls": 2,
+        "loadMs": {
+          "construction": 182.6,
+          "castle-low-poly": 235.1,
+          "nature": 258.6,
+          "street-furniture": 259.2,
+          "beach-2": 271.2,
+          "golf": 271.9,
+          "noel": 271.9
+        },
+        "visibleByModel": {
+          "bramble": {
+            "instances": 1,
+            "tris": 912
+          },
+          "chalet-a": {
+            "instances": 1,
+            "tris": 1600
+          },
+          "chalet-b": {
+            "instances": 2,
+            "tris": 2960
+          },
+          "fence-vine": {
+            "instances": 1,
+            "tris": 2014
+          },
+          "fence-wood": {
+            "instances": 11,
+            "tris": 2552
+          },
+          "flower-bud": {
+            "instances": 2,
+            "tris": 288
+          },
+          "flower-cup": {
+            "instances": 3,
+            "tris": 372
+          },
+          "grass-leafy": {
+            "instances": 1,
+            "tris": 220
+          },
+          "grass-tuft-a": {
+            "instances": 26,
+            "tris": 2860
+          },
+          "grass-tuft-b": {
+            "instances": 9,
+            "tris": 918
+          },
+          "grass-tuft-c": {
+            "instances": 20,
+            "tris": 1760
+          },
+          "honesty-counter": {
+            "instances": 1,
+            "tris": 790
+          },
+          "house-blue": {
+            "instances": 2,
+            "tris": 4608
+          },
+          "house-red": {
+            "instances": 4,
+            "tris": 9216
+          },
+          "icicle-a": {
+            "instances": 1,
+            "tris": 134
+          },
+          "icicle-b": {
+            "instances": 1,
+            "tris": 118
+          },
+          "ladder": {
+            "instances": 1,
+            "tris": 96
+          },
+          "lamp-post": {
+            "instances": 2,
+            "tris": 320
+          },
+          "pine-short": {
+            "instances": 2,
+            "tris": 1054
+          },
+          "pine-slim": {
+            "instances": 2,
+            "tris": 856
+          },
+          "pine-snowcap": {
+            "instances": 2,
+            "tris": 2856
+          },
+          "plank-stack": {
+            "instances": 1,
+            "tris": 372
+          },
+          "plant-ruin": {
+            "instances": 1,
+            "tris": 1157
+          },
+          "rock-small": {
+            "instances": 3,
+            "tris": 1038
+          },
+          "ruin-tower": {
+            "instances": 1,
+            "tris": 2344
+          },
+          "ruin-wall": {
+            "instances": 1,
+            "tris": 2180
+          },
+          "snow-bush": {
+            "instances": 5,
+            "tris": 2320
+          },
+          "snow-fence-long": {
+            "instances": 1,
+            "tris": 612
+          },
+          "snow-log-pile": {
+            "instances": 1,
+            "tris": 1416
+          },
+          "snow-pine-full": {
+            "instances": 2,
+            "tris": 6376
+          },
+          "snow-pine-narrow": {
+            "instances": 3,
+            "tris": 9564
+          },
+          "snow-pine-tall": {
+            "instances": 4,
+            "tris": 6544
+          },
+          "snow-rock-low": {
+            "instances": 2,
+            "tris": 1076
+          },
+          "snow-streetlight": {
+            "instances": 1,
+            "tris": 868
+          },
+          "stilt-cabin": {
+            "instances": 1,
+            "tris": 2038
+          },
+          "stump": {
+            "instances": 2,
+            "tris": 496
+          },
+          "tree-cypress-a": {
+            "instances": 3,
+            "tris": 1188
+          },
+          "tree-round-a": {
+            "instances": 1,
+            "tris": 1088
+          },
+          "tree-round-b": {
+            "instances": 1,
+            "tris": 1760
+          },
+          "well": {
+            "instances": 1,
+            "tris": 2382
+          }
+        }
+      },
+      "shadow": {
+        "refits": 1,
+        "pad": 7,
+        "refitMoveM": 4,
+        "maxHz": 4
+      },
       "occlusionMs": 0,
-      "fading": 1,
+      "fading": 2,
       "lens": {
         "vfovDeg": 20,
         "hfovDeg": 41.77267558096035,
@@ -28,20 +213,23 @@
       "near": 14.267394115718703,
       "far": 63.69878877828724,
       "bootMs": {
-        "world": 12.800000000046566,
-        "terrain": 84.60000000009313,
-        "compileAsync": 94.4000000001397,
-        "firstFrame": 113.69999999995343
+        "manifest": 7.5,
+        "world": 23.5999999998603,
+        "terrain": 74.30000000004657,
+        "packs": 301.80000000004657,
+        "compileAsync": 58.800000000046566,
+        "firstFrame": 190.19999999995343
       },
       "releaseMs": -1,
-      "programs": 7
+      "programs": 8
     },
     "fov22-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.2,
-      "props": 939,
-      "propMeshes": 58,
-      "trisPerKind": {
+      "lastChunkBuildMs": 0.1,
+      "mode": "packs",
+      "props": 807,
+      "propMeshes": 56,
+      "greyTrisPerKind": {
         "tree": 900,
         "pine": 1020,
         "house": 2108,
@@ -50,8 +238,188 @@
         "grass": 52,
         "crop": 90
       },
+      "pack": {
+        "models": 54,
+        "instances": 755,
+        "visibleInstances": 130,
+        "cullMs": 0.3,
+        "culls": 2,
+        "loadMs": {
+          "street-furniture": 148.2,
+          "construction": 155.9,
+          "castle-low-poly": 164.5,
+          "nature": 183.7,
+          "golf": 184,
+          "beach-2": 194,
+          "noel": 207.3
+        },
+        "visibleByModel": {
+          "bramble": {
+            "instances": 1,
+            "tris": 912
+          },
+          "chalet-a": {
+            "instances": 1,
+            "tris": 1600
+          },
+          "chalet-b": {
+            "instances": 2,
+            "tris": 2960
+          },
+          "fence-vine": {
+            "instances": 1,
+            "tris": 2014
+          },
+          "fence-wood": {
+            "instances": 11,
+            "tris": 2552
+          },
+          "flower-bud": {
+            "instances": 2,
+            "tris": 288
+          },
+          "flower-cup": {
+            "instances": 3,
+            "tris": 372
+          },
+          "grass-leafy": {
+            "instances": 1,
+            "tris": 220
+          },
+          "grass-tuft-a": {
+            "instances": 27,
+            "tris": 2970
+          },
+          "grass-tuft-b": {
+            "instances": 9,
+            "tris": 918
+          },
+          "grass-tuft-c": {
+            "instances": 20,
+            "tris": 1760
+          },
+          "house-blue": {
+            "instances": 2,
+            "tris": 4608
+          },
+          "house-red": {
+            "instances": 4,
+            "tris": 9216
+          },
+          "icicle-a": {
+            "instances": 1,
+            "tris": 134
+          },
+          "icicle-b": {
+            "instances": 1,
+            "tris": 118
+          },
+          "ladder": {
+            "instances": 1,
+            "tris": 96
+          },
+          "lamp-post": {
+            "instances": 2,
+            "tris": 320
+          },
+          "pine-short": {
+            "instances": 2,
+            "tris": 1054
+          },
+          "pine-slim": {
+            "instances": 2,
+            "tris": 856
+          },
+          "pine-snowcap": {
+            "instances": 2,
+            "tris": 2856
+          },
+          "plank-stack": {
+            "instances": 1,
+            "tris": 372
+          },
+          "plant-ruin": {
+            "instances": 1,
+            "tris": 1157
+          },
+          "rock-small": {
+            "instances": 3,
+            "tris": 1038
+          },
+          "ruin-tower": {
+            "instances": 1,
+            "tris": 2344
+          },
+          "ruin-wall": {
+            "instances": 1,
+            "tris": 2180
+          },
+          "snow-bush": {
+            "instances": 5,
+            "tris": 2320
+          },
+          "snow-fence-long": {
+            "instances": 1,
+            "tris": 612
+          },
+          "snow-log-pile": {
+            "instances": 1,
+            "tris": 1416
+          },
+          "snow-pine-full": {
+            "instances": 2,
+            "tris": 6376
+          },
+          "snow-pine-narrow": {
+            "instances": 3,
+            "tris": 9564
+          },
+          "snow-pine-tall": {
+            "instances": 4,
+            "tris": 6544
+          },
+          "snow-rock-low": {
+            "instances": 2,
+            "tris": 1076
+          },
+          "snow-streetlight": {
+            "instances": 1,
+            "tris": 868
+          },
+          "stilt-cabin": {
+            "instances": 1,
+            "tris": 2038
+          },
+          "stump": {
+            "instances": 2,
+            "tris": 496
+          },
+          "tree-cypress-a": {
+            "instances": 3,
+            "tris": 1188
+          },
+          "tree-round-a": {
+            "instances": 1,
+            "tris": 1088
+          },
+          "tree-round-b": {
+            "instances": 1,
+            "tris": 1760
+          },
+          "well": {
+            "instances": 1,
+            "tris": 2382
+          }
+        }
+      },
+      "shadow": {
+        "refits": 1,
+        "pad": 7,
+        "refitMoveM": 4,
+        "maxHz": 4
+      },
       "occlusionMs": 0,
-      "fading": 1,
+      "fading": 2,
       "lens": {
         "vfovDeg": 22,
         "hfovDeg": 45.628981406440836,
@@ -61,20 +429,23 @@
       "near": 11.965400659727647,
       "far": 60.34096613373459,
       "bootMs": {
-        "world": 6.599999999860302,
-        "terrain": 63,
-        "compileAsync": 64.10000000009313,
-        "firstFrame": 71.80000000004657
+        "manifest": 25,
+        "world": 15.300000000046566,
+        "terrain": 52.300000000046566,
+        "packs": 214.39999999990687,
+        "compileAsync": 38.5999999998603,
+        "firstFrame": 121.30000000004657
       },
       "releaseMs": -1,
-      "programs": 7
+      "programs": 8
     },
     "fov25-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.2,
-      "props": 939,
-      "propMeshes": 58,
-      "trisPerKind": {
+      "lastChunkBuildMs": 0.6,
+      "mode": "packs",
+      "props": 807,
+      "propMeshes": 56,
+      "greyTrisPerKind": {
         "tree": 900,
         "pine": 1020,
         "house": 2108,
@@ -83,8 +454,192 @@
         "grass": 52,
         "crop": 90
       },
+      "pack": {
+        "models": 54,
+        "instances": 755,
+        "visibleInstances": 138,
+        "cullMs": 0.4,
+        "culls": 2,
+        "loadMs": {
+          "construction": 164.8,
+          "castle-low-poly": 198.8,
+          "street-furniture": 215.2,
+          "golf": 222.6,
+          "beach-2": 223.6,
+          "nature": 224.3,
+          "noel": 226.6
+        },
+        "visibleByModel": {
+          "bramble": {
+            "instances": 1,
+            "tris": 912
+          },
+          "chalet-a": {
+            "instances": 1,
+            "tris": 1600
+          },
+          "chalet-b": {
+            "instances": 2,
+            "tris": 2960
+          },
+          "fence-vine": {
+            "instances": 1,
+            "tris": 2014
+          },
+          "fence-wood": {
+            "instances": 12,
+            "tris": 2784
+          },
+          "flower-bud": {
+            "instances": 2,
+            "tris": 288
+          },
+          "flower-cup": {
+            "instances": 3,
+            "tris": 372
+          },
+          "grass-leafy": {
+            "instances": 1,
+            "tris": 220
+          },
+          "grass-tuft-a": {
+            "instances": 29,
+            "tris": 3190
+          },
+          "grass-tuft-b": {
+            "instances": 12,
+            "tris": 1224
+          },
+          "grass-tuft-c": {
+            "instances": 20,
+            "tris": 1760
+          },
+          "house-blue": {
+            "instances": 2,
+            "tris": 4608
+          },
+          "house-red": {
+            "instances": 4,
+            "tris": 9216
+          },
+          "icicle-a": {
+            "instances": 1,
+            "tris": 134
+          },
+          "icicle-b": {
+            "instances": 1,
+            "tris": 118
+          },
+          "ladder": {
+            "instances": 1,
+            "tris": 96
+          },
+          "lamp-post": {
+            "instances": 2,
+            "tris": 320
+          },
+          "pine-short": {
+            "instances": 2,
+            "tris": 1054
+          },
+          "pine-slim": {
+            "instances": 2,
+            "tris": 856
+          },
+          "pine-snowcap": {
+            "instances": 2,
+            "tris": 2856
+          },
+          "plank-stack": {
+            "instances": 1,
+            "tris": 372
+          },
+          "plant-ruin": {
+            "instances": 1,
+            "tris": 1157
+          },
+          "rock-small": {
+            "instances": 3,
+            "tris": 1038
+          },
+          "ruin-tower": {
+            "instances": 1,
+            "tris": 2344
+          },
+          "ruin-wall": {
+            "instances": 1,
+            "tris": 2180
+          },
+          "snow-bush": {
+            "instances": 5,
+            "tris": 2320
+          },
+          "snow-fence-long": {
+            "instances": 1,
+            "tris": 612
+          },
+          "snow-log-pile": {
+            "instances": 1,
+            "tris": 1416
+          },
+          "snow-pine-full": {
+            "instances": 2,
+            "tris": 6376
+          },
+          "snow-pine-narrow": {
+            "instances": 3,
+            "tris": 9564
+          },
+          "snow-pine-tall": {
+            "instances": 4,
+            "tris": 6544
+          },
+          "snow-rock-low": {
+            "instances": 2,
+            "tris": 1076
+          },
+          "snow-streetlight": {
+            "instances": 1,
+            "tris": 868
+          },
+          "stilt-cabin": {
+            "instances": 1,
+            "tris": 2038
+          },
+          "stump": {
+            "instances": 2,
+            "tris": 496
+          },
+          "tree-cypress-a": {
+            "instances": 4,
+            "tris": 1584
+          },
+          "tree-cypress-b": {
+            "instances": 1,
+            "tris": 396
+          },
+          "tree-round-a": {
+            "instances": 1,
+            "tris": 1088
+          },
+          "tree-round-b": {
+            "instances": 1,
+            "tris": 1760
+          },
+          "wendmill-green": {
+            "instances": 1,
+            "tris": 462
+          }
+        }
+      },
+      "shadow": {
+        "refits": 1,
+        "pad": 7,
+        "refitMoveM": 4,
+        "maxHz": 4
+      },
       "occlusionMs": 0,
-      "fading": 1,
+      "fading": 2,
       "lens": {
         "vfovDeg": 25,
         "hfovDeg": 51.26058787326926,
@@ -94,20 +649,23 @@
       "near": 9.250686816418302,
       "far": 56.5496587156188,
       "bootMs": {
-        "world": 25.199999999953434,
-        "terrain": 70,
-        "compileAsync": 46.0999999998603,
-        "firstFrame": 97.10000000009313
+        "manifest": 15.399999999906868,
+        "world": 16.699999999953434,
+        "terrain": 51.800000000046566,
+        "packs": 238.19999999995343,
+        "compileAsync": 25.300000000046566,
+        "firstFrame": 122.60000000009313
       },
       "releaseMs": -1,
-      "programs": 7
+      "programs": 8
     },
     "fov30-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.1,
-      "props": 939,
-      "propMeshes": 58,
-      "trisPerKind": {
+      "lastChunkBuildMs": 0.3,
+      "mode": "packs",
+      "props": 807,
+      "propMeshes": 56,
+      "greyTrisPerKind": {
         "tree": 900,
         "pine": 1020,
         "house": 2108,
@@ -116,8 +674,204 @@
         "grass": 52,
         "crop": 90
       },
-      "occlusionMs": 0,
-      "fading": 1,
+      "pack": {
+        "models": 54,
+        "instances": 755,
+        "visibleInstances": 155,
+        "cullMs": 0.3,
+        "culls": 2,
+        "loadMs": {
+          "construction": 166.8,
+          "street-furniture": 180.9,
+          "castle-low-poly": 193.4,
+          "nature": 206.5,
+          "beach-2": 206.5,
+          "golf": 207.2,
+          "noel": 218.4
+        },
+        "visibleByModel": {
+          "arch-flowery": {
+            "instances": 1,
+            "tris": 3948
+          },
+          "bramble": {
+            "instances": 1,
+            "tris": 912
+          },
+          "chalet-a": {
+            "instances": 1,
+            "tris": 1600
+          },
+          "chalet-b": {
+            "instances": 2,
+            "tris": 2960
+          },
+          "fence-vine": {
+            "instances": 1,
+            "tris": 2014
+          },
+          "fence-wood": {
+            "instances": 13,
+            "tris": 3016
+          },
+          "flower-bud": {
+            "instances": 2,
+            "tris": 288
+          },
+          "flower-cup": {
+            "instances": 4,
+            "tris": 496
+          },
+          "grass-leafy": {
+            "instances": 3,
+            "tris": 660
+          },
+          "grass-tuft-a": {
+            "instances": 31,
+            "tris": 3410
+          },
+          "grass-tuft-b": {
+            "instances": 15,
+            "tris": 1530
+          },
+          "grass-tuft-c": {
+            "instances": 24,
+            "tris": 2112
+          },
+          "house-blue": {
+            "instances": 2,
+            "tris": 4608
+          },
+          "house-red": {
+            "instances": 4,
+            "tris": 9216
+          },
+          "icicle-a": {
+            "instances": 1,
+            "tris": 134
+          },
+          "icicle-b": {
+            "instances": 1,
+            "tris": 118
+          },
+          "ladder": {
+            "instances": 1,
+            "tris": 96
+          },
+          "lamp-post": {
+            "instances": 2,
+            "tris": 320
+          },
+          "pine-short": {
+            "instances": 2,
+            "tris": 1054
+          },
+          "pine-slim": {
+            "instances": 2,
+            "tris": 856
+          },
+          "pine-snowcap": {
+            "instances": 4,
+            "tris": 5712
+          },
+          "plank-stack": {
+            "instances": 1,
+            "tris": 372
+          },
+          "plant-ruin": {
+            "instances": 1,
+            "tris": 1157
+          },
+          "rock-small": {
+            "instances": 3,
+            "tris": 1038
+          },
+          "ruin-tower": {
+            "instances": 1,
+            "tris": 2344
+          },
+          "ruin-wall": {
+            "instances": 1,
+            "tris": 2180
+          },
+          "snow-bush": {
+            "instances": 5,
+            "tris": 2320
+          },
+          "snow-fence-long": {
+            "instances": 1,
+            "tris": 612
+          },
+          "snow-log-pile": {
+            "instances": 1,
+            "tris": 1416
+          },
+          "snow-pine-full": {
+            "instances": 2,
+            "tris": 6376
+          },
+          "snow-pine-narrow": {
+            "instances": 3,
+            "tris": 9564
+          },
+          "snow-pine-tall": {
+            "instances": 3,
+            "tris": 4908
+          },
+          "snow-rock-low": {
+            "instances": 2,
+            "tris": 1076
+          },
+          "snow-streetlight": {
+            "instances": 1,
+            "tris": 868
+          },
+          "stilt-cabin": {
+            "instances": 1,
+            "tris": 2038
+          },
+          "stump": {
+            "instances": 2,
+            "tris": 496
+          },
+          "tree-amber-a": {
+            "instances": 1,
+            "tris": 762
+          },
+          "tree-amber-b": {
+            "instances": 1,
+            "tris": 276
+          },
+          "tree-cypress-a": {
+            "instances": 4,
+            "tris": 1584
+          },
+          "tree-cypress-b": {
+            "instances": 1,
+            "tris": 396
+          },
+          "tree-round-a": {
+            "instances": 1,
+            "tris": 1088
+          },
+          "tree-round-b": {
+            "instances": 1,
+            "tris": 1760
+          },
+          "wendmill-green": {
+            "instances": 1,
+            "tris": 462
+          }
+        }
+      },
+      "shadow": {
+        "refits": 1,
+        "pad": 7,
+        "refitMoveM": 4,
+        "maxHz": 4
+      },
+      "occlusionMs": 0.1,
+      "fading": 2,
       "lens": {
         "vfovDeg": 29.999999999999996,
         "hfovDeg": 60.21627870526025,
@@ -127,21 +881,24 @@
       "near": 6.031254444683489,
       "far": 52.54964862461586,
       "bootMs": {
-        "world": 6.199999999953434,
-        "terrain": 63.5,
-        "compileAsync": 43.4000000001397,
-        "firstFrame": 112.69999999995343
+        "manifest": 20.5999999998603,
+        "world": 13.700000000186265,
+        "terrain": 52.89999999990687,
+        "packs": 236.10000000009313,
+        "compileAsync": 25.9000000001397,
+        "firstFrame": 107
       },
       "releaseMs": -1,
-      "programs": 7
+      "programs": 8
     }
   },
   "portrait": {
     "chunkBuilds": 20,
-    "lastChunkBuildMs": 0.4,
-    "props": 939,
-    "propMeshes": 58,
-    "trisPerKind": {
+    "lastChunkBuildMs": 0.2,
+    "mode": "packs",
+    "props": 807,
+    "propMeshes": 56,
+    "greyTrisPerKind": {
       "tree": 900,
       "pine": 1020,
       "house": 2108,
@@ -150,8 +907,160 @@
       "grass": 52,
       "crop": 90
     },
+    "pack": {
+      "models": 54,
+      "instances": 755,
+      "visibleInstances": 240,
+      "cullMs": 0.5,
+      "culls": 2,
+      "loadMs": {
+        "street-furniture": 155.9,
+        "construction": 175.5,
+        "castle-low-poly": 196.5,
+        "noel": 195.8,
+        "beach-2": 198.6,
+        "golf": 205.5,
+        "nature": 206.2
+      },
+      "visibleByModel": {
+        "bench": {
+          "instances": 2,
+          "tris": 584
+        },
+        "bramble": {
+          "instances": 1,
+          "tris": 912
+        },
+        "fence-vine": {
+          "instances": 1,
+          "tris": 2014
+        },
+        "fence-wood": {
+          "instances": 13,
+          "tris": 3016
+        },
+        "flower-bud": {
+          "instances": 2,
+          "tris": 288
+        },
+        "flower-cup": {
+          "instances": 6,
+          "tris": 744
+        },
+        "grass-leafy": {
+          "instances": 35,
+          "tris": 7700
+        },
+        "grass-tuft-a": {
+          "instances": 22,
+          "tris": 2420
+        },
+        "grass-tuft-b": {
+          "instances": 14,
+          "tris": 1428
+        },
+        "grass-tuft-c": {
+          "instances": 18,
+          "tris": 1584
+        },
+        "house-blue": {
+          "instances": 2,
+          "tris": 4608
+        },
+        "house-red": {
+          "instances": 4,
+          "tris": 9216
+        },
+        "lamp-post": {
+          "instances": 2,
+          "tris": 320
+        },
+        "pine-short": {
+          "instances": 2,
+          "tris": 1054
+        },
+        "pine-slim": {
+          "instances": 2,
+          "tris": 856
+        },
+        "plant-ruin": {
+          "instances": 1,
+          "tris": 1157
+        },
+        "rock-small": {
+          "instances": 2,
+          "tris": 692
+        },
+        "ruin-tower": {
+          "instances": 1,
+          "tris": 2344
+        },
+        "ruin-wall": {
+          "instances": 1,
+          "tris": 2180
+        },
+        "snow-bush": {
+          "instances": 1,
+          "tris": 464
+        },
+        "snow-pine-full": {
+          "instances": 2,
+          "tris": 6376
+        },
+        "stilt-cabin": {
+          "instances": 1,
+          "tris": 2038
+        },
+        "stump": {
+          "instances": 2,
+          "tris": 496
+        },
+        "tree-amber-a": {
+          "instances": 20,
+          "tris": 15240
+        },
+        "tree-amber-b": {
+          "instances": 37,
+          "tris": 10212
+        },
+        "tree-amber-c": {
+          "instances": 30,
+          "tris": 11880
+        },
+        "tree-bare-a": {
+          "instances": 8,
+          "tris": 6624
+        },
+        "tree-cypress-a": {
+          "instances": 2,
+          "tris": 792
+        },
+        "tree-cypress-b": {
+          "instances": 3,
+          "tris": 1188
+        },
+        "tree-round-b": {
+          "instances": 1,
+          "tris": 1760
+        },
+        "well": {
+          "instances": 1,
+          "tris": 2382
+        },
+        "wendmill-sails": {
+          "instances": 1,
+          "tris": 4196
+        }
+      }
+    },
+    "shadow": {
+      "refits": 1,
+      "pad": 7,
+      "refitMoveM": 4,
+      "maxHz": 4
+    },
     "occlusionMs": 0,
-    "fading": 1,
+    "fading": 2,
     "lens": {
       "vfovDeg": 26,
       "hfovDeg": 12.178657558262685,
@@ -161,12 +1070,14 @@
     "near": 27.477344595682123,
     "far": 107.71954395181402,
     "bootMs": {
-      "world": 9.099999999860302,
-      "terrain": 62,
-      "compileAsync": 39.800000000046566,
-      "firstFrame": 94
+      "manifest": 9.300000000046566,
+      "world": 15.800000000046566,
+      "terrain": 49.300000000046566,
+      "packs": 234.19999999995343,
+      "compileAsync": 28.800000000046566,
+      "firstFrame": 101.80000000004657
     },
     "releaseMs": -1,
-    "programs": 7
+    "programs": 8
   }
 }

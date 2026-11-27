@@ -1,16 +1,20 @@
-// S1 spike composition (ARCHITECTURE §22): greybox island, camera rig, region tint, occlusion, picking,
-// jar fx, actors, bench and tap-test hooks. Throwaway glue; the rig, terrain and chunk code it uses are kept.
+// S1 spike composition (ARCHITECTURE §22): island terrain, real pack props (D-037; `?grey=1` = greybox
+// stand-ins), camera rig, region tint, occlusion, picking, jar fx, actors, bench and tap-test hooks.
+// Throwaway glue; the rig, terrain, chunk code, asset library and pack prop view it uses are kept.
 import {
   Color, DirectionalLight, Fog, HemisphereLight, MeshStandardMaterial, type Object3D, PCFShadowMap, Raycaster,
   Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { buildIslandMap, tileIndex, type TileMap } from '../world/islandMap';
-import { placeProps, type Prop } from '../world/props';
+import { placePropsReport, type Prop } from '../world/props';
+import { type AssetManifest, lookupFromManifest } from '../data/assetManifest';
 import { REGION_INDEX } from '../world/regions';
 import type { PickResult } from '../world/pick';
 import { defaultCameraConfig, IsoCameraRig } from './cameraRig';
 import { TerrainView } from './terrain';
-import { PropsView } from './props';
+import { greyFadeSink, PropsView } from './props';
+import { PackPropsView } from './packProps';
+import { fetchManifest, loadAssetLibrary } from './assetLibrary';
 import { createWorldUniforms, patchWithRegionTint, type WorldUniforms } from './regionTint';
 import { applyS1Looks, ReleaseTween } from './seasons';
 import { Occlusion } from './occlusion';
@@ -26,7 +30,8 @@ const SKY = 0xd7e6e4;
 
 export interface S1App {
   map: TileMap; props: Prop[]; rig: IsoCameraRig; renderer: WebGLRenderer; scene: Scene;
-  uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; actors: ActorsView; fx: FxLayer;
+  uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorsView; fx: FxLayer;
+  manifest: AssetManifest; mode: 'packs' | 'grey';
   occlusion: Occlusion; release: ReleaseTween;
   tapAt(clientX: number, clientY: number): PickResult | null;
   setFocus(x: number, z: number): void;
@@ -42,8 +47,12 @@ export interface S1App {
 
 export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> {
   const tBoot = now();
+  const manifest = await fetchManifest();
+  const tManifest = now();
   const map = buildIslandMap();
-  const props = placeProps(map, 7);
+  const placed = placePropsReport(map, lookupFromManifest(manifest), 7);
+  const props = placed.props;
+  if (placed.unknownIds.length || placed.skippedPlaced.length) console.warn('[isla] placement:', placed);
   const tWorld = now();
 
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -64,7 +73,25 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const propMat = patchWithRegionTint(new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), uniforms);
   const terrain = new TerrainView(map, terrainMat, now);
   const tTerrain = now();
-  const propsView = new PropsView(props, propMat);
+  let mode: 'packs' | 'grey' = flags.grey ? 'grey' : 'packs';
+  let packView: PackPropsView | null = null;
+  let loadMs: Record<string, number> = {};
+  const tLoad0 = now();
+  if (mode === 'packs') {
+    try {
+      const needed = new Set(props.map((p) => p.asset).filter((a): a is string => a !== null));
+      const lib = await loadAssetLibrary(manifest, uniforms, needed, now);
+      loadMs = lib.timings;
+      packView = new PackPropsView(props, lib, manifest);
+      scene.add(packView.group);
+    } catch (err) {
+      console.error('[isla] pack bundles failed to load; falling back to greybox props', err);
+      mode = 'grey';
+    }
+  }
+  const tLoad = now() - tLoad0;
+  // Greybox stand-ins draw everything in grey mode, and only the code-built crops in pack mode.
+  const propsView = new PropsView(mode === 'grey' ? props : props.filter((p) => p.asset === null), propMat);
   scene.add(terrain.group, terrain.water, propsView.group);
 
   const hemi = new HemisphereLight(0xe9f1ff, 0x6a6458, 1.25);
@@ -76,7 +103,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
 
   const actors = new ActorsView();
   scene.add(actors.group, actors.ring);
-  const occlusion = new Occlusion(map, props, propsView, now);
+  const occlusion = new Occlusion(map, props, packView ? [packView, greyFadeSink(propsView)] : [greyFadeSink(propsView)], now);
   occlusion.enabled = flags.occ === 'both';
   actors.silhouette.visible = flags.occ !== 'off';
   const fx = new FxLayer(map, uniforms, now);
@@ -100,9 +127,15 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   actors.player.position.set(player.x, heightAt(player.x, player.z), player.z);
   rig.snapTo(player.x, actors.player.position.y, player.z);
 
-  // Shadow refit: square ortho box around the focus covering the visible ground.
+  // Shadow refit (S1 finding 2 ruling): a square ortho box around the focus covering the visible ground plus
+  // SHADOW_PAD metres, refit when the focus has moved REFIT_MOVE m or the zoom changed, and never faster than
+  // REFIT_HZ. On the refit frame the pack view culls casters against the shadow box, not the view.
+  const SHADOW_PAD = 7, REFIT_MOVE = 4, REFIT_HZ = 4;
   const corner = new Vector3(), ray = new Raycaster(), nd = new Vector2();
   let lastZoom = -1;
+  let lastRefitAt = -1e9;
+  let refits = 0;
+  let pendingShadowCull = false;
   const fitShadow = (): void => {
     const cam = rig.camera, f = rig.focus;
     let r = 4;
@@ -113,7 +146,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
       corner.copy(o).addScaledVector(d, Math.min(t, cam.far));
       r = Math.max(r, Math.hypot(corner.x - f.x, corner.z - f.z));
     }
-    r = Math.min(r + 3, 60);
+    r = Math.min(r + SHADOW_PAD, 64);
     const sc = sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 100;
     sc.updateProjectionMatrix();
@@ -121,8 +154,17 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     sun.target.position.copy(f);
     sun.target.updateMatrixWorld();
     renderer.shadowMap.needsUpdate = true;
+    pendingShadowCull = true;
     rig.markShadowRefit();
     lastZoom = rig.cfg.zoomIndex;
+    lastRefitAt = now();
+    refits++;
+  };
+  /** Per-instance culling for the pack view; on a refit frame casters use the shadow box. */
+  const cullProps = (): void => {
+    if (!packView) return;
+    packView.cull(rig.camera, now, pendingShadowCull ? sun.shadow.camera : null, REFIT_MOVE + 1);
+    pendingShadowCull = false;
   };
 
   // Input: tap/click → tile → ring + walk; WASD; wheel / +- / buttons for zoom.
@@ -167,13 +209,14 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   // Pre-compile every program behind the (absent) loading screen, then time the first real frame.
   const tCompile0 = now();
   fitShadow();
+  cullProps();
   await renderer.compileAsync(scene, rig.camera);
   const tCompile = now() - tCompile0;
   const tf0 = now();
   renderer.render(scene, rig.camera);
   renderer.getContext().finish();
   const firstFrameMs = now() - tf0;
-  console.log(`[isla] boot: world ${(tWorld - tBoot).toFixed(1)} ms, terrain ${(tTerrain - tWorld).toFixed(1)} ms (${terrain.builds} chunks), compileAsync ${tCompile.toFixed(1)} ms, first frame ${firstFrameMs.toFixed(1)} ms`);
+  console.log(`[isla] boot (${mode}): manifest ${(tManifest - tBoot).toFixed(1)} ms, packs ${tLoad.toFixed(1)} ms, world ${(tWorld - tManifest).toFixed(1)} ms, terrain ${(tTerrain - tWorld).toFixed(1)} ms (${terrain.builds} chunks), compileAsync ${tCompile.toFixed(1)} ms, first frame ${firstFrameMs.toFixed(1)} ms`);
 
   const hooks = new Set<(s: FrameSample) => void>();
   let path: ((t: number) => { x: number; z: number }) | null = null;
@@ -223,7 +266,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     fx.update(dt);
     if (releaseAt >= 0 && tSec >= releaseAt) { release.start(); releaseAt = -1; }
     release.update(dtMs);
-    if (rig.movedSinceRefit > 0.5 || rig.cfg.zoomIndex !== lastZoom) fitShadow();
+    if ((rig.movedSinceRefit > REFIT_MOVE || rig.cfg.zoomIndex !== lastZoom) && now() - lastRefitAt >= 1000 / REFIT_HZ) fitShadow();
+    cullProps();
     const fog = scene.fog as Fog;
     fog.near = rig.lens.distance + 6; fog.far = rig.lens.distance + 70;
     renderer.render(scene, rig.camera);
@@ -237,7 +281,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   requestAnimationFrame((ts) => { last = ts; requestAnimationFrame(step); });
 
   const app: S1App = {
-    map, props, rig, renderer, scene, uniforms, terrain, propsView, actors, fx, occlusion, release, tapAt, firstFrameMs, fxHitches,
+    map, props, rig, renderer, scene, uniforms, terrain, propsView, packView, actors, fx, occlusion, release, tapAt, firstFrameMs, fxHitches,
+    manifest, mode,
     setFocus(x, z) {
       player.x = player.tx = x; player.z = player.tz = z;
       actors.player.position.set(x, heightAt(x, z), z);
@@ -248,15 +293,17 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     setPath(fn) { path = fn; pathT0 = tSec; },
     onFrame(fn) { hooks.add(fn); return () => hooks.delete(fn); },
     renderOnce(withShadow) {
-      if (withShadow) renderer.shadowMap.needsUpdate = true;
+      if (withShadow) { renderer.shadowMap.needsUpdate = true; pendingShadowCull = true; }
+      cullProps();
       renderer.render(scene, rig.camera);
       return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
     },
     buckets() {
+      const pk = (k: Prop['kind']) => [...propsView.byKind[k], ...(packView?.byKind.get(k) ?? [])];
       return {
         terrain: terrain.chunks,
-        'props-static': [...propsView.byKind.tree, ...propsView.byKind.pine, ...propsView.byKind.house, ...propsView.byKind.fence, ...propsView.byKind.rock],
-        'grass+crops': [...propsView.byKind.grass, ...propsView.byKind.crop],
+        'props-static': [...pk('tree'), ...pk('pine'), ...pk('house'), ...pk('fence'), ...pk('rock')],
+        'grass+crops': [...pk('grass'), ...pk('crop')],
         'water+sky': [terrain.water],
         'actors+silhouette': [actors.player, ...actors.clones],
         'ambient (jar emitter)': [fx.emitter],
@@ -266,10 +313,17 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     stats() {
       return {
         chunkBuilds: terrain.builds, lastChunkBuildMs: Math.round(terrain.lastBuildMs * 100) / 100,
-        props: props.length, propMeshes: propsView.meshes.length, trisPerKind: propsView.trisPerKind,
+        mode, props: props.length, propMeshes: propsView.meshes.length + (packView?.meshes.length ?? 0),
+        greyTrisPerKind: propsView.trisPerKind,
+        pack: packView ? {
+          models: packView.meshes.length, instances: packView.instances, visibleInstances: packView.lastVisible,
+          cullMs: Math.round(packView.lastCullMs * 1000) / 1000, culls: packView.culls, loadMs,
+          visibleByModel: packView.visibleTris(manifest),
+        } : null,
+        shadow: { refits, pad: SHADOW_PAD, refitMoveM: REFIT_MOVE, maxHz: REFIT_HZ },
         occlusionMs: Math.round(occlusion.lastMs * 1000) / 1000, fading: occlusion.fadingCount,
         lens: rig.lens, zoomTiles: rig.zoomVisibleTiles, near: rig.camera.near, far: rig.camera.far,
-        bootMs: { world: tWorld - tBoot, terrain: tTerrain - tWorld, compileAsync: tCompile, firstFrame: firstFrameMs },
+        bootMs: { manifest: tManifest - tBoot, world: tWorld - tManifest, terrain: tTerrain - tWorld, packs: tLoad, compileAsync: tCompile, firstFrame: firstFrameMs },
         releaseMs: release.timeMs, programs: renderer.info.programs?.length ?? -1,
       };
     },

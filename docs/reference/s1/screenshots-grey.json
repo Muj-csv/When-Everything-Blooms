@@ -1,0 +1,172 @@
+{
+  "label": "desktop-swiftshader-not-representative",
+  "viewport": "844x390 CSS px, touch, DPR 2 capped to 1.5",
+  "focus": "x=43 z=31 (hub, farm left, Keeping-hill terrace at the top)",
+  "stats": {
+    "fov20-pitch40.png": {
+      "chunkBuilds": 20,
+      "lastChunkBuildMs": 0.1,
+      "props": 939,
+      "propMeshes": 58,
+      "trisPerKind": {
+        "tree": 900,
+        "pine": 1020,
+        "house": 2108,
+        "fence": 268,
+        "rock": 320,
+        "grass": 52,
+        "crop": 90
+      },
+      "occlusionMs": 0,
+      "fading": 1,
+      "lens": {
+        "vfovDeg": 20,
+        "hfovDeg": 41.77267558096035,
+        "distance": 34.02769091770626
+      },
+      "zoomTiles": 12,
+      "near": 14.267394115718703,
+      "far": 63.69878877828724,
+      "bootMs": {
+        "world": 12.800000000046566,
+        "terrain": 84.60000000009313,
+        "compileAsync": 94.4000000001397,
+        "firstFrame": 113.69999999995343
+      },
+      "releaseMs": -1,
+      "programs": 7
+    },
+    "fov22-pitch40.png": {
+      "chunkBuilds": 20,
+      "lastChunkBuildMs": 0.2,
+      "props": 939,
+      "propMeshes": 58,
+      "trisPerKind": {
+        "tree": 900,
+        "pine": 1020,
+        "house": 2108,
+        "fence": 268,
+        "rock": 320,
+        "grass": 52,
+        "crop": 90
+      },
+      "occlusionMs": 0,
+      "fading": 1,
+      "lens": {
+        "vfovDeg": 22,
+        "hfovDeg": 45.628981406440836,
+        "distance": 30.86732409582186
+      },
+      "zoomTiles": 12,
+      "near": 11.965400659727647,
+      "far": 60.34096613373459,
+      "bootMs": {
+        "world": 6.599999999860302,
+        "terrain": 63,
+        "compileAsync": 64.10000000009313,
+        "firstFrame": 71.80000000004657
+      },
+      "releaseMs": -1,
+      "programs": 7
+    },
+    "fov25-pitch40.png": {
+      "chunkBuilds": 20,
+      "lastChunkBuildMs": 0.2,
+      "props": 939,
+      "propMeshes": 58,
+      "trisPerKind": {
+        "tree": 900,
+        "pine": 1020,
+        "house": 2108,
+        "fence": 268,
+        "rock": 320,
+        "grass": 52,
+        "crop": 90
+      },
+      "occlusionMs": 0,
+      "fading": 1,
+      "lens": {
+        "vfovDeg": 25,
+        "hfovDeg": 51.26058787326926,
+        "distance": 27.064251021972346
+      },
+      "zoomTiles": 12,
+      "near": 9.250686816418302,
+      "far": 56.5496587156188,
+      "bootMs": {
+        "world": 25.199999999953434,
+        "terrain": 70,
+        "compileAsync": 46.0999999998603,
+        "firstFrame": 97.10000000009313
+      },
+      "releaseMs": -1,
+      "programs": 7
+    },
+    "fov30-pitch40.png": {
+      "chunkBuilds": 20,
+      "lastChunkBuildMs": 0.1,
+      "props": 939,
+      "propMeshes": 58,
+      "trisPerKind": {
+        "tree": 900,
+        "pine": 1020,
+        "house": 2108,
+        "fence": 268,
+        "rock": 320,
+        "grass": 52,
+        "crop": 90
+      },
+      "occlusionMs": 0,
+      "fading": 1,
+      "lens": {
+        "vfovDeg": 29.999999999999996,
+        "hfovDeg": 60.21627870526025,
+        "distance": 22.392304845413264
+      },
+      "zoomTiles": 12,
+      "near": 6.031254444683489,
+      "far": 52.54964862461586,
+      "bootMs": {
+        "world": 6.199999999953434,
+        "terrain": 63.5,
+        "compileAsync": 43.4000000001397,
+        "firstFrame": 112.69999999995343
+      },
+      "releaseMs": -1,
+      "programs": 7
+    }
+  },
+  "portrait": {
+    "chunkBuilds": 20,
+    "lastChunkBuildMs": 0.4,
+    "props": 939,
+    "propMeshes": 58,
+    "trisPerKind": {
+      "tree": 900,
+      "pine": 1020,
+      "house": 2108,
+      "fence": 268,
+      "rock": 320,
+      "grass": 52,
+      "crop": 90
+    },
+    "occlusionMs": 0,
+    "fading": 1,
+    "lens": {
+      "vfovDeg": 26,
+      "hfovDeg": 12.178657558262685,
+      "distance": 56.24254827532042
+    },
+    "zoomTiles": 12,
+    "near": 27.477344595682123,
+    "far": 107.71954395181402,
+    "bootMs": {
+      "world": 9.099999999860302,
+      "terrain": 62,
+      "compileAsync": 39.800000000046566,
+      "firstFrame": 94
+    },
+    "releaseMs": -1,
+    "programs": 7
+  }
+}

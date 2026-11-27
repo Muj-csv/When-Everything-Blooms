@@ -2,10 +2,10 @@
 // stencil of tile offsets toward the camera, looked up in TileMap.occ (no raycasts), plus a player silhouette
 // (GreaterDepth, +1 draw). Fade to 35% visible over 200 ms, back over 300 ms. Shadows stay solid because the
 // depth material ignores the fade.
-import { type InstancedBufferAttribute, type Mesh, MeshBasicMaterial, GreaterDepth } from 'three';
+import { type Mesh, MeshBasicMaterial, GreaterDepth } from 'three';
 import { type TileMap, tileIndex } from '../world/islandMap';
 import type { Prop } from '../world/props';
-import type { PropsView } from './props';
+import type { FadeSink } from './props';
 
 /** Offsets toward a camera at +x/+z (yaw 45°): 20 tiles. */
 export const OCCLUSION_STENCIL: readonly (readonly [number, number])[] = (() => {
@@ -26,7 +26,7 @@ export class Occlusion {
   private readonly want = new Set<number>();
   private lastTile = -1;
 
-  constructor(private readonly map: TileMap, private readonly props: readonly Prop[], private readonly view: PropsView, private readonly now: () => number) {}
+  constructor(private readonly map: TileMap, private readonly props: readonly Prop[], private readonly sinks: readonly FadeSink[], private readonly now: () => number) {}
 
   update(dt: number, px: number, pz: number): void {
     const t0 = this.now();
@@ -48,13 +48,7 @@ export class Occlusion {
       const target = this.want.has(id) ? FADE_MAX : 0;
       const nf = target > f ? Math.min(target, f + RATE_IN * dt) : Math.max(target, f - RATE_OUT * dt);
       if (nf === f && target !== 0) continue;
-      const h = this.view.handles[id];
-      if (h) {
-        const a = h.mesh.geometry.getAttribute('aIslaFade') as InstancedBufferAttribute;
-        a.setX(h.index, nf);
-        a.addUpdateRange(h.index, 1);
-        a.needsUpdate = true;
-      }
+      for (const s of this.sinks) if (s.has(id)) s.setFade(id, nf);
       if (nf === 0 && target === 0) this.fade.delete(id); else this.fade.set(id, nf);
     }
     this.lastMs = this.now() - t0;

@@ -1,6 +1,7 @@
-// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench (and ?label).
+// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench, ?grey and ?label.
+// ?grey=1 swaps the pack models for the greybox stand-ins (same placement), for comparison and as a fallback.
 export interface Flags {
-  bench: boolean; benchSeconds: number; taptest: boolean; release: boolean; packs: boolean;
+  bench: boolean; benchSeconds: number; taptest: boolean; release: boolean; grey: boolean;
   fov: number; pitch: number; zoom: number | null; occ: 'off' | 'sil' | 'both'; dpr: number | null;
   focus: { x: number; z: number } | null; label: string; nohud: boolean; fx: boolean;
 }
@@ -16,12 +17,12 @@ export function parseFlags(search: string, dev: boolean): Flags {
   const on = (k: string): boolean => q.has(k) && q.get(k) !== '0';
   const f: Flags = {
     bench: on('bench'), benchSeconds: num(q.get('bench'), 5, 120) ?? 20,
-    taptest: false, release: false, packs: false, fov: 22, pitch: 40, zoom: null, occ: 'both', dpr: null,
+    taptest: false, release: false, grey: on('grey'), fov: 22, pitch: 40, zoom: null, occ: 'both', dpr: null,
     focus: null, label: q.get('label')?.slice(0, 80) ?? 'unlabelled-device', nohud: false, fx: true,
   };
   if (q.get('bench') === '1' || q.get('bench') === '') f.benchSeconds = 20;
   if (!dev) return f;
-  f.taptest = on('taptest'); f.release = on('release'); f.packs = on('packs'); f.nohud = on('nohud');
+  f.taptest = on('taptest'); f.release = on('release'); f.nohud = on('nohud');
   f.fx = q.get('fx') !== '0';
   f.fov = num(q.get('fov'), 10, 60) ?? 22;
   f.pitch = num(q.get('pitch'), 20, 70) ?? 40;

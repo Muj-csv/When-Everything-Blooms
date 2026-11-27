@@ -3,6 +3,10 @@ import { buildIslandMap, createTileMap, tileIndex, Terrain, WATER_Y } from '../.
 import { meshChunk, chunkCounts } from '../../src/world/chunkMesher';
 import { pickTile } from '../../src/world/pick';
 import { placeProps } from '../../src/world/props';
+import { lookupFromManifest, type AssetManifest } from '../../src/data/assetManifest';
+import manifestJson from '../../public/assets/manifest.json';
+
+const assets = lookupFromManifest(manifestJson as unknown as AssetManifest);
 import { REGION_INDEX } from '../../src/world/regions';
 
 describe('island map', () => {
@@ -70,7 +74,7 @@ describe('grid pick', () => {
 describe('props', () => {
   it('are deterministic and mark occluders in occ', () => {
     const a = buildIslandMap(), b = buildIslandMap();
-    const pa = placeProps(a, 7), pb = placeProps(b, 7);
+    const pa = placeProps(a, assets, 7), pb = placeProps(b, assets, 7);
     expect(pa.length).toBe(pb.length);
     expect(pa.slice(0, 50)).toEqual(pb.slice(0, 50));
     const occupied = a.occ.reduce((n, v) => n + (v ? 1 : 0), 0);

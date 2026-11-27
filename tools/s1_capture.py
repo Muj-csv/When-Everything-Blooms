@@ -5,7 +5,9 @@ Builds the test-mode bundle, serves it with `vite preview`, drives /usr/bin/goog
 SwiftShader) through Playwright, and writes into docs/reference/s1/:
   - fov20/22/25/30-pitch40.png, pitch35-fov22.png, held-edge.png, release-mid.png, release-end.png, portrait-fov22.png
   - taptest-*.json, bench-desktop-swiftshader.json, release-check.json, bundle-size.json, console.json
-Every number here is "desktop-swiftshader, not representative" of a phone.
+The default build draws the real pack models (D-037); the greybox originals are kept as *-grey.png / *-grey.json.
+Every number here is "desktop-swiftshader, not representative" of a phone. --no-typecheck skips tsc (use only
+while another agent's files are mid-edit; say so in the report).
 """
 import argparse
 import gzip
@@ -73,26 +75,36 @@ def bundle_size():
         closure(k, debug)
     html_gz = len(gzip.compress((dist / "index.html").read_bytes(), 9))
     first = size(game)
+    # Pack bundles, manifest and Draco decoder: all fetched at boot in the default (pack) mode.
+    am = json.loads((dist / "assets" / "manifest.json").read_text())
+    asset_files = ["assets/manifest.json"] + [p["bundle"] for p in am["packs"].values()] + ["draco/draco_wasm_wrapper.js", "draco/draco_decoder.wasm"]
+    assets = [{"file": f, "bytes": gz(f)[0], "gzBytes": gz(f)[1]} for f in asset_files]
+    assets_gz = sum(a["gzBytes"] for a in assets)
     return {"kind": "isla-bundle", "dist": "dist/ (vite build --manifest, production mode)",
-            "firstLoad": {"gzBytes": first["gzBytes"] + html_gz, "indexHtmlGz": html_gz, "files": first["files"]},
+            "firstLoad": {"gzBytes": first["gzBytes"] + html_gz + assets_gz, "jsGzBytes": first["gzBytes"], "indexHtmlGz": html_gz,
+                          "assetsGzBytes": assets_gz, "files": first["files"], "assets": assets},
             "lazyDebugOnly": size(debug - game),
             "budget": "JS <= 450 KB gz, first download <= 5 MB gz (ARCHITECTURE §17)",
-            "note": "gzip -9 per file via Python. character.html (S2 lab page) is not counted."}
+            "note": "gzip -9 per file via Python. character.html (S2 lab page) is not counted. Assets = pack bundles + manifest + Draco decoder (default pack mode)."}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--bench-seconds", type=int, default=20)
+    ap.add_argument("--no-typecheck", action="store_true")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if not args.skip_build:
-        sh(["npm", "run", "typecheck"])
+        if not args.no_typecheck:
+            sh(["npm", "run", "typecheck"])
         sh(["npx", "vite", "build", "--manifest"])
         sh(["npm", "run", "s1:build"])
     (OUT / "bundle-size.json").write_text(json.dumps(bundle_size(), indent=2))
 
-    server = subprocess.Popen(["npx", "vite", "preview", "--outDir", "bench-out/dist", "--port", str(PORT), "--strictPort", "--host", "127.0.0.1"],
+    # Plain static server for the built test bundle (vite preview refuses to start while another agent's preview
+    # of this project holds Vite's process lock).
+    server = subprocess.Popen([sys.executable, "-I", "-m", "http.server", str(PORT), "--bind", "127.0.0.1", "--directory", str(ROOT / "bench-out" / "dist")],
                               cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     console = []
     try:

@@ -1,0 +1,62 @@
+{
+  "kind": "isla-bundle",
+  "dist": "dist/ (vite build --manifest, production mode)",
+  "firstLoad": {
+    "gzBytes": 166875,
+    "indexHtmlGz": 394,
+    "files": [
+      {
+        "file": "assets/BufferGeometryUtils-BeZhPsII.js",
+        "bytes": 356693,
+        "gzBytes": 84205
+      },
+      {
+        "file": "assets/cameraMath-DF5brrWB.js",
+        "bytes": 6382,
+        "gzBytes": 2413
+      },
+      {
+        "file": "assets/main-B8QeLlD1.js",
+        "bytes": 5027,
+        "gzBytes": 2509
+      },
+      {
+        "file": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "bytes": 670,
+        "gzBytes": 392
+      },
+      {
+        "file": "assets/s1App-D-7yDiUY.js",
+        "bytes": 27962,
+        "gzBytes": 11385
+      },
+      {
+        "file": "assets/three.core-Dh9E6DI_.js",
+        "bytes": 245121,
+        "gzBytes": 65577
+      }
+    ]
+  },
+  "lazyDebugOnly": {
+    "files": [
+      {
+        "file": "assets/bench-BxH4AwiZ.js",
+        "bytes": 2430,
+        "gzBytes": 1279
+      },
+      {
+        "file": "assets/overlay-n81zf_0l.js",
+        "bytes": 1477,
+        "gzBytes": 815
+      },
+      {
+        "file": "assets/taptest-C5pVdRN9.js",
+        "bytes": 2240,
+        "gzBytes": 1280
+      }
+    ],
+    "gzBytes": 3374
+  },
+  "budget": "JS <= 450 KB gz, first download <= 5 MB gz (ARCHITECTURE \u00a717)",
+  "note": "gzip -9 per file via Python. character.html (S2 lab page) is not counted."
+}

@@ -1,6 +1,6 @@
-// Greybox prop stand-ins (throwaway): one InstancedMesh per (kind, chunk), so draws and culling behave like
-// "one prop batch per atlas per chunk" (ARCHITECTURE §6). Triangle counts per model approximate the packs'
-// medians (ASSETS.md §2). Each mesh carries a per-instance `aIslaFade` attribute for the occluder dither.
+// Greybox prop stand-ins: the `?grey=1` fallback for pack props, and the code-built crops in both modes (D-037).
+// One InstancedMesh per (kind, chunk); triangle counts approximate the packs' medians (ASSETS.md §2).
+// Each mesh carries a per-instance `aIslaFade` attribute for the occluder dither.
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry,
   Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, type Material, Matrix4, Quaternion, Vector3,
@@ -101,7 +101,9 @@ export class PropsView {
       mesh.castShadow = tall; mesh.receiveShadow = true;
       list.forEach((p, i) => {
         q.setFromAxisAngle(up, p.yaw);
-        if (kind === 'house') scl.set(p.w, Math.min(p.w, p.d) * 1.1, p.d); else scl.setScalar(p.scale);
+        if (kind === 'house') scl.set(p.w, Math.min(p.w, p.d) * 1.1, p.d);
+        else if (kind === 'fence' && (p.w > 1 || p.d > 1)) scl.set(p.w, 1, p.d);
+        else scl.setScalar(p.scale);
         pos.set(p.x, p.y, p.z);
         mesh.setMatrixAt(i, m4.compose(pos, q, scl));
         const v = 0.9 + rnd() * 0.2;
@@ -120,3 +122,18 @@ export class PropsView {
 }
 
 export const CHUNK_TILES = CHUNK;
+
+/** Occluder fade sink used by Occlusion (greybox and pack views both implement it). */
+export interface FadeSink { setFade(propId: number, f: number): void; has(propId: number): boolean }
+
+export function greyFadeSink(view: PropsView): FadeSink {
+  return {
+    has: (id) => view.handles[id] !== undefined,
+    setFade(id, f) {
+      const h = view.handles[id];
+      if (!h) return;
+      const a = h.mesh.geometry.getAttribute('aIslaFade') as InstancedBufferAttribute;
+      a.setX(h.index, f); a.addUpdateRange(h.index, 1); a.needsUpdate = true;
+    },
+  };
+}

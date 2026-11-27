@@ -2,23 +2,25 @@
   "kind": "isla-bundle",
   "dist": "dist/ (vite build --manifest, production mode)",
   "firstLoad": {
-    "gzBytes": 166875,
-    "indexHtmlGz": 394,
+    "gzBytes": 661678,
+    "jsGzBytes": 193628,
+    "indexHtmlGz": 393,
+    "assetsGzBytes": 467657,
     "files": [
       {
-        "file": "assets/BufferGeometryUtils-BeZhPsII.js",
-        "bytes": 356693,
-        "gzBytes": 84205
+        "file": "assets/GLTFLoader-BkYTaoRj.js",
+        "bytes": 410470,
+        "gzBytes": 99622
       },
       {
-        "file": "assets/cameraMath-DF5brrWB.js",
-        "bytes": 6382,
-        "gzBytes": 2413
+        "file": "assets/cameraMath-DhyXj7WB.js",
+        "bytes": 9336,
+        "gzBytes": 3356
       },
       {
-        "file": "assets/main-B8QeLlD1.js",
-        "bytes": 5027,
-        "gzBytes": 2509
+        "file": "assets/main-CIqtXPet.js",
+        "bytes": 6961,
+        "gzBytes": 3261
       },
       {
         "file": "assets/modulepreload-polyfill-P2Xu9kJm.js",
@@ -26,23 +28,75 @@
         "gzBytes": 392
       },
       {
-        "file": "assets/s1App-D-7yDiUY.js",
-        "bytes": 27962,
-        "gzBytes": 11385
+        "file": "assets/s1App-hb28PZbD.js",
+        "bytes": 34916,
+        "gzBytes": 14116
       },
       {
-        "file": "assets/three.core-Dh9E6DI_.js",
-        "bytes": 245121,
-        "gzBytes": 65577
+        "file": "assets/three.core-CRld_oeZ.js",
+        "bytes": 273623,
+        "gzBytes": 72881
+      }
+    ],
+    "assets": [
+      {
+        "file": "assets/manifest.json",
+        "bytes": 21781,
+        "gzBytes": 2546
+      },
+      {
+        "file": "assets/nature.glb",
+        "bytes": 99040,
+        "gzBytes": 81918
+      },
+      {
+        "file": "assets/castle-low-poly.glb",
+        "bytes": 109080,
+        "gzBytes": 88445
+      },
+      {
+        "file": "assets/noel.glb",
+        "bytes": 135504,
+        "gzBytes": 116658
+      },
+      {
+        "file": "assets/beach-2.glb",
+        "bytes": 49480,
+        "gzBytes": 43904
+      },
+      {
+        "file": "assets/construction.glb",
+        "bytes": 15896,
+        "gzBytes": 12570
+      },
+      {
+        "file": "assets/golf.glb",
+        "bytes": 48448,
+        "gzBytes": 43254
+      },
+      {
+        "file": "assets/street-furniture.glb",
+        "bytes": 6216,
+        "gzBytes": 3475
+      },
+      {
+        "file": "draco/draco_wasm_wrapper.js",
+        "bytes": 58456,
+        "gzBytes": 11672
+      },
+      {
+        "file": "draco/draco_decoder.wasm",
+        "bytes": 192420,
+        "gzBytes": 63215
       }
     ]
   },
   "lazyDebugOnly": {
     "files": [
       {
-        "file": "assets/bench-BxH4AwiZ.js",
+        "file": "assets/bench-U1mtcjoz.js",
         "bytes": 2430,
-        "gzBytes": 1279
+        "gzBytes": 1278
       },
       {
         "file": "assets/overlay-n81zf_0l.js",
@@ -50,13 +104,13 @@
         "gzBytes": 815
       },
       {
-        "file": "assets/taptest-C5pVdRN9.js",
+        "file": "assets/taptest-BrwHE6Pp.js",
         "bytes": 2240,
         "gzBytes": 1280
       }
     ],
-    "gzBytes": 3374
+    "gzBytes": 3373
   },
   "budget": "JS <= 450 KB gz, first download <= 5 MB gz (ARCHITECTURE \u00a717)",
-  "note": "gzip -9 per file via Python. character.html (S2 lab page) is not counted."
+  "note": "gzip -9 per file via Python. character.html (S2 lab page) is not counted. Assets = pack bundles + manifest + Draco decoder (default pack mode)."
 }

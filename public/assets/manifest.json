@@ -1,0 +1,1479 @@
+{
+ "schema": 1,
+ "generated": "tools/pipeline/build.mjs",
+ "packs": {
+  "nature": {
+   "bundle": "assets/nature.glb",
+   "bytes": 99040,
+   "gzBytes": 82062,
+   "models": 21,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "c80d05a2c5670627",
+     "bytes": 22639,
+     "mime": "image/jpeg",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "castle-low-poly": {
+   "bundle": "assets/castle-low-poly.glb",
+   "bytes": 109080,
+   "gzBytes": 88604,
+   "models": 6,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "bfae70baa5898af1",
+     "bytes": 23506,
+     "mime": "image/jpeg",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "noel": {
+   "bundle": "assets/noel.glb",
+   "bytes": 135504,
+   "gzBytes": 116939,
+   "models": 14,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "a7020505e509bae4",
+     "bytes": 36339,
+     "mime": "image/jpeg",
+     "size": [
+      1024,
+      1024
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "beach-2": {
+   "bundle": "assets/beach-2.glb",
+   "bytes": 49480,
+   "gzBytes": 44094,
+   "models": 4,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "0cf89dbdba36de27",
+     "bytes": 24915,
+     "mime": "image/jpeg",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "construction": {
+   "bundle": "assets/construction.glb",
+   "bytes": 15896,
+   "gzBytes": 12625,
+   "models": 3,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "fe75d3d66640cfff",
+     "bytes": 2676,
+     "mime": "image/png",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "golf": {
+   "bundle": "assets/golf.glb",
+   "bytes": 48448,
+   "gzBytes": 43326,
+   "models": 4,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "c100607de1eb880d",
+     "bytes": 902,
+     "mime": "image/jpeg",
+     "size": [
+      64,
+      64
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  },
+  "street-furniture": {
+   "bundle": "assets/street-furniture.glb",
+   "bytes": 6216,
+   "gzBytes": 3503,
+   "models": 2,
+   "atlases": [
+    {
+     "variant": "base",
+     "hash": "0f521756f53e63c1",
+     "bytes": 1908,
+     "mime": "image/png",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "licence": "UNVERIFIED",
+   "sourceUrl": null,
+   "attribution": null,
+   "attributionRequired": true
+  }
+ },
+ "models": {
+  "tree-cypress-a": {
+   "pack": "nature",
+   "node": "tree-cypress-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 396,
+   "prims": 1,
+   "size": [
+    1.273,
+    4.525,
+    1.273
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-cypress-b": {
+   "pack": "nature",
+   "node": "tree-cypress-b",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 396,
+   "prims": 1,
+   "size": [
+    1.273,
+    3.489,
+    1.273
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-round-a": {
+   "pack": "nature",
+   "node": "tree-round-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1088,
+   "prims": 1,
+   "size": [
+    2.986,
+    4.105,
+    2.371
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-round-b": {
+   "pack": "nature",
+   "node": "tree-round-b",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1760,
+   "prims": 1,
+   "size": [
+    2.53,
+    3.464,
+    2.687
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-amber-a": {
+   "pack": "nature",
+   "node": "tree-amber-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "autumn"
+   ],
+   "occluder": true,
+   "castsShadow": false,
+   "tris": 762,
+   "prims": 1,
+   "size": [
+    1.08,
+    3.073,
+    1.08
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-amber-b": {
+   "pack": "nature",
+   "node": "tree-amber-b",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "autumn"
+   ],
+   "occluder": true,
+   "castsShadow": false,
+   "tris": 276,
+   "prims": 1,
+   "size": [
+    1.08,
+    3.745,
+    1.08
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-amber-c": {
+   "pack": "nature",
+   "node": "tree-amber-c",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "autumn"
+   ],
+   "occluder": true,
+   "castsShadow": false,
+   "tris": 396,
+   "prims": 1,
+   "size": [
+    1.393,
+    3.616,
+    1.393
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "tree-bare-a": {
+   "pack": "nature",
+   "node": "tree-bare-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "tree",
+    "autumn",
+    "winter-swap"
+   ],
+   "occluder": true,
+   "castsShadow": false,
+   "tris": 828,
+   "prims": 1,
+   "size": [
+    0.911,
+    5.05,
+    0.85
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "pine-slim": {
+   "pack": "nature",
+   "node": "pine-slim",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "heights"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 428,
+   "prims": 1,
+   "size": [
+    0.749,
+    3.04,
+    0.744
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "pine-short": {
+   "pack": "nature",
+   "node": "pine-short",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "heights"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 527,
+   "prims": 1,
+   "size": [
+    0.993,
+    2.932,
+    0.994
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "pine-snowcap": {
+   "pack": "nature",
+   "node": "pine-snowcap",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "winter"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1428,
+   "prims": 1,
+   "size": [
+    1.199,
+    3.071,
+    1.186
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "stump": {
+   "pack": "nature",
+   "node": "stump",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "hub"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 248,
+   "prims": 1,
+   "size": [
+    0.85,
+    0.635,
+    0.814
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "rock-small": {
+   "pack": "nature",
+   "node": "rock-small",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 346,
+   "prims": 1,
+   "size": [
+    1.29,
+    1.137,
+    1.136
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "bramble": {
+   "pack": "nature",
+   "node": "bramble",
+   "footprint": [
+    2,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "grass",
+    "telltale"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 912,
+   "prims": 1,
+   "size": [
+    3.233,
+    1.327,
+    1.542
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "plant-ruin": {
+   "pack": "nature",
+   "node": "plant-ruin",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "telltale"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 1157,
+   "prims": 1,
+   "size": [
+    1.448,
+    0.863,
+    1.648
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "grass-tuft-a": {
+   "pack": "nature",
+   "node": "grass-tuft-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 110,
+   "prims": 1,
+   "size": [
+    0.748,
+    0.188,
+    0.724
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "grass-tuft-b": {
+   "pack": "nature",
+   "node": "grass-tuft-b",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 102,
+   "prims": 1,
+   "size": [
+    0.589,
+    0.245,
+    0.499
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "grass-tuft-c": {
+   "pack": "nature",
+   "node": "grass-tuft-c",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 88,
+   "prims": 1,
+   "size": [
+    0.27,
+    0.157,
+    0.266
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "grass-leafy": {
+   "pack": "nature",
+   "node": "grass-leafy",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass",
+    "autumn"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 220,
+   "prims": 1,
+   "size": [
+    0.748,
+    0.188,
+    0.724
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "flower-cup": {
+   "pack": "nature",
+   "node": "flower-cup",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass",
+    "flower",
+    "spring"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 124,
+   "prims": 1,
+   "size": [
+    0.21,
+    0.259,
+    0.186
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "flower-bud": {
+   "pack": "nature",
+   "node": "flower-bud",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "grass",
+    "flower",
+    "spring"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 144,
+   "prims": 1,
+   "size": [
+    0.211,
+    0.367,
+    0.228
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "house-blue": {
+   "pack": "castle-low-poly",
+   "node": "house-blue",
+   "footprint": [
+    3,
+    3
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 2304,
+   "prims": 1,
+   "size": [
+    2.977,
+    3.135,
+    3.021
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "house-red": {
+   "pack": "castle-low-poly",
+   "node": "house-red",
+   "footprint": [
+    3,
+    3
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "hub"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 2304,
+   "prims": 1,
+   "size": [
+    2.977,
+    3.135,
+    3.021
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "well": {
+   "pack": "castle-low-poly",
+   "node": "well",
+   "footprint": [
+    2,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "hub",
+    "landmark"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 2382,
+   "prims": 1,
+   "size": [
+    1.97,
+    1.134,
+    1.995
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "ruin-wall": {
+   "pack": "castle-low-poly",
+   "node": "ruin-wall",
+   "footprint": [
+    6,
+    4
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "hub",
+    "landmark",
+    "wendhouse"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 2180,
+   "prims": 1,
+   "size": [
+    5.999,
+    3.048,
+    4.081
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "ruin-tower": {
+   "pack": "castle-low-poly",
+   "node": "ruin-tower",
+   "footprint": [
+    2,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "hub",
+    "landmark",
+    "wendhouse"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 2344,
+   "prims": 1,
+   "size": [
+    2.161,
+    6.045,
+    2.161
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "wendmill-sails": {
+   "pack": "castle-low-poly",
+   "node": "wendmill-sails",
+   "footprint": [
+    4,
+    3
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "landmark",
+    "wendmill"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 4196,
+   "prims": 1,
+   "size": [
+    4.04,
+    3.803,
+    3.124
+   ],
+   "anims": [],
+   "animsDropped": [
+    "windmill.002Action"
+   ]
+  },
+  "snow-pine-tall": {
+   "pack": "noel",
+   "node": "snow-pine-tall",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "winter"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1636,
+   "prims": 1,
+   "size": [
+    1.794,
+    4.224,
+    1.808
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-pine-full": {
+   "pack": "noel",
+   "node": "snow-pine-full",
+   "footprint": [
+    2,
+    2
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 3188,
+   "prims": 1,
+   "size": [
+    1.987,
+    3.159,
+    1.897
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-pine-narrow": {
+   "pack": "noel",
+   "node": "snow-pine-narrow",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "trunk",
+   "tags": [
+    "pine",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 3188,
+   "prims": 1,
+   "size": [
+    1.155,
+    3.402,
+    1.168
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-rock-big": {
+   "pack": "noel",
+   "node": "snow-rock-big",
+   "footprint": [
+    2,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 2652,
+   "prims": 1,
+   "size": [
+    2.317,
+    1.635,
+    2.212
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-rock-low": {
+   "pack": "noel",
+   "node": "snow-rock-low",
+   "footprint": [
+    2,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "winter"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 538,
+   "prims": 1,
+   "size": [
+    1.548,
+    1.158,
+    1.524
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-bush": {
+   "pack": "noel",
+   "node": "snow-bush",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 464,
+   "prims": 1,
+   "size": [
+    1.044,
+    0.949,
+    1.039
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-fence-long": {
+   "pack": "noel",
+   "node": "snow-fence-long",
+   "footprint": [
+    5,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 612,
+   "prims": 1,
+   "size": [
+    4.646,
+    1.119,
+    0.483
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "chalet-a": {
+   "pack": "noel",
+   "node": "chalet-a",
+   "footprint": [
+    4,
+    3
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "winter"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1600,
+   "prims": 1,
+   "size": [
+    3.697,
+    3.752,
+    2.491
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "chalet-b": {
+   "pack": "noel",
+   "node": "chalet-b",
+   "footprint": [
+    4,
+    3
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "winter"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 1480,
+   "prims": 1,
+   "size": [
+    3.702,
+    4.966,
+    2.448
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-streetlight": {
+   "pack": "noel",
+   "node": "snow-streetlight",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "winter",
+    "held-edge"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 868,
+   "prims": 1,
+   "size": [
+    0.353,
+    2.996,
+    0.353
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "icicle-a": {
+   "pack": "noel",
+   "node": "icicle-a",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "winter",
+    "held-pocket"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 134,
+   "prims": 1,
+   "size": [
+    0.574,
+    1.56,
+    0.571
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "icicle-b": {
+   "pack": "noel",
+   "node": "icicle-b",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "winter",
+    "held-pocket"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 118,
+   "prims": 1,
+   "size": [
+    0.409,
+    1.682,
+    0.407
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "snow-log-pile": {
+   "pack": "noel",
+   "node": "snow-log-pile",
+   "footprint": [
+    2,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "winter"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 1416,
+   "prims": 1,
+   "size": [
+    1.547,
+    0.901,
+    1.152
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "hushbill": {
+   "pack": "noel",
+   "node": "hushbill",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "creature",
+    "winter"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 1936,
+   "prims": 1,
+   "size": [
+    1.028,
+    1.165,
+    1.387
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "jetty": {
+   "pack": "beach-2",
+   "node": "jetty",
+   "footprint": [
+    7,
+    2
+   ],
+   "collision": "none",
+   "tags": [
+    "fence",
+    "coast"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 1000,
+   "prims": 1,
+   "size": [
+    6.493,
+    1.989,
+    1.789
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "rowboat": {
+   "pack": "beach-2",
+   "node": "rowboat",
+   "footprint": [
+    3,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "coast"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 894,
+   "prims": 1,
+   "size": [
+    2.767,
+    0.722,
+    2.073
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "honesty-counter": {
+   "pack": "beach-2",
+   "node": "honesty-counter",
+   "footprint": [
+    3,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "coast"
+   ],
+   "occluder": false,
+   "castsShadow": true,
+   "tris": 790,
+   "prims": 1,
+   "size": [
+    2.439,
+    2.636,
+    1.751
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "stilt-cabin": {
+   "pack": "beach-2",
+   "node": "stilt-cabin",
+   "footprint": [
+    3,
+    4
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "coast"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 2038,
+   "prims": 1,
+   "size": [
+    2.807,
+    3.973,
+    3.732
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "plank-stack": {
+   "pack": "construction",
+   "node": "plank-stack",
+   "footprint": [
+    3,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "rebuild"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 372,
+   "prims": 1,
+   "size": [
+    3.217,
+    0.403,
+    1.261
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "ladder": {
+   "pack": "construction",
+   "node": "ladder",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "fence",
+    "rebuild"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 96,
+   "prims": 1,
+   "size": [
+    0.477,
+    2.195,
+    0.076
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "wheelbarrow": {
+   "pack": "construction",
+   "node": "wheelbarrow",
+   "footprint": [
+    1,
+    2
+   ],
+   "collision": "solid",
+   "tags": [
+    "rock",
+    "rebuild"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 1788,
+   "prims": 1,
+   "size": [
+    0.683,
+    0.7,
+    1.581
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "fence-wood": {
+   "pack": "golf",
+   "node": "fence-wood",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "hub"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 232,
+   "prims": 1,
+   "size": [
+    1.461,
+    0.841,
+    0.45
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "fence-vine": {
+   "pack": "golf",
+   "node": "fence-vine",
+   "footprint": [
+    2,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "hub",
+    "stile"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 2014,
+   "prims": 1,
+   "size": [
+    1.525,
+    0.861,
+    0.641
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "arch-flowery": {
+   "pack": "golf",
+   "node": "arch-flowery",
+   "footprint": [
+    2,
+    1
+   ],
+   "collision": "none",
+   "tags": [
+    "fence",
+    "spring",
+    "stile"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 3948,
+   "prims": 1,
+   "size": [
+    1.564,
+    1.897,
+    1.279
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "wendmill-green": {
+   "pack": "golf",
+   "node": "wendmill-green",
+   "footprint": [
+    3,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "house",
+    "spring",
+    "landmark",
+    "wendmill"
+   ],
+   "occluder": true,
+   "castsShadow": true,
+   "tris": 462,
+   "prims": 1,
+   "size": [
+    4.377,
+    4.735,
+    1.013
+   ],
+   "anims": [],
+   "animsDropped": [
+    "bladesAction.001"
+   ]
+  },
+  "lamp-post": {
+   "pack": "street-furniture",
+   "node": "lamp-post",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "hub"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 160,
+   "prims": 1,
+   "size": [
+    0.434,
+    3.9,
+    0.434
+   ],
+   "anims": [],
+   "animsDropped": []
+  },
+  "bench": {
+   "pack": "street-furniture",
+   "node": "bench",
+   "footprint": [
+    1,
+    1
+   ],
+   "collision": "solid",
+   "tags": [
+    "fence",
+    "hub"
+   ],
+   "occluder": false,
+   "castsShadow": false,
+   "tris": 292,
+   "prims": 1,
+   "size": [
+    1.2,
+    0.4,
+    0.5
+   ],
+   "anims": [],
+   "animsDropped": []
+  }
+ }
+}

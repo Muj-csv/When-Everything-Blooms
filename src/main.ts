@@ -20,15 +20,21 @@ async function boot(): Promise<void> {
   }
   const touch = matchMedia('(pointer: coarse)').matches;
   const { createS1App } = await import('./render/s1App');
-  const app = await createS1App(flags, touch);
-  if (!flags.nohud) stamp(`When Everything Blooms · S1 spike · ${import.meta.env.MODE} · ${__BUILD__}`);
-  if (flags.packs) console.info('[isla] ?packs=1: no pack pipeline output is loaded in S1 (licences UNVERIFIED); greybox only.');
+  let app: Awaited<ReturnType<typeof createS1App>>;
+  try {
+    app = await createS1App(flags, touch);
+  } catch (err) {
+    console.error('[isla] boot failed', err);
+    stamp(`The island could not load (${err instanceof Error ? err.message : String(err)}). Try again, or add #grey=1.`);
+    return;
+  }
+  if (!flags.nohud) stamp(`When Everything Blooms · S1 spike · ${app.mode === 'grey' ? 'greybox' : 'pack models (licences UNVERIFIED)'} · ${import.meta.env.MODE} · ${__BUILD__}`);
 
   const label = flags.label;
   const config = {
     fovDeg: app.rig.cfg.fovDeg, pitchDeg: app.rig.cfg.pitchDeg, yawDeg: app.rig.cfg.yawDeg,
     vfovUsedDeg: Math.round(app.rig.lens.vfovDeg * 100) / 100, zoomTiles: app.rig.cfg.zoomSteps[app.rig.cfg.zoomIndex],
-    touch, occ: flags.occ, material: 'MeshStandardMaterial+regionTint (onBeforeCompile)', shadowMap: 1024, mode: import.meta.env.MODE,
+    touch, occ: flags.occ, props: app.mode, material: 'MeshStandardMaterial+regionTint (onBeforeCompile)', shadowMap: 1024, mode: import.meta.env.MODE,
   };
   const bench = async (seconds = flags.benchSeconds): Promise<unknown> => {
     const { runBench } = await import('./debug/bench');
@@ -85,7 +91,7 @@ function testMenu(): void {
   const items: [string, string][] = [
     ['Run benchmark (25 s, don\'t touch)', 'bench'], ['Run tap test', 'taptest=1'], ['Play the Exhale (release)', 'release=1'],
     ['Camera FOV 20°', 'fov=20'], ['Camera FOV 22° (default)', 'fov=22'], ['Camera FOV 25°', 'fov=25'], ['Camera FOV 30°', 'fov=30'],
-    ['Pitch 35°', 'pitch=35'], ['Reset', ''],
+    ['Pitch 35°', 'pitch=35'], ['Greybox props (compare)', 'grey=1'], ['Greybox benchmark', 'grey=1&bench'], ['Reset', ''],
   ];
   for (const [text, flags] of items) {
     const b = document.createElement('button');

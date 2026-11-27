@@ -3,13 +3,13 @@
   "label": "desktop-swiftshader-not-representative",
   "start": {
     "kind": "start",
-    "at": 3260.5999999998603,
-    "ms": 0.19999999995343387
+    "at": 2847.2999999998137,
+    "ms": 0.20000000018626451
   },
   "expire": {
     "kind": "expire",
-    "at": 8283.699999999953,
-    "ms": 0.09999999986030161
+    "at": 7153.5,
+    "ms": 0
   },
   "note": "ms = CPU time of the start/expire call (fx texture write + emitter reset)"
 }
