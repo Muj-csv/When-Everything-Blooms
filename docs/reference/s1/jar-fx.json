@@ -1,0 +1,15 @@
+{
+  "kind": "isla-jar-fx",
+  "label": "desktop-swiftshader-not-representative",
+  "start": {
+    "kind": "start",
+    "at": 3260.5999999998603,
+    "ms": 0.19999999995343387
+  },
+  "expire": {
+    "kind": "expire",
+    "at": 8283.699999999953,
+    "ms": 0.09999999986030161
+  },
+  "note": "ms = CPU time of the start/expire call (fx texture write + emitter reset)"
+}

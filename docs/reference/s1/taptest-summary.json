@@ -1,0 +1,105 @@
+{
+  "label": "desktop-swiftshader-not-representative",
+  "runs": {
+    "fov22-pitch40": {
+      "taps": 200,
+      "misPicks": 0,
+      "hidden": 34,
+      "byKind": {
+        "terrace-edge": {
+          "taps": 140,
+          "misPicks": 0
+        },
+        "screen-edge": {
+          "taps": 60,
+          "misPicks": 0
+        }
+      },
+      "topQuarter": {
+        "taps": 75,
+        "misPicks": 0
+      },
+      "topEdgeTileRatio": 0.569
+    },
+    "fov22-pitch35": {
+      "taps": 200,
+      "misPicks": 0,
+      "hidden": 34,
+      "byKind": {
+        "terrace-edge": {
+          "taps": 140,
+          "misPicks": 0
+        },
+        "screen-edge": {
+          "taps": 60,
+          "misPicks": 0
+        }
+      },
+      "topQuarter": {
+        "taps": 80,
+        "misPicks": 0
+      },
+      "topEdgeTileRatio": 0.503
+    },
+    "fov20-pitch40": {
+      "taps": 200,
+      "misPicks": 0,
+      "hidden": 32,
+      "byKind": {
+        "terrace-edge": {
+          "taps": 140,
+          "misPicks": 0
+        },
+        "screen-edge": {
+          "taps": 60,
+          "misPicks": 0
+        }
+      },
+      "topQuarter": {
+        "taps": 67,
+        "misPicks": 0
+      },
+      "topEdgeTileRatio": 0.605
+    },
+    "fov25-pitch40": {
+      "taps": 200,
+      "misPicks": 0,
+      "hidden": 33,
+      "byKind": {
+        "terrace-edge": {
+          "taps": 140,
+          "misPicks": 0
+        },
+        "screen-edge": {
+          "taps": 60,
+          "misPicks": 0
+        }
+      },
+      "topQuarter": {
+        "taps": 63,
+        "misPicks": 0
+      },
+      "topEdgeTileRatio": 0.516
+    },
+    "fov30-pitch40": {
+      "taps": 200,
+      "misPicks": 0,
+      "hidden": 40,
+      "byKind": {
+        "terrace-edge": {
+          "taps": 140,
+          "misPicks": 0
+        },
+        "screen-edge": {
+          "taps": 60,
+          "misPicks": 0
+        }
+      },
+      "topQuarter": {
+        "taps": 81,
+        "misPicks": 0
+      },
+      "topEdgeTileRatio": 0.432
+    }
+  }
+}

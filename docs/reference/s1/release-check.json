@@ -1,0 +1,8 @@
+{
+  "kind": "isla-release-check",
+  "label": "desktop-swiftshader-not-representative",
+  "chunkBuildsBefore": 20,
+  "chunkBuildsAfter": 20,
+  "rebuiltDuringRelease": false,
+  "note": "release tween writes uniforms only (render/seasons.ts)"
+}

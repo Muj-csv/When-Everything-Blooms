@@ -1,0 +1,134 @@
+{
+  "kind": "isla-taptest",
+  "label": "desktop-swiftshader-not-representative",
+  "build": "2026-11-27T08:59:46.243Z",
+  "config": {
+    "fovDeg": 22,
+    "pitchDeg": 40,
+    "yawDeg": 45,
+    "vfovUsedDeg": 22,
+    "zoomTiles": 12,
+    "touch": true,
+    "occ": "both",
+    "material": "MeshStandardMaterial+regionTint (onBeforeCompile)",
+    "shadowMap": 1024,
+    "mode": "test"
+  },
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 34,
+  "offMap": 1,
+  "byKind": {
+    "terrace-edge": {
+      "taps": 140,
+      "misPicks": 0
+    },
+    "screen-edge": {
+      "taps": 60,
+      "misPicks": 0
+    }
+  },
+  "topQuarter": {
+    "taps": 75,
+    "misPicks": 0
+  },
+  "topEdgeTileRatio": 0.569,
+  "samples": [
+    {
+      "kind": "terrace-edge",
+      "sx": 476.9,
+      "sy": 10.2,
+      "grid": "34,16",
+      "truth": "34,16",
+      "aim": "34,16"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 516.2,
+      "sy": 5.5,
+      "grid": "34,14",
+      "truth": "34,14",
+      "aim": "33,13"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 399.7,
+      "sy": 113.9,
+      "grid": "36,22",
+      "truth": "36,22",
+      "aim": "36,22"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 510.3,
+      "sy": 8.2,
+      "grid": "34,15",
+      "truth": "34,15",
+      "aim": "33,13"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 407.2,
+      "sy": 120.1,
+      "grid": "36,22",
+      "truth": "36,22",
+      "aim": "36,22"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 820.9,
+      "sy": 22.8,
+      "grid": "44,7",
+      "truth": "44,7",
+      "aim": "43,5"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 510.6,
+      "sy": 141.4,
+      "grid": "40,21",
+      "truth": "40,21",
+      "aim": "40,21"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 515.6,
+      "sy": 148.1,
+      "grid": "41,21",
+      "truth": "41,21",
+      "aim": "41,21"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 822.6,
+      "sy": 23.9,
+      "grid": "44,7",
+      "truth": "44,7",
+      "aim": "42,3"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 611.3,
+      "sy": 195.5,
+      "grid": "44,21",
+      "truth": "44,21",
+      "aim": "44,21"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 732.5,
+      "sy": 141.4,
+      "grid": "45,16",
+      "truth": "45,16",
+      "aim": "45,16"
+    },
+    {
+      "kind": "terrace-edge",
+      "sx": 796.5,
+      "sy": 16.1,
+      "grid": "43,7",
+      "truth": "43,7",
+      "aim": "41,3"
+    }
+  ]
+}

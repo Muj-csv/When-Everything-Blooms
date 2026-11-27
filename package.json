@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint src",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "s1:build": "vite build --mode test --outDir bench-out/dist --emptyOutDir",
+    "s1:serve": "vite preview --outDir bench-out/dist --host --port 4173 --strictPort",
+    "s1:capture": "python3 -I tools/s1_capture.py"
   },
   "dependencies": {
     "three": "0.187.0"
