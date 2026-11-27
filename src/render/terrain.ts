@@ -1,11 +1,15 @@
 // Terrain view: one Mesh per 16×16 chunk from world/chunkMesher, plus the sea plane. Kept code.
-import { BufferAttribute, BufferGeometry, Group, Mesh, type Material, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, type Material, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { chunkCounts, meshChunk } from '../world/chunkMesher';
 import { type TileMap, WATER_Y } from '../world/islandMap';
+
+const SKIRT_SHADOW_MATERIAL = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide });
 
 export class TerrainView {
   readonly group = new Group();
   readonly chunks: Mesh[] = [];
+  /** Shadow casters per chunk: the cliff skirts only (flat tops cannot shade anything), on layer 1. */
+  readonly shadowChunks: Mesh[] = [];
   readonly water: Mesh;
   /** Count of chunk (re)builds; the release tween must leave it unchanged. */
   builds = 0;
@@ -18,10 +22,17 @@ export class TerrainView {
     for (let z = 0; z < cz; z++) for (let x = 0; x < cx; x++) {
       const mesh = new Mesh(new BufferGeometry(), material);
       mesh.name = `terrain-${x}-${z}`;
-      mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.castShadow = false; mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
       this.chunks.push(mesh);
       this.group.add(mesh);
+      const sh = new Mesh(new BufferGeometry(), SKIRT_SHADOW_MATERIAL);
+      sh.name = `terrain-shadow-${x}-${z}`;
+      sh.layers.set(1);
+      sh.castShadow = true; sh.receiveShadow = false;
+      sh.matrixAutoUpdate = false;
+      this.shadowChunks.push(sh);
+      this.group.add(sh);
       this.rebuild(x, z, now);
     }
     const sea = new PlaneGeometry(260, 260);
@@ -45,6 +56,13 @@ export class TerrainView {
     g.setAttribute('color', new BufferAttribute(d.colors, 3));
     g.setIndex(new BufferAttribute(d.indices, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
+    // Skirt quads are the ones with a horizontal normal.
+    const skirt: number[] = [];
+    for (let q = 0; q < d.indices.length; q += 6) if (d.normals[d.indices[q]! * 3 + 1] === 0) for (let k = 0; k < 6; k++) skirt.push(d.indices[q + k]!);
+    const sg = this.shadowChunks[z * this.cx + x]!.geometry;
+    sg.setAttribute('position', g.getAttribute('position'));
+    sg.setIndex(skirt.length && d.positions.length / 3 > 65535 ? new BufferAttribute(new Uint32Array(skirt), 1) : new BufferAttribute(new Uint16Array(skirt), 1));
+    sg.computeBoundingSphere();
     this.builds++;
     this.lastBuildMs = now() - t0;
   }

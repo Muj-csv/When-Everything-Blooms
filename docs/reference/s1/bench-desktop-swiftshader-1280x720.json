@@ -1,8 +1,8 @@
 {
   "kind": "isla-bench",
   "label": "desktop-swiftshader-not-representative-desktop-viewport",
-  "build": "2026-11-27T15:40:00.920Z",
-  "when": "2026-11-27T15:42:47.942Z",
+  "build": "2026-11-27T15:57:41.563Z",
+  "when": "2026-11-27T16:00:39.554Z",
   "seconds": 20,
   "frames": 41,
   "device": {
@@ -33,33 +33,33 @@
     "mode": "test"
   },
   "frameMs": {
-    "p50": 483.4,
-    "p95": 633.4,
-    "p99": 766.7,
-    "max": 766.7
+    "p50": 516.6,
+    "p95": 633.3,
+    "p99": 683.2,
+    "max": 683.2
   },
   "cpuMs": {
-    "p50": 1.9,
-    "p95": 5.3
+    "p50": 2.6,
+    "p95": 7.3
   },
   "occlusionCpuMs": {
     "p50": 0,
     "p95": 0.1,
-    "max": 0.1
+    "max": 0.2
   },
   "plainFrame": {
     "calls": 56,
-    "tris": 125721
+    "tris": 117617
   },
   "steady": {
-    "callsMedian": 72,
-    "callsMax": 118,
-    "trisMedian": 122333,
-    "trisMax": 262897
+    "callsMedian": 78,
+    "callsMax": 126,
+    "trisMedian": 123119,
+    "trisMax": 161987
   },
   "shadowRefitFrame": {
-    "calls": 93,
-    "tris": 197455
+    "calls": 91,
+    "tris": 123461
   },
   "buckets": {
     "terrain": {
@@ -67,20 +67,20 @@
       "tris": 7632
     },
     "props-static": {
-      "calls": 26,
-      "tris": 79759
+      "calls": 23,
+      "tris": 61505
     },
     "grass+crops": {
       "calls": 9,
-      "tris": 36456
+      "tris": 35350
     },
     "water+sky": {
       "calls": 1,
       "tris": 2
     },
     "actors+silhouette": {
-      "calls": 6,
-      "tris": 1872
+      "calls": 9,
+      "tris": 13128
     },
     "ambient (jar emitter)": {
       "calls": 1,
@@ -91,15 +91,15 @@
       "tris": 0
     },
     "shadow-pass (refit frames only)": {
-      "calls": 37,
-      "tris": 71734
+      "calls": 35,
+      "tris": 5844
     }
   },
-  "programs": 8,
-  "heapMB": 14.2,
+  "programs": 14,
+  "heapMB": 12.8,
   "extra": {
     "chunkBuilds": 20,
-    "lastChunkBuildMs": 0.3,
+    "lastChunkBuildMs": 0,
     "mode": "packs",
     "props": 807,
     "propMeshes": 56,
@@ -115,17 +115,17 @@
     "pack": {
       "models": 54,
       "instances": 755,
-      "visibleInstances": 382,
-      "cullMs": 0.1,
-      "culls": 47,
+      "visibleInstances": 350,
+      "cullMs": 0.4,
+      "culls": 45,
       "loadMs": {
-        "castle-low-poly": 179,
-        "beach-2": 189.1,
-        "golf": 189.6,
-        "construction": 210.1,
-        "nature": 209.5,
-        "street-furniture": 211.1,
-        "noel": 212
+        "street-furniture": 230.5,
+        "castle-low-poly": 251.3,
+        "beach-2": 248.8,
+        "golf": 249.6,
+        "nature": 250.2,
+        "construction": 254.5,
+        "noel": 256.5
       },
       "visibleByModel": {
         "arch-flowery": {
@@ -153,20 +153,20 @@
           "tris": 3888
         },
         "flower-cup": {
-          "instances": 40,
-          "tris": 4960
+          "instances": 39,
+          "tris": 4836
         },
         "grass-leafy": {
-          "instances": 26,
-          "tris": 5720
+          "instances": 22,
+          "tris": 4840
         },
         "grass-tuft-a": {
           "instances": 62,
           "tris": 6820
         },
         "grass-tuft-b": {
-          "instances": 42,
-          "tris": 4284
+          "instances": 41,
+          "tris": 4182
         },
         "grass-tuft-c": {
           "instances": 59,
@@ -177,8 +177,8 @@
           "tris": 790
         },
         "house-blue": {
-          "instances": 2,
-          "tris": 4608
+          "instances": 1,
+          "tris": 2304
         },
         "house-red": {
           "instances": 4,
@@ -189,12 +189,12 @@
           "tris": 320
         },
         "pine-short": {
-          "instances": 3,
-          "tris": 1581
+          "instances": 2,
+          "tris": 1054
         },
         "pine-slim": {
-          "instances": 2,
-          "tris": 856
+          "instances": 1,
+          "tris": 428
         },
         "plant-ruin": {
           "instances": 1,
@@ -204,49 +204,33 @@
           "instances": 6,
           "tris": 2076
         },
-        "ruin-tower": {
-          "instances": 1,
-          "tris": 2344
-        },
-        "ruin-wall": {
-          "instances": 1,
-          "tris": 2180
-        },
-        "snow-pine-full": {
-          "instances": 2,
-          "tris": 6376
-        },
-        "snow-pine-narrow": {
-          "instances": 2,
-          "tris": 6376
-        },
         "stump": {
           "instances": 2,
           "tris": 496
         },
         "tree-amber-a": {
-          "instances": 17,
-          "tris": 12954
+          "instances": 16,
+          "tris": 12192
         },
         "tree-amber-b": {
-          "instances": 23,
-          "tris": 6348
+          "instances": 20,
+          "tris": 5520
         },
         "tree-amber-c": {
-          "instances": 19,
-          "tris": 7524
+          "instances": 13,
+          "tris": 5148
         },
         "tree-bare-a": {
-          "instances": 6,
-          "tris": 4968
+          "instances": 4,
+          "tris": 3312
         },
         "tree-cypress-a": {
-          "instances": 5,
-          "tris": 1980
+          "instances": 4,
+          "tris": 1584
         },
         "tree-cypress-b": {
-          "instances": 6,
-          "tris": 2376
+          "instances": 3,
+          "tris": 1188
         },
         "tree-round-a": {
           "instances": 1,
@@ -263,19 +247,17 @@
         "wendmill-green": {
           "instances": 1,
           "tris": 462
-        },
-        "wendmill-sails": {
-          "instances": 1,
-          "tris": 4196
         }
       }
     },
     "shadow": {
-      "refits": 6,
-      "pad": 7,
-      "refitMoveM": 4,
+      "refits": 8,
+      "minIntervalMs": 1239,
+      "pad": 6,
+      "refitMoveM": 3,
       "maxHz": 4
     },
+    "actors": "characters",
     "occlusionMs": 0,
     "fading": 0,
     "lens": {
@@ -287,26 +269,26 @@
     "near": 25.331638618232144,
     "far": 93.81904899711269,
     "bootMs": {
-      "manifest": 8.300000000046566,
-      "world": 14.400000000139698,
-      "terrain": 68.19999999995343,
-      "packs": 234.39999999990687,
-      "compileAsync": 40.300000000046566,
-      "firstFrame": 114.69999999995343
+      "manifest": 7.899999999906868,
+      "world": 15.900000000372529,
+      "terrain": 61.299999999813735,
+      "packs": 279.89999999990687,
+      "compileAsync": 33,
+      "firstFrame": 130.20000000018626
     },
     "releaseMs": -1,
-    "programs": 8,
+    "programs": 14,
     "fxEvents": [
       {
         "kind": "start",
-        "cpuMs": 0.1
+        "cpuMs": 0.3
       }
     ],
     "fxFrames": [
       {
         "kind": "start",
-        "frameMs": 566.6,
-        "cpuMs": 7.5
+        "frameMs": 483.4,
+        "cpuMs": 7.3
       }
     ]
   }

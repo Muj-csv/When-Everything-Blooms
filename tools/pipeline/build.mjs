@@ -6,7 +6,8 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { gzipSync } from 'node:zlib';
 import { Document } from '@gltf-transform/core';
 import { KHRDracoMeshCompression } from '@gltf-transform/extensions';
-import { dedup, prune, weld } from '@gltf-transform/functions';
+import { dedup, prune, simplify, weld } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
 import { createIO, EXCLUDED_PACKS, rawPath } from './io.mjs';
 import { validateCuration } from './validate.mjs';
 
@@ -19,6 +20,23 @@ if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const io = await createIO();
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
+
+await MeshoptSimplifier.ready;
+/** Shadow-caster proxies (ARCHITECTURE §17 shadow budget): position-only, welded, meshopt-simplified. */
+const PROXY = { ratio: 0.1, error: 0.08 };
+async function shadowProxy(groups) {
+  const tmp = new Document();
+  const buf = tmp.createBuffer();
+  const pos = [], idx = [];
+  for (const g of groups.values()) { const base = pos.length / 3; pos.push(...g.pos); for (const i of g.idx) idx.push(base + i); }
+  const prim = tmp.createPrimitive()
+    .setAttribute('POSITION', tmp.createAccessor().setType('VEC3').setArray(new Float32Array(pos)).setBuffer(buf))
+    .setIndices(tmp.createAccessor().setType('SCALAR').setArray(new Uint32Array(idx)).setBuffer(buf));
+  tmp.createScene().addChild(tmp.createNode().setMesh(tmp.createMesh().addPrimitive(prim)));
+  await tmp.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: PROXY.ratio, error: PROXY.error, lockBorder: false }));
+  const p = tmp.getRoot().listMeshes()[0].listPrimitives()[0];
+  return { pos: Array.from(p.getAttribute('POSITION').getArray()), idx: Array.from(p.getIndices().getArray()) };
+}
 
 const sha = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 16);
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -109,11 +127,22 @@ for (const [pack, list] of byPack) {
       tris += g.idx.length / 3;
     }
     scene.addChild(doc.createNode(id).setMesh(outMesh));
+    let proxy = null;
+    if (cm.shadowCaster) {
+      const sp = await shadowProxy(groups);
+      const n = sp.pos.length / 3;
+      const pm = doc.createMesh(`${id}__shadow`).addPrimitive(doc.createPrimitive()
+        .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(sp.pos)).setBuffer(buffer))
+        .setIndices(doc.createAccessor().setType('SCALAR').setArray(n > 65535 ? new Uint32Array(sp.idx) : new Uint16Array(sp.idx)).setBuffer(buffer)));
+      scene.addChild(doc.createNode(`${id}__shadow`).setMesh(pm));
+      proxy = { node: `${id}__shadow`, tris: sp.idx.length / 3 };
+    }
     const size = [r3(mx[0] - mn[0]), r3(mx[1] - mn[1]), r3(mx[2] - mn[2])];
     manifest.models[id] = {
       pack, node: id, footprint: cm.footprint, collision: cm.collision, tags: cm.tags,
       occluder: cm.occluder, castsShadow: cm.shadowCaster, tris, prims: groups.size, size,
       anims: [], animsDropped: root.listAnimations().map((a) => a.getName() || 'unnamed'),
+      shadowProxy: proxy,
     };
   }
   await doc.transform(weld(), dedup(), prune());
@@ -137,5 +166,6 @@ rmSync('public/draco', { recursive: true, force: true });
 mkdirSync('public/draco', { recursive: true });
 for (const f of ['draco_decoder.wasm', 'draco_wasm_wrapper.js']) copyFileSync(`node_modules/three/examples/jsm/libs/draco/gltf/${f}`, `public/draco/${f}`);
 console.log(report.join('\n'));
+for (const [id, m] of Object.entries(manifest.models)) if (m.shadowProxy) console.log(`  shadow proxy ${id.padEnd(18)} ${String(m.tris).padStart(5)} -> ${m.shadowProxy.tris}`);
 const tot = Object.values(manifest.packs).reduce((a, p) => [a[0] + p.bytes, a[1] + p.gzBytes], [0, 0]);
 console.log(`total ${Object.keys(manifest.models).length} models, ${tot[0]} B, gz ${tot[1]} B`);

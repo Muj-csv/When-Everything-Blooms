@@ -5,7 +5,7 @@
   "stats": {
     "fov20-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.2,
+      "lastChunkBuildMs": 0,
       "mode": "packs",
       "props": 807,
       "propMeshes": 56,
@@ -21,17 +21,17 @@
       "pack": {
         "models": 54,
         "instances": 755,
-        "visibleInstances": 130,
+        "visibleInstances": 120,
         "cullMs": 0.4,
         "culls": 2,
         "loadMs": {
-          "construction": 182.6,
-          "castle-low-poly": 235.1,
-          "nature": 258.6,
-          "street-furniture": 259.2,
-          "beach-2": 271.2,
-          "golf": 271.9,
-          "noel": 271.9
+          "construction": 167.5,
+          "castle-low-poly": 185.8,
+          "street-furniture": 200.2,
+          "nature": 211,
+          "golf": 221.9,
+          "noel": 221.9,
+          "beach-2": 222.7
         },
         "visibleByModel": {
           "bramble": {
@@ -41,10 +41,6 @@
           "chalet-a": {
             "instances": 1,
             "tris": 1600
-          },
-          "chalet-b": {
-            "instances": 2,
-            "tris": 2960
           },
           "fence-vine": {
             "instances": 1,
@@ -78,10 +74,6 @@
             "instances": 20,
             "tris": 1760
           },
-          "honesty-counter": {
-            "instances": 1,
-            "tris": 790
-          },
           "house-blue": {
             "instances": 2,
             "tris": 4608
@@ -105,10 +97,6 @@
           "lamp-post": {
             "instances": 2,
             "tris": 320
-          },
-          "pine-short": {
-            "instances": 2,
-            "tris": 1054
           },
           "pine-slim": {
             "instances": 2,
@@ -159,8 +147,8 @@
             "tris": 9564
           },
           "snow-pine-tall": {
-            "instances": 4,
-            "tris": 6544
+            "instances": 1,
+            "tris": 1636
           },
           "snow-rock-low": {
             "instances": 2,
@@ -170,17 +158,13 @@
             "instances": 1,
             "tris": 868
           },
-          "stilt-cabin": {
-            "instances": 1,
-            "tris": 2038
-          },
           "stump": {
             "instances": 2,
             "tris": 496
           },
           "tree-cypress-a": {
-            "instances": 3,
-            "tris": 1188
+            "instances": 2,
+            "tris": 792
           },
           "tree-round-a": {
             "instances": 1,
@@ -198,10 +182,12 @@
       },
       "shadow": {
         "refits": 1,
-        "pad": 7,
-        "refitMoveM": 4,
+        "minIntervalMs": null,
+        "pad": 6,
+        "refitMoveM": 3,
         "maxHz": 4
       },
+      "actors": "characters",
       "occlusionMs": 0,
       "fading": 2,
       "lens": {
@@ -213,19 +199,19 @@
       "near": 14.267394115718703,
       "far": 63.69878877828724,
       "bootMs": {
-        "manifest": 7.5,
-        "world": 23.5999999998603,
-        "terrain": 74.30000000004657,
-        "packs": 301.80000000004657,
-        "compileAsync": 58.800000000046566,
-        "firstFrame": 190.19999999995343
+        "manifest": 10.200000000186265,
+        "world": 27.799999999813735,
+        "terrain": 77.5,
+        "packs": 247.39999999990687,
+        "compileAsync": 41,
+        "firstFrame": 239.1999999997206
       },
       "releaseMs": -1,
-      "programs": 8
+      "programs": 14
     },
     "fov22-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.1,
+      "lastChunkBuildMs": 0.2,
       "mode": "packs",
       "props": 807,
       "propMeshes": 56,
@@ -241,17 +227,17 @@
       "pack": {
         "models": 54,
         "instances": 755,
-        "visibleInstances": 130,
-        "cullMs": 0.3,
+        "visibleInstances": 121,
+        "cullMs": 0.4,
         "culls": 2,
         "loadMs": {
-          "street-furniture": 148.2,
-          "construction": 155.9,
-          "castle-low-poly": 164.5,
-          "nature": 183.7,
-          "golf": 184,
-          "beach-2": 194,
-          "noel": 207.3
+          "street-furniture": 204.4,
+          "construction": 206.8,
+          "castle-low-poly": 233.6,
+          "nature": 235.2,
+          "beach-2": 242.2,
+          "noel": 242.7,
+          "golf": 244.1
         },
         "visibleByModel": {
           "bramble": {
@@ -261,10 +247,6 @@
           "chalet-a": {
             "instances": 1,
             "tris": 1600
-          },
-          "chalet-b": {
-            "instances": 2,
-            "tris": 2960
           },
           "fence-vine": {
             "instances": 1,
@@ -322,10 +304,6 @@
             "instances": 2,
             "tris": 320
           },
-          "pine-short": {
-            "instances": 2,
-            "tris": 1054
-          },
           "pine-slim": {
             "instances": 2,
             "tris": 856
@@ -375,8 +353,8 @@
             "tris": 9564
           },
           "snow-pine-tall": {
-            "instances": 4,
-            "tris": 6544
+            "instances": 1,
+            "tris": 1636
           },
           "snow-rock-low": {
             "instances": 2,
@@ -386,17 +364,13 @@
             "instances": 1,
             "tris": 868
           },
-          "stilt-cabin": {
-            "instances": 1,
-            "tris": 2038
-          },
           "stump": {
             "instances": 2,
             "tris": 496
           },
           "tree-cypress-a": {
-            "instances": 3,
-            "tris": 1188
+            "instances": 2,
+            "tris": 792
           },
           "tree-round-a": {
             "instances": 1,
@@ -414,10 +388,12 @@
       },
       "shadow": {
         "refits": 1,
-        "pad": 7,
-        "refitMoveM": 4,
+        "minIntervalMs": null,
+        "pad": 6,
+        "refitMoveM": 3,
         "maxHz": 4
       },
+      "actors": "characters",
       "occlusionMs": 0,
       "fading": 2,
       "lens": {
@@ -429,19 +405,19 @@
       "near": 11.965400659727647,
       "far": 60.34096613373459,
       "bootMs": {
-        "manifest": 25,
-        "world": 15.300000000046566,
-        "terrain": 52.300000000046566,
-        "packs": 214.39999999990687,
-        "compileAsync": 38.5999999998603,
-        "firstFrame": 121.30000000004657
+        "manifest": 16.5,
+        "world": 15.399999999906868,
+        "terrain": 52.60000000009313,
+        "packs": 268,
+        "compileAsync": 34.299999999813735,
+        "firstFrame": 197.8000000002794
       },
       "releaseMs": -1,
-      "programs": 8
+      "programs": 14
     },
     "fov25-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.6,
+      "lastChunkBuildMs": 0.2,
       "mode": "packs",
       "props": 807,
       "propMeshes": 56,
@@ -457,17 +433,17 @@
       "pack": {
         "models": 54,
         "instances": 755,
-        "visibleInstances": 138,
-        "cullMs": 0.4,
+        "visibleInstances": 127,
+        "cullMs": 0.5,
         "culls": 2,
         "loadMs": {
-          "construction": 164.8,
-          "castle-low-poly": 198.8,
-          "street-furniture": 215.2,
-          "golf": 222.6,
-          "beach-2": 223.6,
-          "nature": 224.3,
-          "noel": 226.6
+          "street-furniture": 172.7,
+          "construction": 174,
+          "castle-low-poly": 181.2,
+          "nature": 195.7,
+          "beach-2": 196.6,
+          "golf": 198.4,
+          "noel": 199.5
         },
         "visibleByModel": {
           "bramble": {
@@ -477,10 +453,6 @@
           "chalet-a": {
             "instances": 1,
             "tris": 1600
-          },
-          "chalet-b": {
-            "instances": 2,
-            "tris": 2960
           },
           "fence-vine": {
             "instances": 1,
@@ -538,10 +510,6 @@
             "instances": 2,
             "tris": 320
           },
-          "pine-short": {
-            "instances": 2,
-            "tris": 1054
-          },
           "pine-slim": {
             "instances": 2,
             "tris": 856
@@ -591,8 +559,8 @@
             "tris": 9564
           },
           "snow-pine-tall": {
-            "instances": 4,
-            "tris": 6544
+            "instances": 2,
+            "tris": 3272
           },
           "snow-rock-low": {
             "instances": 2,
@@ -602,21 +570,13 @@
             "instances": 1,
             "tris": 868
           },
-          "stilt-cabin": {
-            "instances": 1,
-            "tris": 2038
-          },
           "stump": {
             "instances": 2,
             "tris": 496
           },
           "tree-cypress-a": {
-            "instances": 4,
-            "tris": 1584
-          },
-          "tree-cypress-b": {
-            "instances": 1,
-            "tris": 396
+            "instances": 2,
+            "tris": 792
           },
           "tree-round-a": {
             "instances": 1,
@@ -625,19 +585,17 @@
           "tree-round-b": {
             "instances": 1,
             "tris": 1760
-          },
-          "wendmill-green": {
-            "instances": 1,
-            "tris": 462
           }
         }
       },
       "shadow": {
         "refits": 1,
-        "pad": 7,
-        "refitMoveM": 4,
+        "minIntervalMs": null,
+        "pad": 6,
+        "refitMoveM": 3,
         "maxHz": 4
       },
+      "actors": "characters",
       "occlusionMs": 0,
       "fading": 2,
       "lens": {
@@ -649,19 +607,19 @@
       "near": 9.250686816418302,
       "far": 56.5496587156188,
       "bootMs": {
-        "manifest": 15.399999999906868,
-        "world": 16.699999999953434,
-        "terrain": 51.800000000046566,
-        "packs": 238.19999999995343,
-        "compileAsync": 25.300000000046566,
-        "firstFrame": 122.60000000009313
+        "manifest": 22.799999999813735,
+        "world": 13.100000000093132,
+        "terrain": 58.200000000186265,
+        "packs": 215.79999999981374,
+        "compileAsync": 29.399999999906868,
+        "firstFrame": 160.20000000018626
       },
       "releaseMs": -1,
-      "programs": 8
+      "programs": 14
     },
     "fov30-pitch40.png": {
       "chunkBuilds": 20,
-      "lastChunkBuildMs": 0.3,
+      "lastChunkBuildMs": 0.1,
       "mode": "packs",
       "props": 807,
       "propMeshes": 56,
@@ -677,17 +635,17 @@
       "pack": {
         "models": 54,
         "instances": 755,
-        "visibleInstances": 155,
-        "cullMs": 0.3,
+        "visibleInstances": 144,
+        "cullMs": 0.4,
         "culls": 2,
         "loadMs": {
-          "construction": 166.8,
-          "street-furniture": 180.9,
-          "castle-low-poly": 193.4,
-          "nature": 206.5,
-          "beach-2": 206.5,
-          "golf": 207.2,
-          "noel": 218.4
+          "golf": 195.8,
+          "castle-low-poly": 234.4,
+          "nature": 241.1,
+          "street-furniture": 241.7,
+          "beach-2": 241.7,
+          "construction": 243.3,
+          "noel": 250.2
         },
         "visibleByModel": {
           "arch-flowery": {
@@ -701,10 +659,6 @@
           "chalet-a": {
             "instances": 1,
             "tris": 1600
-          },
-          "chalet-b": {
-            "instances": 2,
-            "tris": 2960
           },
           "fence-vine": {
             "instances": 1,
@@ -762,17 +716,13 @@
             "instances": 2,
             "tris": 320
           },
-          "pine-short": {
-            "instances": 2,
-            "tris": 1054
-          },
           "pine-slim": {
             "instances": 2,
             "tris": 856
           },
           "pine-snowcap": {
-            "instances": 4,
-            "tris": 5712
+            "instances": 2,
+            "tris": 2856
           },
           "plank-stack": {
             "instances": 1,
@@ -826,10 +776,6 @@
             "instances": 1,
             "tris": 868
           },
-          "stilt-cabin": {
-            "instances": 1,
-            "tris": 2038
-          },
           "stump": {
             "instances": 2,
             "tris": 496
@@ -843,12 +789,8 @@
             "tris": 276
           },
           "tree-cypress-a": {
-            "instances": 4,
-            "tris": 1584
-          },
-          "tree-cypress-b": {
-            "instances": 1,
-            "tris": 396
+            "instances": 2,
+            "tris": 792
           },
           "tree-round-a": {
             "instances": 1,
@@ -857,20 +799,18 @@
           "tree-round-b": {
             "instances": 1,
             "tris": 1760
-          },
-          "wendmill-green": {
-            "instances": 1,
-            "tris": 462
           }
         }
       },
       "shadow": {
         "refits": 1,
-        "pad": 7,
-        "refitMoveM": 4,
+        "minIntervalMs": null,
+        "pad": 6,
+        "refitMoveM": 3,
         "maxHz": 4
       },
-      "occlusionMs": 0.1,
+      "actors": "characters",
+      "occlusionMs": 0,
       "fading": 2,
       "lens": {
         "vfovDeg": 29.999999999999996,
@@ -881,20 +821,20 @@
       "near": 6.031254444683489,
       "far": 52.54964862461586,
       "bootMs": {
-        "manifest": 20.5999999998603,
-        "world": 13.700000000186265,
-        "terrain": 52.89999999990687,
-        "packs": 236.10000000009313,
-        "compileAsync": 25.9000000001397,
-        "firstFrame": 107
+        "manifest": 4.699999999720603,
+        "world": 12.100000000093132,
+        "terrain": 50.89999999990687,
+        "packs": 276.70000000018626,
+        "compileAsync": 29.100000000093132,
+        "firstFrame": 143
       },
       "releaseMs": -1,
-      "programs": 8
+      "programs": 14
     }
   },
   "portrait": {
     "chunkBuilds": 20,
-    "lastChunkBuildMs": 0.2,
+    "lastChunkBuildMs": 0.1,
     "mode": "packs",
     "props": 807,
     "propMeshes": 56,
@@ -910,17 +850,17 @@
     "pack": {
       "models": 54,
       "instances": 755,
-      "visibleInstances": 240,
-      "cullMs": 0.5,
+      "visibleInstances": 235,
+      "cullMs": 0.3,
       "culls": 2,
       "loadMs": {
-        "street-furniture": 155.9,
-        "construction": 175.5,
-        "castle-low-poly": 196.5,
-        "noel": 195.8,
-        "beach-2": 198.6,
-        "golf": 205.5,
-        "nature": 206.2
+        "street-furniture": 137.2,
+        "construction": 149.5,
+        "castle-low-poly": 151.8,
+        "nature": 163.9,
+        "golf": 171.9,
+        "beach-2": 176.4,
+        "noel": 177.1
       },
       "visibleByModel": {
         "bench": {
@@ -1003,14 +943,6 @@
           "instances": 1,
           "tris": 464
         },
-        "snow-pine-full": {
-          "instances": 2,
-          "tris": 6376
-        },
-        "stilt-cabin": {
-          "instances": 1,
-          "tris": 2038
-        },
         "stump": {
           "instances": 2,
           "tris": 496
@@ -1032,12 +964,12 @@
           "tris": 6624
         },
         "tree-cypress-a": {
-          "instances": 2,
-          "tris": 792
+          "instances": 1,
+          "tris": 396
         },
         "tree-cypress-b": {
-          "instances": 3,
-          "tris": 1188
+          "instances": 2,
+          "tris": 792
         },
         "tree-round-b": {
           "instances": 1,
@@ -1055,10 +987,12 @@
     },
     "shadow": {
       "refits": 1,
-      "pad": 7,
-      "refitMoveM": 4,
+      "minIntervalMs": null,
+      "pad": 6,
+      "refitMoveM": 3,
       "maxHz": 4
     },
+    "actors": "characters",
     "occlusionMs": 0,
     "fading": 2,
     "lens": {
@@ -1070,14 +1004,14 @@
     "near": 27.477344595682123,
     "far": 107.71954395181402,
     "bootMs": {
-      "manifest": 9.300000000046566,
-      "world": 15.800000000046566,
-      "terrain": 49.300000000046566,
-      "packs": 234.19999999995343,
-      "compileAsync": 28.800000000046566,
-      "firstFrame": 101.80000000004657
+      "manifest": 9.300000000279397,
+      "world": 22.199999999720603,
+      "terrain": 55.3000000002794,
+      "packs": 205.89999999990687,
+      "compileAsync": 42.60000000009313,
+      "firstFrame": 147.89999999990687
     },
     "releaseMs": -1,
-    "programs": 8
+    "programs": 14
   }
 }

@@ -1,7 +1,7 @@
 {
   "kind": "isla-taptest",
   "label": "desktop-swiftshader-not-representative",
-  "build": "2026-11-27T15:40:00.920Z",
+  "build": "2026-11-27T15:57:41.563Z",
   "config": {
     "fovDeg": 25,
     "pitchDeg": 40,

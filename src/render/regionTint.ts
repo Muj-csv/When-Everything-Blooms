@@ -22,6 +22,8 @@ export interface WorldUniforms {
   uWaveCover: { value: Vector4 };
   uWaveFog: { value: Vector4 };
   uFxTable: { value: Vector4[] };      // rgb tint, a = amount (per fx tag bit)
+  /** Occluder dither circle: player centre in drawing-buffer px (x, y), radius px, player view depth (m). */
+  uIslaPlayer: { value: Vector4 };
 }
 
 function r8(w: number, h: number, data: Uint8Array): DataTexture {
@@ -46,12 +48,14 @@ export function createWorldUniforms(m: TileMap): WorldUniforms {
     uWaveCover: { value: new Vector4(1, 1, 1, 0) },
     uWaveFog: { value: new Vector4(1, 1, 1, 0) },
     uFxTable: { value: v4(FX_ROWS) },
+    uIslaPlayer: { value: new Vector4(0, 0, 0, -1e9) },
   };
 }
 
 const VERT_HEAD = /* glsl */`
 attribute float aIslaFade;
 varying float vIslaFade;
+varying float vIslaViewZ;
 varying vec3 vIslaWorld;
 varying vec3 vIslaWN;
 `;
@@ -67,6 +71,7 @@ const VERT_BODY = /* glsl */`
   vIslaWorld = islaW.xyz;
   vIslaWN = normalize(mat3(modelMatrix) * islaN);
   vIslaFade = aIslaFade;
+  vIslaViewZ = -mvPosition.z;
 }
 `;
 const FRAG_HEAD = /* glsl */`
@@ -82,7 +87,9 @@ uniform vec4 uWaveGrade;
 uniform vec4 uWaveCover;
 uniform vec4 uWaveFog;
 uniform vec4 uFxTable[${FX_ROWS}];
+uniform vec4 uIslaPlayer;
 varying float vIslaFade;
+varying float vIslaViewZ;
 varying vec3 vIslaWorld;
 varying vec3 vIslaWN;
 vec4 islaG; vec4 islaC; vec4 islaF;
@@ -120,8 +127,12 @@ void islaLook() {
   islaRow(i0 + ivec2(1, 1), waveW, islaG, islaC, islaF, fr.x * fr.y);
 }
 `;
+// Dither only inside a soft circle around the player on screen, and only in front of the player.
 const FRAG_DITHER = /* glsl */`
-  if (vIslaFade > 0.001 && islaBayer(gl_FragCoord.xy) < vIslaFade) discard;
+  if (vIslaFade > 0.001 && vIslaViewZ < uIslaPlayer.w) {
+    float islaK = 1.0 - smoothstep(uIslaPlayer.z * 0.55, uIslaPlayer.z, distance(gl_FragCoord.xy, uIslaPlayer.xy));
+    if (islaBayer(gl_FragCoord.xy) < vIslaFade * islaK) discard;
+  }
 `;
 const FRAG_COVER = /* glsl */`
   islaLook();
@@ -165,7 +176,7 @@ export function patchWithRegionTint(mat: MeshStandardMaterial, u: WorldUniforms)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${FRAG_COVER}`)
       .replace('#include <opaque_fragment>', `${FRAG_GRADE}\n#include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'isla-s1-regiontint-v1';
+  mat.customProgramCacheKey = () => 'isla-s1-regiontint-v2';
   return mat;
 }
 

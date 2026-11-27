@@ -5,13 +5,16 @@
 // refit frame the margin also covers the distance the view may travel before the next refit, so the cached
 // shadow map holds every caster that can shade the view until then (ARCHITECTURE §7, §17).
 import {
-  type Camera, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, type OrthographicCamera,
+  type Camera, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial, type OrthographicCamera,
   Quaternion, Sphere, Vector3,
 } from 'three';
 import { createRng } from '../core/rng';
 import type { AssetManifest } from '../data/assetManifest';
 import type { Prop, PropKind } from '../world/props';
 import type { AssetLibrary } from './assetLibrary';
+
+/** Never drawn in the main pass (layer 1); the shadow pass uses its own depth material. */
+const PROXY_MATERIAL = new MeshBasicMaterial({ colorWrite: false });
 
 /** Horizontal reach of a caster's shadow per metre of height (sun direction in s1App). */
 export const SHADOW_REACH = 0.6;
@@ -21,6 +24,8 @@ interface ModelBatch {
   kind: PropKind;
   casts: boolean;
   meshes: InstancedMesh[];
+  /** Shadow-only proxy (layer 1) with its own compacted instance set. */
+  proxy: InstancedMesh | null;
   fadeAttrs: InstancedBufferAttribute[];
   n: number;
   centers: Float32Array;  // xyz per instance (bounding-sphere centre)
@@ -37,6 +42,7 @@ export class PackPropsView {
   readonly group = new Group();
   readonly meshes: InstancedMesh[] = [];
   readonly byKind = new Map<PropKind, InstancedMesh[]>();
+  readonly shadowProxies: InstancedMesh[] = [];
   private readonly batches: ModelBatch[] = [];
   private readonly handles: { b: ModelBatch; i: number }[] = [];
   private readonly frustum = new Frustum();
@@ -65,7 +71,7 @@ export class PackPropsView {
       if (!model || !info) throw new Error(`asset ${id} not loaded`);
       const n = list.length;
       const b: ModelBatch = {
-        id, kind: list[0]!.kind, casts: info.castsShadow, meshes: [], fadeAttrs: [], n,
+        id, kind: list[0]!.kind, casts: info.castsShadow, meshes: [], proxy: null, fadeAttrs: [], n,
         centers: new Float32Array(n * 3), radii: new Float32Array(n), reach: new Float32Array(n),
         matrices: new Float32Array(n * 16), colors: new Float32Array(n * 3), fades: new Float32Array(n),
         slot: new Int32Array(n).fill(-1), visible: 0,
@@ -89,7 +95,7 @@ export class PackPropsView {
         g.setAttribute('aIslaFade', fade);
         const mesh = new InstancedMesh(g, part.material, n);
         mesh.name = `pack-${id}`;
-        mesh.castShadow = info.castsShadow; mesh.receiveShadow = true;
+        mesh.castShadow = info.castsShadow && !model.shadow; mesh.receiveShadow = true;
         mesh.frustumCulled = false; // culled per instance below
         mesh.matrixAutoUpdate = false;
         mesh.instanceColor = new InstancedBufferAttribute(new Float32Array(n * 3), 3);
@@ -99,6 +105,16 @@ export class PackPropsView {
         const k = this.byKind.get(b.kind) ?? [];
         k.push(mesh); this.byKind.set(b.kind, k);
         this.group.add(mesh);
+      }
+      if (info.castsShadow && model.shadow) {
+        const proxy = new InstancedMesh(model.shadow, PROXY_MATERIAL, n);
+        proxy.name = `pack-${id}-shadow`;
+        proxy.layers.set(1); // only the shadow camera renders layer 1
+        proxy.castShadow = true; proxy.receiveShadow = false;
+        proxy.frustumCulled = false; proxy.matrixAutoUpdate = false; proxy.count = 0;
+        b.proxy = proxy;
+        this.shadowProxies.push(proxy);
+        this.group.add(proxy);
       }
       this.batches.push(b);
     }
@@ -140,11 +156,29 @@ export class PackPropsView {
     for (const b of this.batches) {
       let k = 0;
       const refit = shadowCam !== null && b.casts;
+      // Shadow proxies have their own instance set: casters whose shadow can reach the view (plus, on a refit
+      // frame, the travel allowed before the next refit). Main meshes draw only what is in view.
+      let ks = 0;
+      if (b.proxy) {
+        const pm = b.proxy.instanceMatrix;
+        for (let i = 0; i < b.n; i++) {
+          sp.center.set(b.centers[i * 3]!, b.centers[i * 3 + 1]!, b.centers[i * 3 + 2]!);
+          sp.radius = b.radii[i]! + b.reach[i]! + (refit ? refitMargin : 0);
+          let keep = this.frustum.intersectsSphere(sp);
+          if (keep && refit) { sp.radius = b.radii[i]!; keep = this.shadowFrustum.intersectsSphere(sp); }
+          if (!keep) continue;
+          pm.array.set(b.matrices.subarray(i * 16, i * 16 + 16), ks * 16);
+          ks++;
+        }
+        b.proxy.count = ks;
+        if (ks > 0) { pm.clearUpdateRanges(); pm.addUpdateRange(0, ks * 16); pm.needsUpdate = true; }
+      }
+      const mainReach = b.proxy ? 0 : 1; // without a proxy, the main mesh is the caster
       for (let i = 0; i < b.n; i++) {
         sp.center.set(b.centers[i * 3]!, b.centers[i * 3 + 1]!, b.centers[i * 3 + 2]!);
-        sp.radius = b.radii[i]! + b.reach[i]! + (refit ? refitMargin : 0);
+        sp.radius = b.radii[i]! + mainReach * (b.reach[i]! + (refit ? refitMargin : 0));
         let keep = this.frustum.intersectsSphere(sp);
-        if (keep && refit) { sp.radius = b.radii[i]!; keep = this.shadowFrustum.intersectsSphere(sp); }
+        if (keep && refit && !b.proxy) { sp.radius = b.radii[i]!; keep = this.shadowFrustum.intersectsSphere(sp); }
         if (!keep) { b.slot[i] = -1; continue; }
         b.slot[i] = k;
         for (const mesh of b.meshes) {

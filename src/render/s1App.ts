@@ -19,7 +19,9 @@ import { createWorldUniforms, patchWithRegionTint, type WorldUniforms } from './
 import { applyS1Looks, ReleaseTween } from './seasons';
 import { Occlusion } from './occlusion';
 import { FxLayer } from './fxLayer';
-import { ActorsView } from './actors';
+import { type ActorLayer, ActorsView } from './actors';
+import { CharacterActorsView } from './characterActors';
+import { NPC_SPOTS } from '../../content/maps/island-s1';
 import { clientToNdc, pickNdc } from './picking';
 import type { Flags } from './flags';
 import type { FrameSample } from '../debug/bench';
@@ -30,7 +32,7 @@ const SKY = 0xd7e6e4;
 
 export interface S1App {
   map: TileMap; props: Prop[]; rig: IsoCameraRig; renderer: WebGLRenderer; scene: Scene;
-  uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorsView; fx: FxLayer;
+  uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorLayer; fx: FxLayer;
   manifest: AssetManifest; mode: 'packs' | 'grey';
   occlusion: Occlusion; release: ReleaseTween;
   tapAt(clientX: number, clientY: number): PickResult | null;
@@ -75,18 +77,21 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const tTerrain = now();
   let mode: 'packs' | 'grey' = flags.grey ? 'grey' : 'packs';
   let packView: PackPropsView | null = null;
+  let lib: Awaited<ReturnType<typeof loadAssetLibrary>> | null = null;
   let loadMs: Record<string, number> = {};
   const tLoad0 = now();
   if (mode === 'packs') {
     try {
       const needed = new Set(props.map((p) => p.asset).filter((a): a is string => a !== null));
-      const lib = await loadAssetLibrary(manifest, uniforms, needed, now);
+      needed.add('lantern'); // Corwin's lantern (attachment, not placed on the map)
+      lib = await loadAssetLibrary(manifest, uniforms, needed, now);
       loadMs = lib.timings;
       packView = new PackPropsView(props, lib, manifest);
       scene.add(packView.group);
     } catch (err) {
       console.error('[isla] pack bundles failed to load; falling back to greybox props', err);
       mode = 'grey';
+      lib = null;
     }
   }
   const tLoad = now() - tLoad0;
@@ -101,7 +106,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun, sun.target);
 
-  const actors = new ActorsView();
+  // Characters (D-038) by default; capsules in the greybox fallback.
+  const actors: ActorLayer = mode === 'grey' ? new ActorsView() : new CharacterActorsView(lib);
   scene.add(actors.group, actors.ring);
   const occlusion = new Occlusion(map, props, packView ? [packView, greyFadeSink(propsView)] : [greyFadeSink(propsView)], now);
   occlusion.enabled = flags.occ === 'both';
@@ -123,18 +129,19 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     if (ix < 0 || iz < 0 || ix >= map.width || iz >= map.depth) return 0;
     return Math.max(0, map.height[tileIndex(map, ix, iz)] ?? 0);
   };
-  actors.placeClones([[45, 39], [47, 40], [49, 39], [44, 42], [50, 42], [36, 30], [41, 46]].map(([x, z]) => ({ x: x! + 0.5, y: heightAt(x!, z!), z: z! + 0.5 })));
+  actors.placeClones(NPC_SPOTS.map((n) => ({ id: n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, yaw: n.yawDeg === undefined ? undefined : (n.yawDeg * Math.PI) / 180 })));
   actors.player.position.set(player.x, heightAt(player.x, player.z), player.z);
   rig.snapTo(player.x, actors.player.position.y, player.z);
 
   // Shadow refit (S1 finding 2 ruling): a square ortho box around the focus covering the visible ground plus
   // SHADOW_PAD metres, refit when the focus has moved REFIT_MOVE m or the zoom changed, and never faster than
   // REFIT_HZ. On the refit frame the pack view culls casters against the shadow box, not the view.
-  const SHADOW_PAD = 7, REFIT_MOVE = 4, REFIT_HZ = 4;
+  const SHADOW_PAD = 6, REFIT_MOVE = 3, REFIT_HZ = 4;
   const corner = new Vector3(), ray = new Raycaster(), nd = new Vector2();
   let lastZoom = -1;
   let lastRefitAt = -1e9;
   let refits = 0;
+  let refitMinMs = Infinity;
   let pendingShadowCull = false;
   const fitShadow = (): void => {
     const cam = rig.camera, f = rig.focus;
@@ -153,13 +160,37 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     sun.position.copy(f).addScaledVector(SUN, 45);
     sun.target.position.copy(f);
     sun.target.updateMatrixWorld();
+    // Bring the shadow camera up to date now (three would only do it inside render), so the refit-frame cull
+    // tests casters against this refit's box, not the previous one.
+    sun.updateMatrixWorld();
+    sun.shadow.updateMatrices(sun);
     renderer.shadowMap.needsUpdate = true;
     pendingShadowCull = true;
     rig.markShadowRefit();
     lastZoom = rig.cfg.zoomIndex;
-    lastRefitAt = now();
+    const tNow = now();
+    if (refits > 0) refitMinMs = Math.min(refitMinMs, tNow - lastRefitAt);
+    lastRefitAt = tNow;
     refits++;
   };
+  // Occluder dither is limited to a soft screen-space circle around the player (≈1.75 tiles) and to fragments
+  // nearer the camera than the player (regionTint FRAG_DITHER reads uIslaPlayer).
+  const DITHER_RADIUS_M = 1.75;
+  const pc = new Vector3(), pr = new Vector3(), right = new Vector3();
+  const updateDitherCircle = (): void => {
+    const cam = rig.camera, el = renderer.domElement;
+    cam.updateMatrixWorld();
+    pc.set(actors.player.position.x, actors.player.position.y + 0.55, actors.player.position.z);
+    right.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    pr.copy(pc).addScaledVector(right, DITHER_RADIUS_M);
+    const viewZ = -pc.clone().applyMatrix4(cam.matrixWorldInverse).z;
+    pc.project(cam); pr.project(cam);
+    const sx = (pc.x * 0.5 + 0.5) * el.width, sy = (pc.y * 0.5 + 0.5) * el.height;
+    const r = Math.hypot((pr.x - pc.x) * 0.5 * el.width, (pr.y - pc.y) * 0.5 * el.height);
+    uniforms.uIslaPlayer.value.set(sx, sy, r, viewZ - 0.4);
+  };
+  // Shadow proxies and terrain skirts live on layer 1, which only the shadow camera renders.
+  sun.shadow.camera.layers.enable(1);
   /** Per-instance culling for the pack view; on a refit frame casters use the shadow box. */
   const cullProps = (): void => {
     if (!packView) return;
@@ -210,6 +241,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const tCompile0 = now();
   fitShadow();
   cullProps();
+  updateDitherCircle();
   await renderer.compileAsync(scene, rig.camera);
   const tCompile = now() - tCompile0;
   const tf0 = now();
@@ -252,10 +284,14 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
       const sp = 4 * dt;
       if (el2 > 1e-4) { const k = Math.min(1, sp / el2); player.x += ex * k; player.z += ez * k; }
     }
+    const vx = dt > 0 ? (player.x - actors.player.position.x) / dt : 0, vz = dt > 0 ? (player.z - actors.player.position.z) / dt : 0;
     actors.player.position.set(player.x, heightAt(player.x, player.z), player.z);
     rig.update(dt, player.x, actors.player.position.y, player.z);
     occlusion.update(dt, player.x, player.z);
-    actors.update(tSec);
+    actors.cull(rig.camera);
+    actors.update(tSec, dt, vx, vz);
+    actors.frame(tSec, rig.focus, renderer.domElement.width, renderer.domElement.height);
+    updateDitherCircle();
     // Jar fx timer: start at 3 s, expire at 13 s, every 20 s.
     if (flags.fx) {
       fxCycle.t += dt;
@@ -295,6 +331,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     renderOnce(withShadow) {
       if (withShadow) { renderer.shadowMap.needsUpdate = true; pendingShadowCull = true; }
       cullProps();
+      actors.cull(rig.camera);
       renderer.render(scene, rig.camera);
       return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
     },
@@ -320,7 +357,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
           cullMs: Math.round(packView.lastCullMs * 1000) / 1000, culls: packView.culls, loadMs,
           visibleByModel: packView.visibleTris(manifest),
         } : null,
-        shadow: { refits, pad: SHADOW_PAD, refitMoveM: REFIT_MOVE, maxHz: REFIT_HZ },
+        shadow: { refits, minIntervalMs: Number.isFinite(refitMinMs) ? Math.round(refitMinMs) : null, pad: SHADOW_PAD, refitMoveM: REFIT_MOVE, maxHz: REFIT_HZ },
+        actors: actors.kind,
         occlusionMs: Math.round(occlusion.lastMs * 1000) / 1000, fading: occlusion.fadingCount,
         lens: rig.lens, zoomTiles: rig.zoomVisibleTiles, near: rig.camera.near, far: rig.camera.far,
         bootMs: { manifest: tManifest - tBoot, world: tWorld - tManifest, terrain: tTerrain - tWorld, packs: tLoad, compileAsync: tCompile, firstFrame: firstFrameMs },

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { EXCLUDED, validateCuration } from '../../tools/pipeline/validate.mjs';
 import { checkManifest, lookupFromManifest, type AssetManifest } from '../../src/data/assetManifest';
-import { PLACED, RUNS, STAMPS, TILE_RULES } from '../../content/maps/island-s1';
+import { NPC_SPOTS, PLACED, RUNS, STAMPS, TILE_RULES } from '../../content/maps/island-s1';
+import { CHARACTERS } from '../../src/render/character/defs';
 import { buildIslandMap } from '../../src/world/islandMap';
 import { placePropsReport } from '../../src/world/props';
 
@@ -68,6 +69,18 @@ describe('manifest', () => {
     expect(files.filter((f) => f.endsWith('.glb')).sort()).toEqual(Object.keys(manifest.packs).map((p) => `${p}.glb`).sort());
     expect(publicDraco.sort()).toEqual(['draco_decoder.wasm', 'draco_wasm_wrapper.js']);
   });
+  it('gives every shadow caster a decimated proxy (≤25% of its triangles) and no proxy to non-casters', () => {
+    for (const [id, m] of Object.entries(manifest.models)) {
+      if (!m.castsShadow) { expect(m.shadowProxy, id).toBeNull(); continue; }
+      expect(m.shadowProxy, id).not.toBeNull();
+      expect(m.shadowProxy!.tris, id).toBeGreaterThan(0);
+      expect(m.shadowProxy!.tris, id).toBeLessThanOrEqual(Math.ceil(m.tris * 0.25));
+    }
+  });
+  it('has the lantern Corwin carries', () => {
+    expect(manifest.models.lantern?.tags).toContain('attachment');
+    expect(Math.max(...manifest.models.lantern!.size)).toBeLessThan(0.3);
+  });
   it('keeps the pack bundles well inside the 5 MB first-download cap', () => {
     const gz = Object.values(manifest.packs).reduce((a, p) => a + p.gzBytes, 0);
     expect(gz).toBeLessThan(1_500_000);
@@ -88,6 +101,14 @@ describe('map placements', () => {
     expect(rep.skippedPlaced).toEqual([]);
     expect(rep.unknownIds).toEqual([]);
     const used = new Set(rep.props.map((p) => p.asset));
-    expect(Object.keys(manifest.models).filter((id) => !used.has(id))).toEqual([]);
+    // Attachments (Corwin's lantern) ride a character socket instead of the map.
+    expect(Object.keys(manifest.models).filter((id) => !used.has(id) && !manifest.models[id]!.tags.includes('attachment'))).toEqual([]);
+  });
+});
+
+describe('S1 inhabitants', () => {
+  it('places only characters the kit defines, at most 7 NPCs (≤8 animated actors, R-07)', () => {
+    expect(NPC_SPOTS.length).toBeLessThanOrEqual(7);
+    for (const n of NPC_SPOTS) expect(CHARACTERS[n.id], n.id).toBeDefined();
   });
 });

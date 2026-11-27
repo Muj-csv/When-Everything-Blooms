@@ -139,3 +139,12 @@ export const TILE_RULES: readonly TileRule[] = [
   ] },
   { terrain: 'sand', bands: [{ p: 0.015, picks: [['rock-small', 1]] }] },
 ];
+
+/** Inhabitants standing in the hub for S1 (v2 characters, WORLD §6); tile coords, yaw in degrees (0 = facing +z). */
+export const NPC_SPOTS: readonly { id: string; x: number; z: number; yawDeg?: number }[] = [
+  { id: 'wyn', x: 45.5, z: 37.5 },              // outside her shop
+  { id: 'fen', x: 49.5, z: 41.5, yawDeg: 20 },  // on the green, by the well
+  { id: 'oswin', x: 52.5, z: 48.5, yawDeg: -60 }, // in his yard, by the boat
+  { id: 'corwin', x: 44.8, z: 51.5, yawDeg: 160 }, // on the jetty, lantern pole in hand
+  { id: 'pell', x: 27.5, z: 32.5, yawDeg: 70 },   // at the farm's north edge
+];

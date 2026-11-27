@@ -38,6 +38,7 @@
     "well":              { "pack": "castle-low-poly", "file": "fountain.glb", "footprint": [2, 2], "tags": ["rock", "hub", "landmark"], "collision": "solid", "shadowCaster": false, "occluder": false },
     "ruin-wall":         { "pack": "castle-low-poly", "file": "wall-03.glb", "footprint": [6, 4], "tags": ["house", "hub", "landmark", "wendhouse"], "collision": "solid", "shadowCaster": true, "occluder": true },
     "ruin-tower":        { "pack": "castle-low-poly", "file": "castle-tower-04.glb", "footprint": [2, 2], "tags": ["house", "hub", "landmark", "wendhouse"], "collision": "solid", "shadowCaster": true, "occluder": true },
+    "lantern":           { "pack": "castle-low-poly", "file": "lantern-01.glb", "scale": 0.35, "footprint": [1, 1], "tags": ["fence", "attachment"], "collision": "none", "shadowCaster": false, "occluder": false },
     "wendmill-sails":    { "pack": "castle-low-poly", "file": "windmill-02.glb", "footprint": [4, 3], "tags": ["house", "landmark", "wendmill"], "collision": "solid", "shadowCaster": true, "occluder": true },
 
     "snow-pine-tall":    { "pack": "noel", "file": "snow-pine-01.glb", "footprint": [1, 1], "tags": ["pine", "winter"], "collision": "trunk", "shadowCaster": true, "occluder": true },

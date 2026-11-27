@@ -10,7 +10,7 @@ import { type AssetManifest, checkManifest } from '../data/assetManifest';
 import { patchWithRegionTint, type WorldUniforms } from './regionTint';
 
 export interface LoadedPart { geometry: BufferGeometry; material: Material }
-export interface LoadedModel { id: string; parts: LoadedPart[] }
+export interface LoadedModel { id: string; parts: LoadedPart[]; /** Decimated, position-only shadow caster (pipeline). */ shadow: BufferGeometry | null }
 
 export interface AssetLibrary {
   manifest: AssetManifest;
@@ -60,7 +60,10 @@ export async function loadAssetLibrary(manifest: AssetManifest, uniforms: WorldU
         mm.geometry.computeBoundingSphere();
         return { geometry: mm.geometry, material: materialFor(mm.material as Material) };
       });
-      models.set(id, { id, parts });
+      const proxyName = manifest.models[id]?.shadowProxy?.node;
+      const proxy = proxyName ? (gltf.scene.getObjectByName(proxyName) as Mesh | undefined) : undefined;
+      if (proxyName && !proxy?.isMesh) throw new Error(`bundle ${pack} lacks shadow proxy ${proxyName}`);
+      models.set(id, { id, parts, shadow: proxy?.geometry ?? null });
     }
   }));
   draco.dispose();

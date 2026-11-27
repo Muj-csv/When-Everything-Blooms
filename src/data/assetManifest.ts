@@ -23,6 +23,8 @@ export interface ManifestModel {
   /** Scaled bounding box in metres [x, y, z]; pivot is the bottom centre. */
   size: [number, number, number];
   anims: string[]; animsDropped: string[];
+  /** Decimated position-only shadow caster node in the same bundle (casters only). */
+  shadowProxy: { node: string; tris: number } | null;
 }
 
 export interface AssetManifest { schema: 1; generated: string; packs: Record<string, ManifestPack>; models: Record<string, ManifestModel> }

@@ -137,6 +137,10 @@ def main():
                 name = f"fov{fov}-pitch40.png"
                 pg.screenshot(path=str(OUT / name))
                 shots[name] = pg.evaluate("window.__isla.stats()")
+            # Close shot with the v2 characters (D-038): nearest zoom step, the green with Wyn, Fen and the player.
+            open_(pg, f"{base}&fov=22&pitch=40&x=45&z=39&zoom=0")
+            settle(pg)
+            pg.screenshot(path=str(OUT / "characters-close.png"))
             # D-021 ring on top: a tile hidden behind Wyn's shop, seen through the dithered roof.
             open_(pg, f"{base}&fov=22&pitch=40&x=43&z=31")
             pg.evaluate("window.__isla.ring(44, 33)")
