@@ -11,7 +11,8 @@ function stamp(text: string): void {
 }
 
 async function boot(): Promise<void> {
-  const flags = parseFlags(location.search, DEV);
+  // Flags come from ?query or #hash (hash works inside sandboxed/embedded hosts such as the artifact page).
+  const flags = parseFlags(`${location.search.slice(1)}&${location.hash.slice(1)}`, DEV);
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) {
     stamp('This browser has no WebGL 2, so the island cannot be drawn here.');
@@ -57,9 +58,46 @@ async function boot(): Promise<void> {
       fx: (op: 'start' | 'expire') => { if (op === 'start') app.fx.start(31, 38, 2); else app.fx.expire(); return app.fx.events.at(-1); },
     };
   }
+  if (!flags.nohud) testMenu();
   document.body.dataset.islaReady = '1';
   if (flags.taptest) await taptest();
   if (flags.bench) await bench();
 }
 
 void boot();
+
+/** Phone-friendly test menu: each button reloads with hash flags (no typing URLs on a phone). */
+function testMenu(): void {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;right:8px;bottom:8px;font:13px system-ui;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px';
+  const panel = document.createElement('div');
+  panel.style.cssText = 'display:none;background:#fffdf7;border:1px solid #b9b1a0;border-radius:10px;padding:10px;max-width:240px;max-height:calc(100vh - 70px);overflow-y:auto;box-shadow:0 2px 10px #0002';
+  const label = document.createElement('input');
+  label.placeholder = 'device label, e.g. iphone-13';
+  label.value = new URLSearchParams(location.hash.slice(1)).get('label') ?? '';
+  label.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;font:inherit;border:1px solid #ccc;border-radius:6px';
+  panel.appendChild(label);
+  const go = (flags: string) => () => {
+    const l = label.value.trim().replace(/[^\w-]/g, '-').slice(0, 40);
+    location.hash = flags + (l ? `&label=${l}` : '');
+    location.reload();
+  };
+  const items: [string, string][] = [
+    ['Run benchmark (25 s, don\'t touch)', 'bench'], ['Run tap test', 'taptest=1'], ['Play the Exhale (release)', 'release=1'],
+    ['Camera FOV 20°', 'fov=20'], ['Camera FOV 22° (default)', 'fov=22'], ['Camera FOV 25°', 'fov=25'], ['Camera FOV 30°', 'fov=30'],
+    ['Pitch 35°', 'pitch=35'], ['Reset', ''],
+  ];
+  for (const [text, flags] of items) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.style.cssText = 'display:block;width:100%;margin:4px 0;padding:10px;font:inherit;border:1px solid #b9b1a0;border-radius:8px;background:#f4efe3;text-align:left';
+    b.onclick = go(flags);
+    panel.appendChild(b);
+  }
+  const toggle = document.createElement('button');
+  toggle.textContent = 'Test';
+  toggle.style.cssText = 'padding:10px 16px;font:600 14px system-ui;border-radius:20px;border:1px solid #8a8170;background:#fffdf7';
+  toggle.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+  wrap.append(panel, toggle);
+  document.body.appendChild(wrap);
+}
