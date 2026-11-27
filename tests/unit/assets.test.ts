@@ -67,7 +67,7 @@ describe('manifest', () => {
     const text = files.join(' ') + JSON.stringify(manifestJson);
     for (const ex of EXCLUDED) expect(text.includes(ex)).toBe(false);
     expect(files.filter((f) => f.endsWith('.glb')).sort()).toEqual(Object.keys(manifest.packs).map((p) => `${p}.glb`).sort());
-    expect(publicDraco.sort()).toEqual(['draco_decoder.wasm', 'draco_wasm_wrapper.js']);
+    expect(publicDraco.sort()).toEqual(['draco_decoder.js', 'draco_decoder.wasm', 'draco_wasm_wrapper.js']);
   });
   it('gives every shadow caster a decimated proxy (≤25% of its triangles) and no proxy to non-casters', () => {
     for (const [id, m] of Object.entries(manifest.models)) {

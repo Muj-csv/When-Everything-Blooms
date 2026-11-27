@@ -29,7 +29,9 @@ export async function fetchManifest(base = './'): Promise<AssetManifest> {
 }
 
 export async function loadAssetLibrary(manifest: AssetManifest, uniforms: WorldUniforms, needed: ReadonlySet<string>, now: () => number, base = './'): Promise<AssetLibrary> {
-  const draco = new DRACOLoader().setDecoderPath(`${base}draco/`);
+  // Some hosts (e.g. the claude.ai artifact frame) forbid compiling WebAssembly via CSP; fall back to the
+  // asm.js decoder there. Same decoder build, only slower to start.
+  const draco = new DRACOLoader().setDecoderPath(`${base}draco/`).setDecoderConfig({ type: wasmAllowed() ? 'wasm' : 'js' });
   const loader = new GLTFLoader().setDRACOLoader(draco);
   const packs = [...new Set([...needed].map((id) => manifest.models[id]?.pack).filter((p): p is string => !!p))];
   const models = new Map<string, LoadedModel>();
@@ -68,4 +70,14 @@ export async function loadAssetLibrary(manifest: AssetManifest, uniforms: WorldU
   }));
   draco.dispose();
   return { manifest, models, timings };
+}
+
+function wasmAllowed(): boolean {
+  try {
+    // Smallest valid module: magic + version. Throws (CompileError/EvalError) when CSP blocks wasm.
+    new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+    return true;
+  } catch {
+    return false;
+  }
 }
