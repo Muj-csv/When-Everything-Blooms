@@ -1,0 +1,452 @@
+{
+ "perChar": {
+  "wyn": {
+   "triangles": 1518,
+   "visible": 1378,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 0.997,
+   "draws": 2,
+   "secondary": "bun bob"
+  },
+  "corwin": {
+   "triangles": 1450,
+   "visible": 1310,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 1.936,
+   "draws": 2,
+   "secondary": "coat-tail flap"
+  },
+  "player": {
+   "triangles": 1528,
+   "visible": 1388,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 1.044,
+   "draws": 2,
+   "secondary": "scarf tail"
+  },
+  "pell": {
+   "triangles": 1352,
+   "visible": 1212,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 1.14,
+   "draws": 2,
+   "secondary": "veil sway"
+  },
+  "fen": {
+   "triangles": 1402,
+   "visible": 1262,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 1.426,
+   "draws": 2,
+   "secondary": "brush-and-bun wobble"
+  },
+  "oswin": {
+   "triangles": 1170,
+   "visible": 1030,
+   "faceVariantTris": 168,
+   "bones": 15,
+   "heightM": 1.034,
+   "draws": 2,
+   "secondary": "apron sway"
+  }
+ },
+ "bench8Ms": 0.09566666666651144,
+ "contrast": {
+  "s2-lineup-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#90bd5d",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.7,
+   "skirtPxVsGrassPx": 5.7,
+   "bandsVsGrassPx": [
+    6.92,
+    5.19,
+    3.76,
+    2.07
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.93
+  },
+  "s2-lineup-noink-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#90bd5d",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.7,
+   "skirtPxVsGrassPx": 5.7,
+   "bandsVsGrassPx": [
+    6.92,
+    5.19,
+    3.76,
+    2.07
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.93
+  },
+  "s2-lineup-spring-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f081d",
+    "#692223",
+    "#86352c",
+    "#a9635f"
+   ],
+   "coatPx": "#6d3435",
+   "skirtPx": "#784d53",
+   "grassPx": "#b1b28d",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 4.39,
+   "skirtPxVsGrassPx": 3.22,
+   "bandsVsGrassPx": [
+    6.95,
+    5.19,
+    3.76,
+    2.08
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.93
+  },
+  "s2-swing-strip-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#8cb75a",
+   "grassPx": "#8cb85a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.4,
+   "skirtPxVsGrassPx": 1.01,
+   "bandsVsGrassPx": [
+    6.56,
+    4.92,
+    3.56,
+    1.96
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.57
+  },
+  "s2-letgo-strip-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#8eba5b",
+   "grassPx": "#8cb75a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.35,
+   "skirtPxVsGrassPx": 1.03,
+   "bandsVsGrassPx": [
+    6.5,
+    4.88,
+    3.53,
+    1.94
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.51
+  },
+  "s2-turn-player-z6.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8cb75a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.35,
+   "skirtPxVsGrassPx": 5.35,
+   "bandsVsGrassPx": [
+    6.5,
+    4.88,
+    3.53,
+    1.94
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.51
+  },
+  "s2-lineup-z16.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#543c41",
+   "skirtPx": "#56242e",
+   "grassPx": "#91bd5d",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 4.59,
+   "skirtPxVsGrassPx": 5.71,
+   "bandsVsGrassPx": [
+    6.93,
+    5.2,
+    3.77,
+    2.07
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.95
+  },
+  "s2-lineup-walk-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#90bd5d",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.7,
+   "skirtPxVsGrassPx": 5.7,
+   "bandsVsGrassPx": [
+    6.92,
+    5.19,
+    3.76,
+    2.07
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.93
+  },
+  "s2-expressions-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8fbb5c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.59,
+   "skirtPxVsGrassPx": 5.59,
+   "bandsVsGrassPx": [
+    6.78,
+    5.09,
+    3.68,
+    2.03
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.8
+  },
+  "s2-expressions-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8fbb5c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.59,
+   "skirtPxVsGrassPx": 5.59,
+   "bandsVsGrassPx": [
+    6.78,
+    5.09,
+    3.68,
+    2.03
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.8
+  },
+  "s2-postures-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8cb75a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.35,
+   "skirtPxVsGrassPx": 5.35,
+   "bandsVsGrassPx": [
+    6.5,
+    4.88,
+    3.53,
+    1.94
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.51
+  },
+  "s2-actions-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#8db85a",
+   "grassPx": "#8db85a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.41,
+   "skirtPxVsGrassPx": 1,
+   "bandsVsGrassPx": [
+    6.57,
+    4.93,
+    3.57,
+    1.97
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.58
+  },
+  "s2-moment-A-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f081d",
+    "#692223",
+    "#86352c",
+    "#a9635f"
+   ],
+   "coatPx": "#7f6e6c",
+   "skirtPx": "#8c504f",
+   "grassPx": "#afb08c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 2.16,
+   "skirtPxVsGrassPx": 2.79,
+   "bandsVsGrassPx": [
+    6.8,
+    5.08,
+    3.68,
+    2.03
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.78
+  },
+  "s2-moment-B-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f081d",
+    "#692223",
+    "#86352c",
+    "#a9635f"
+   ],
+   "coatPx": "#7f6e6c",
+   "skirtPx": "#8c504f",
+   "grassPx": "#afb08c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 2.16,
+   "skirtPxVsGrassPx": 2.79,
+   "bandsVsGrassPx": [
+    6.8,
+    5.08,
+    3.68,
+    2.03
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.78
+  },
+  "s2-moment-B-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f081d",
+    "#692223",
+    "#86352c",
+    "#a9635f"
+   ],
+   "coatPx": "#564448",
+   "skirtPx": "#8d5151",
+   "grassPx": "#afb08c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 4.06,
+   "skirtPxVsGrassPx": 2.75,
+   "bandsVsGrassPx": [
+    6.8,
+    5.08,
+    3.68,
+    2.03
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.78
+  },
+  "s2-moment-B-close-z6.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f081d",
+    "#692223",
+    "#86352c",
+    "#a9635f"
+   ],
+   "coatPx": "#564448",
+   "skirtPx": "#8c504f",
+   "grassPx": "#afaf8c",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 4.03,
+   "skirtPxVsGrassPx": 2.77,
+   "bandsVsGrassPx": [
+    6.74,
+    5.03,
+    3.65,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.73
+  },
+  "s2-closeup-expressions-z5.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8eba5b",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.53,
+   "skirtPxVsGrassPx": 5.53,
+   "bandsVsGrassPx": [
+    6.71,
+    5.03,
+    3.64,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.72
+  }
+ }
+}

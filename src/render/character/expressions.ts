@@ -7,6 +7,8 @@
 
 export const BONES = [
   'root', 'hips', 'spine', 'head', 'armL', 'armR', 'legL', 'legR', 'prop',
+  /** v2: the one secondary-motion piece per character (scarf tail, bun, coat tails, veil, apron). */
+  'sway',
   'eyeOpen', 'eyeClosed', 'eyeHappy', 'eyeWide', 'eyeWet',
 ] as const;
 export type BoneName = (typeof BONES)[number];

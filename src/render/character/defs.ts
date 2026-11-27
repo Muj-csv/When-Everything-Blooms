@@ -2,6 +2,10 @@
  * Character data: proportions, palette and part choices per character (WORLD §6, ART_DIRECTION §6).
  * Pure data; kit.ts turns a def into one skinned geometry. Each inhabitant changes ≥3 of the 5 levers
  * (height, head shape, hair/hat mass, signature prop, idle posture).
+ *
+ * Colours are TOKENS = the lit ("light") band of a 4-band ramp; shadow/mid/highlight are derived per
+ * grade (materials/ramps.ts). v2 (D-038): the player's coat moves from #c9654f (1.49:1 on grass) to
+ * a deep madder #86352c so the player's coat clears 3:1 against hub grass (S2-REPORT v2).
  */
 import type { PoseOffset } from './expressions';
 
@@ -30,7 +34,7 @@ export interface CharacterDef {
   legScale: number;
   torsoScale: number;
   girth: number;
-  /** Head ellipsoid radii (m). Base is round 0.25/0.235/0.235. */
+  /** Head radii (m): half-width, half-height, half-depth. Base is round 0.25/0.235/0.235. */
   head: [number, number, number];
   outfit: Outfit;
   hair: Hair;
@@ -54,8 +58,8 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     outfit: 'coat', hair: 'mop', hat: 'none', prop: 'hoe', propOnlyInAction: true,
     scarf: true, satchel: true, cheeks: true,
     palette: {
-      skin: '#d9a37f', hair: '#4e3529', main: '#c9654f', second: '#f1e4c8', accent: '#9a6a42',
-      legs: '#5b4a5c', shoe: '#4a3833', propA: '#a8754a', propB: '#8d9493',
+      skin: '#d9a37f', hair: '#4e3529', main: '#86352c', second: '#f1e4c8', accent: '#b07a48',
+      legs: '#4f4256', shoe: '#3f302c', propA: '#a8754a', propB: '#8d9493',
     },
     stance: {},
   },
@@ -64,8 +68,8 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     legScale: 0.55, torsoScale: 0.86, girth: 1.38, head: [0.255, 0.23, 0.24],
     outfit: 'shawlDress', hair: 'bunPencil', hat: 'none', prop: 'wateringCan', cheeks: true,
     palette: {
-      skin: '#f0c7a6', hair: '#b8b2ab', main: '#8fa37e', second: '#d6a63e', accent: '#efe4cc',
-      legs: '#8fa37e', shoe: '#6e4a33', propA: '#7f9fa6', propB: '#8db35a',
+      skin: '#f0c7a6', hair: '#b8b2ab', main: '#6f8a62', second: '#d6a63e', accent: '#efe4cc',
+      legs: '#6f8a62', shoe: '#6e4a33', propA: '#7f9fa6', propB: '#8db35a',
     },
     stance: { spine: { rot: [-2, 0, 0] }, head: { rot: [-3, 0, 0] } },
   },

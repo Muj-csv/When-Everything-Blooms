@@ -1,0 +1,239 @@
+{
+ "note": "Icons the 0.3 build needs (GAME_DESIGN \u00a76, \u00a712, \u00a714; WORLD \u00a711). pack+model = rendered from the ACTUAL pack .glb (D-040); kit = code-built because no pack has it (D-037). quarantine = rendered for review only, never copied to public/ (ART_DIRECTION \u00a78: noel gifts are festival-only and need Sensei sign-off).",
+ "icons": [
+  {
+   "id": "axe",
+   "label": "Axe",
+   "category": "tool",
+   "pack": "construction",
+   "model": "axe",
+   "yaw": 0,
+   "pitch": 10,
+   "roll": -45
+  },
+  {
+   "id": "shovel",
+   "label": "Shovel",
+   "category": "tool",
+   "pack": "construction",
+   "model": "shovel",
+   "yaw": 0,
+   "pitch": 10,
+   "roll": -45
+  },
+  {
+   "id": "hammer",
+   "label": "Hammer",
+   "category": "tool",
+   "pack": "construction",
+   "model": "hammer-01",
+   "yaw": 0,
+   "pitch": 10,
+   "roll": -45
+  },
+  {
+   "id": "hand-saw",
+   "label": "Saw",
+   "category": "tool",
+   "pack": "construction",
+   "model": "hand-saw",
+   "yaw": 0,
+   "pitch": 10,
+   "roll": -45
+  },
+  {
+   "id": "wheelbarrow",
+   "label": "Wheelbarrow",
+   "category": "tool",
+   "pack": "construction",
+   "model": "wheel-barrow",
+   "yaw": 40,
+   "pitch": 28
+  },
+  {
+   "id": "fishing-rod",
+   "label": "Fishing rod",
+   "category": "tool",
+   "pack": "beach-2",
+   "model": "fishing-rod-01",
+   "yaw": 90,
+   "pitch": 10,
+   "roll": -45
+  },
+  {
+   "id": "hoe",
+   "label": "Hoe",
+   "category": "tool",
+   "kit": "hoe",
+   "yaw": 0,
+   "pitch": 20,
+   "roll": 45
+  },
+  {
+   "id": "watering-can",
+   "label": "Watering can",
+   "category": "tool",
+   "kit": "wateringCan",
+   "yaw": 60,
+   "pitch": 22
+  },
+  {
+   "id": "planks",
+   "label": "Planks",
+   "category": "material",
+   "pack": "construction",
+   "model": "plank-stack",
+   "yaw": 35,
+   "pitch": 45
+  },
+  {
+   "id": "bricks",
+   "label": "Bricks",
+   "category": "material",
+   "pack": "construction",
+   "model": "brick-pile1",
+   "yaw": 35,
+   "pitch": 32
+  },
+  {
+   "id": "wood",
+   "label": "Wood",
+   "category": "material",
+   "pack": "nature",
+   "model": "small-wood-pile",
+   "yaw": 30,
+   "pitch": 30
+  },
+  {
+   "id": "stone",
+   "label": "Stone",
+   "category": "material",
+   "pack": "nature",
+   "model": "rock-03",
+   "yaw": 30,
+   "pitch": 30
+  },
+  {
+   "id": "fibre",
+   "label": "Fibre",
+   "category": "material",
+   "pack": "nature",
+   "model": "grass-11",
+   "yaw": 30,
+   "pitch": 20
+  },
+  {
+   "id": "flower-a",
+   "label": "Flower",
+   "category": "forage",
+   "pack": "nature",
+   "model": "flower-01",
+   "yaw": 30,
+   "pitch": 28
+  },
+  {
+   "id": "flower-b",
+   "label": "Flower",
+   "category": "forage",
+   "pack": "nature",
+   "model": "flower-02",
+   "yaw": 30,
+   "pitch": 28
+  },
+  {
+   "id": "flower-c",
+   "label": "Flower",
+   "category": "forage",
+   "pack": "nature",
+   "model": "flower-03",
+   "yaw": 30,
+   "pitch": 28
+  },
+  {
+   "id": "flower-d",
+   "label": "Flower",
+   "category": "forage",
+   "pack": "nature",
+   "model": "flower-04",
+   "yaw": 30,
+   "pitch": 28
+  },
+  {
+   "id": "plant-a",
+   "label": "Plant",
+   "category": "forage",
+   "pack": "nature",
+   "model": "plant-01",
+   "yaw": 30,
+   "pitch": 28
+  },
+  {
+   "id": "lantern",
+   "label": "Lantern",
+   "category": "decor",
+   "pack": "castle-low-poly",
+   "model": "lantern-01",
+   "yaw": 30,
+   "pitch": 18
+  },
+  {
+   "id": "gift",
+   "label": "Gift (festival)",
+   "category": "festival",
+   "pack": "noel",
+   "model": "gift-01",
+   "yaw": 35,
+   "pitch": 30,
+   "quarantine": true
+  },
+  {
+   "id": "turnip",
+   "label": "Turnip",
+   "category": "crop",
+   "kit": "turnip",
+   "yaw": 25,
+   "pitch": 18
+  },
+  {
+   "id": "turnip-seeds",
+   "label": "Turnip seeds",
+   "category": "seed",
+   "kit": "turnipSeeds",
+   "yaw": 15,
+   "pitch": 12
+  },
+  {
+   "id": "moonbean",
+   "label": "Moonbean",
+   "category": "crop",
+   "kit": "moonbean",
+   "yaw": 10,
+   "pitch": 20,
+   "roll": -18
+  },
+  {
+   "id": "moonbean-seeds",
+   "label": "Moonbean seeds",
+   "category": "seed",
+   "kit": "moonbeanSeeds",
+   "yaw": 0,
+   "pitch": 14
+  },
+  {
+   "id": "jar",
+   "label": "Empty jar",
+   "category": "jar",
+   "kit": "jar",
+   "yaw": 20,
+   "pitch": 18
+  },
+  {
+   "id": "jar-of-rime",
+   "label": "Jar of Rime",
+   "category": "jar",
+   "kit": "jarOfRime",
+   "yaw": 20,
+   "pitch": 18
+  }
+ ]
+}

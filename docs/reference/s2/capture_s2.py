@@ -3,6 +3,7 @@
 Builds the app, serves it with `vite preview`, opens character.html in headless Chrome
 (SwiftShader WebGL) and saves stills of each lab view at game camera zoom to docs/reference/s2/.
 """
+import json
 import os
 import subprocess
 import sys
@@ -18,8 +19,15 @@ DIST = "/tmp/isla-s2-dist"  # private build dir so captures never race another a
 W, H = 1280, 720
 
 SHOTS = [
-    # (file, query)
+    # (file, query). v1 stills are kept as *-v1.png.
     ("s2-lineup-z12.png", "view=lineup&zoom=12&t=0.6"),
+    ("s2-lineup-noink-z12.png", "view=lineup&zoom=12&t=0.6&ink=0&labels=0"),
+    ("s2-lineup-spring-z12.png", "view=lineup&zoom=12&t=0.6&grade=springHeld&labels=0"),
+    ("s2-swing-strip-z9.png", "view=swing&zoom=9&t=0"),
+    ("s2-letgo-strip-z9.png", "view=letgo&zoom=9&t=0"),
+    ("s2-turn-player-z6.png", "view=turn&who=player&zoom=6&t=0.6"),
+    ("s2-turn-corwin-z7.png", "view=turn&who=corwin&zoom=7&t=0.6"),
+    ("s2-turn-wyn-z6.png", "view=turn&who=wyn&zoom=6&t=0.6"),
     ("s2-lineup-z16.png", "view=lineup&zoom=16&t=0.6&labels=0"),
     ("s2-lineup-walk-z12.png", "view=lineup&zoom=12&anim=walk&t=0.125&labels=0"),
     ("s2-expressions-z9.png", "view=expressions&zoom=9&t=0.6"),
@@ -67,13 +75,23 @@ def main():
             page.on("console", lambda m: logs.append(m.type + ": " + m.text))
             page.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
             stats = None
+            only = [a for a in sys.argv[1:] if a.endswith(".png")]
+            measures = {}
             for name, query in SHOTS:
+                if only and name not in only:
+                    continue
                 page.goto(base + "?shot=1&" + query)
                 page.wait_for_function("window.__lab && window.__lab.ready === true", timeout=60000)
                 stats = page.evaluate("window.__lab.stats")
                 page.screenshot(path=os.path.join(OUT, name))
                 print("saved", name, "draws", stats["draws"], "tris", stats["triangles"])
-            print("per character:", stats["perChar"])
+                if stats.get("measure"):
+                    measures[name] = stats["measure"]
+            print("per character:", json.dumps(stats["perChar"], indent=1))
+            for k, v in measures.items():
+                print("contrast", k, json.dumps(v))
+            with open(os.path.join(OUT, "s2-stats.json"), "w") as f:
+                json.dump({"perChar": stats["perChar"], "bench8Ms": stats["bench8Ms"], "contrast": measures}, f, indent=1)
             print("8-actor CPU ms/frame (SwiftShader host):", round(stats["bench8Ms"], 3))
             for line in logs:
                 if "error" in line.lower() or "warn" in line.lower():

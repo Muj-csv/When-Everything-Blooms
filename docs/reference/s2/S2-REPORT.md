@@ -1,4 +1,114 @@
-# S2 report: character kit + IslaMaterial v0 (Artisan, 2026-11-27)
+# S2 report: character kit + IslaMaterial (Artisan, 2026-11-27)
+
+## v2: silhouette-first kit, ramp materials, ink, motion craft, pack icons (D-037…D-040)
+Method source: Sensei's `pixel-explainer-reels` skill (The look 3–5, Construction, Motion rules, `shapes.js`, `pixelkit.js`), adapted. The world stays smooth-rendered. Ramps derive from ART_DIRECTION tokens, not from the skill's palette. No branding is copied.
+
+**What changed**
+- **Construction** (`src/render/character/shapes.ts`, `kit.ts`, `items.ts`):
+  - Every part starts as a 2D outline of 10–25 points (sharp points tagged `'s'`) or a lathe profile. There are no sphere or box stacks.
+  - **Extruded with a small bevel:** fringe, beard, moustache, lapels, apron, shawl point, coat tails, scarf tail, satchel, boots, cap peak, props.
+  - **Mirrored** (`mirrorX`) when symmetric. **Wrapped** (`wrapY`) round the body when a piece lies on it.
+  - **Lathed:** head, hair caps, buns, hats, torsos, sleeves with cuff creases, legs, hands, jar, turnip.
+  - **Decals:** eyes, brows, tears, cheeks, buttons and toggles are flat shapes ray-projected flush onto the faceted head.
+  - **One draw for the body + one ink hull, sharing geometry and skeleton.** There are 15 bones; a `sway` bone was added for the secondary motion.
+- **Materials** (`materials/ramps.ts`, `IslaMaterial.ts` `ISLA_RAMP` / `ISLA_INK`):
+  - **Ramps.** Each token is the *light* band of a 4-band ramp. Shadow (L×0.64) and mid shift 34% / 14% toward the grade's shadow tint (cooler, purpler). Highlight shifts 30% toward the key colour. Bands are output flat.
+  - **Re-grading.** The `RampAtlas` (one RGBA texture) re-derives on every `applyGrade`, so region light flows into every character.
+  - **Crease.** Bevel bands and sharp lathe rows lift a lit band by one step.
+  - **Faces and hands are "soft"** (mid/light bands only), so no hard terminator crosses a face.
+  - **Ink.** An inverted hull, 1.5 px × DPR in screen space, pushed 2 cm back so it never pokes through overlaps. Its colour is the part's shadow band darkened toward `#2e2230` (sel-out). It is never `interact.ink` or `actor.xray`.
+- **Motion** (`timings.ts`, `clips.ts`, `ChibiActor.ts`; all timings in the table):
+  - **Hoe** = anticipation 120 (crouch + wind-up, slow-in) → strike 90 (ease-in to impact, tile change at t13) → overshoot 70 → settle 130.
+  - **Let-go** = gather 300 → hold while the ring fills 800 (breathing, the lean builds) → release 220 (arms open, rise, ease-out-back; the jar empties at t66) → settle 520.
+  - **Poses on twos** (15 poses/s), counted from each action's start and snapped to its keys. The root and camera stay smooth.
+  - **Squash:** 3% on walk contacts, 6% on impact, 9% on `land()` (a walk→idle stop plays at half strength), and a stretch on release.
+  - **Secondary motion** (one per character; idle sway + stride-locked lag + a kick on impacts and landings):
+
+    | Character | Secondary motion |
+    |---|---|
+    | Player | scarf tail |
+    | Wyn | bun bob |
+    | Corwin | coat-tail flap |
+    | Pell | veil sway |
+    | Fen | brush-and-bun wobble |
+    | Oswin | apron sway |
+
+**Cost per character (measured; "visible" = without the 4 hidden eye variants)**
+| | Wyn | Corwin | Player | Pell | Fen | Oswin |
+|---|---|---|---|---|---|---|
+| tris visible | **1,378** | **1,310** | **1,388** | **1,212** | **1,262** | **1,030** |
+| tris drawn (all eye variants) | 1,518 | 1,450 | 1,528 | 1,352 | 1,402 | 1,170 |
+| draws / bones | 2 / 15 | 2 / 15 | 2 / 15 | 2 / 15 | 2 / 15 | 2 / 15 |
+- All six are now ≤1,400 visible, inside the ART_DIRECTION budget of ~800–1,500 (v1 was ~1.4–1.7k).
+- The ink hull re-draws the same triangles.
+- 8-actor CPU (mixer + layers + bones) is 0.07–0.24 ms/frame on the SwiftShader host. That is not a phone number.
+
+**Contrast gate: player coat vs grass (blocker fixed)**
+- **Token change:** `actor.coat` moves from `#c9654f` to **`#86352c`** (deep madder).
+- **Token vs token:** grass `#7fae5c` 3.17:1 (v1: 1.49:1).
+- **Rendered, hub day:** measured on `s2-lineup-noink-z12.png` against rendered grass `#8eba5b`:
+
+  | Coat band | Contrast | Share of coat pixels |
+  |---|---|---|
+  | Shadow | 5.52:1 | 48% |
+  | Mid | 4.34:1 | 30% |
+  | Light | 3.29:1 | 17% |
+  | Highlight | 1.90:1 | 4.5% |
+  | **Area-weighted** | **4.3:1** | |
+
+- **Ink silhouette vs grass:** 6.9:1.
+- **Spring held meadow:** coat 4.39:1, skirt 3.22:1.
+- **Other grounds (token):** path 4.16, sand 5.58, hay 4.30, snow 7.24.
+- **Fails: soil.dry, 1.21:1.** On tilled soil the ink outline (≥5:1) and the cream scarf carry the read.
+- **Needs a doc edit (not my file):** ART_DIRECTION §6/§9 still list `#c9654f` and "no outlines". D-038 supersedes both.
+
+**Icons (D-040; `tools/icons/`, `public/icons/` + `icons.json`, sheet `icons-sheet.png`)**
+- **Method:**
+  - Headless Chrome + SwiftShader driven by `python3 -I tools/icons/render_icons.py`.
+  - A Vite dev server serves the raw packs read-only through an allow-listed `/packs/<pack>/<model>.glb` route. It serves only `.glb` and executes nothing from the packs.
+  - Each icon is rendered at 48 px with the model's own atlas through 4 hue-shifted bands.
+  - The CPU post pass does a 1-px ink outline (silhouette + inner depth steps), a crease highlight, and an OKLab snap to the game palette (`materials/palette.ts`: ART_DIRECTION tokens + crop/item colours).
+  - Output is ×4 nearest, so 192 px.
+- **From the pack files (19):**
+
+  | Pack | Icons (model) |
+  |---|---|
+  | construction | axe, shovel, hammer (hammer-01), saw (hand-saw), wheelbarrow, planks (plank-stack), bricks (brick-pile1) |
+  | beach-2 | fishing rod (fishing-rod-01) |
+  | nature | wood (small-wood-pile), stone (rock-03), fibre (grass-11), flowers ×4 (flower-01…04), plant (plant-01) |
+  | castle-low-poly | lantern (lantern-01) |
+  | noel | gift (gift-01) — **quarantined** in `icons-quarantine/`, not in `public/`, because ART_DIRECTION §8 makes noel gifts festival-only pending Sensei |
+
+- **Kit-built (no pack has them, 8):** turnip, turnip seeds, moonbean, moonbean seeds, empty jar, Jar of Rime, hoe, watering can. They use the same silhouette-first kit and the same pipeline.
+- **25 icons in `public/`.**
+- **Not produced:**
+  - **Mushrooms:** no pack contains one.
+  - **Noel lantern:** noel has no hand lantern. Its string-light rendered as a goalpost, so it was dropped.
+
+**Screenshots** (1280×720; zoom 12 = phone default; v1 stills are kept as `*-v1.png`)
+- Lineups:
+  - Hub day: `s2-lineup-z12.png`
+  - Ink off: `s2-lineup-noink-z12.png`
+  - Spring held: `s2-lineup-spring-z12.png`
+  - Hardest read: `s2-lineup-z16.png`
+  - Walk contact: `s2-lineup-walk-z12.png`
+- Expressions and postures: `s2-expressions-z9.png`, `s2-expressions-z12.png`, `s2-closeup-expressions-z5.png`, `s2-postures-z12.png`.
+- Motion:
+  - Consecutive on-twos frames: `s2-swing-strip-z9.png` (0, 67, 120 wind-up, 210 IMPACT, 280 overshoot, 347, 410 settled) and `s2-letgo-strip-z9.png`.
+  - Key poses incl. impact t13 and release t66: `s2-actions-z12.png`.
+- Moment: `s2-moment-A-z9.png`, `s2-moment-B-z9.png`, `s2-moment-B-z12.png`, `s2-moment-B-close-z6.png`.
+- Turntables (8 yaws): `s2-turn-player-z6.png`, `s2-turn-corwin-z7.png`, `s2-turn-wyn-z6.png`.
+- Numbers: `s2-stats.json`. Capture with `python3 -I docs/reference/s2/capture_s2.py`.
+
+**Open issues (honest)**
+- **Corwin's lantern.** It must be the pack model, so the code builds only the pole and hook plus a `lantern` socket. The lab hangs the asset manifest's `lantern` there, but the Architect's current curation dropped that model, so the stills show the pole and hook without the lantern. It attaches automatically once `lantern` is back in `public/assets/manifest.json`.
+- **2 draws per character** (body + ink hull). ART_DIRECTION allows "1 draw (+1 silhouette)". Proposal: the hull doubles as the `actor.xray` occlusion silhouette (same mesh, depth test inverted), so the budget holds.
+- **Poses on twos (15/s) is a taste call for Sensei.** `ANIM.poseHz = 0` gives smooth poses. Lab: `&twos=0`.
+- **Spring held fog** (y < 0.35 m) softens the lower legs in the Moment. This is world-grade behaviour, not the kit.
+- **No unit tests for the kit.** `tests/` is outside my ownership. Suggested tests: tris ≤1,500 per def, bones ≤16, swing keys at t13, and the twos sampler always landing on POSE_KEYS.
+- **Icons inherit their pack's LICENSES.md row** (manifest says UNVERIFIED). No public link until that is resolved (D-037).
+
+## v1 (superseded by v2 above; stills kept as `*-v1.png`)
 
 **Built.** `src/render/character/`: a procedural rigid-part chibi kit. One def (data in `defs.ts`) becomes one merged SkinnedMesh with 14 bones (root, hips, spine, head, 2 arms, 2 legs, prop socket, 5 eye-variant bones), every vertex weighted 1.0. That is **1 draw per character**, with one shared material and one shared set of clips. The cast is Wyn, Corwin, Pell, Fen, Oswin and the player, all from WORLD §6. Each changes at least 3 of the 5 levers (height, head shape, hair/hat, prop, idle stance).
 - **Clips** (`clips.ts`, timings in `timings.ts`): idle 2.4 s, walk 0.5 s, swing (120/90/200 ms, so 25 ticks with impact at tick 13 at 60 Hz), and "hold to let go" (cupped hands, gaze down).

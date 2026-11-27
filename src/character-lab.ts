@@ -2,23 +2,30 @@
  * S2 character lab (character.html). Lineup, expression/posture/action sheets and a two-character
  * Moment on a small diorama, through the game camera (perspective, FOV 22°, pitch 40°, yaw 45°).
  * URL params drive everything so the headless capture script can take stills:
- *   ?view=lineup|expressions|postures|actions|moment &zoom=9|12|16 &anim= &eyes= &posture= &tilt=
+ *   ?view=lineup|expressions|postures|actions|moment|swing|letgo|turn &zoom=9|12|16 &anim= &eyes= &posture= &tilt=
  *   &grade=hubDay|springHeld &t=<seconds: freeze all clips at t> &shot=1 (hide panel) &labels=0|1
+ *   &ink=0|1 (v2 ink hull) &twos=0|1 (poses on twos) &who=<character id for swing/letgo/turn strips>
  */
-import { CanvasTexture, Group, PerspectiveCamera, Scene, SRGBColorSpace, Timer, Vector2, Vector3, WebGLRenderer } from 'three';
 import {
-  ChibiActor, CHARACTERS, CLIP_NAMES, type ClipName, EYES, type EyeState, faceTriangleShare, LINEUP, POSTURE_NAMES,
-  type Posture, SWING_TICKS, swingImpactMs,
+  Box3, CanvasTexture, Group, type Mesh, type MeshStandardMaterial, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Timer,
+  Vector2, Vector3, WebGLRenderer,
+} from 'three';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import {
+  ANIM, ChibiActor, CHARACTERS, CLIP_NAMES, type ClipName, EYES, type EyeState, faceTriangleShare, hiddenEyeTriangles,
+  LETGO_TICKS, letGoReleaseMs, LINEUP, POSE_KEYS, POSTURE_NAMES, type Posture, SECONDARY, SWING_TICKS, swingImpactMs,
 } from './render/character';
+import { contrast, rgbToHex } from './render/materials/ramps';
 import {
   buildBees, buildBlobs, buildDiorama, buildHive, buildSea, Rain, setBlob, updateBees,
 } from './render/character/lab/diorama';
 import {
-  applyGrade, createIslaMaterial, createIslaShared, GRADES, type IslaGrade, updateIslaFrame,
+  applyGrade, createIslaMaterial, createIslaShared, createRampAtlas, GRADES, type IslaGrade, updateIslaFrame,
 } from './render/materials/IslaMaterial';
 
-type View = 'lineup' | 'expressions' | 'postures' | 'actions' | 'moment';
-const VIEWS: View[] = ['lineup', 'expressions', 'postures', 'actions', 'moment'];
+type View = 'lineup' | 'expressions' | 'postures' | 'actions' | 'moment' | 'swing' | 'letgo' | 'turn';
+const VIEWS: View[] = ['lineup', 'expressions', 'postures', 'actions', 'moment', 'swing', 'letgo', 'turn'];
 const ZOOMS = [9, 12, 16];
 const PITCH = (40 * Math.PI) / 180;
 const YAW = (45 * Math.PI) / 180;
@@ -39,6 +46,9 @@ const state = {
   labels: q.get('labels') !== '0',
   /** Moment staging: a = ART_DIRECTION spec (Pell slumps), b = Pell looks up into the rain. */
   moment: pick('moment', ['a', 'b'] as const, 'b'),
+  ink: q.get('ink') !== '0',
+  twos: q.get('twos') !== '0',
+  who: (q.get('who') && CHARACTERS[q.get('who')!]) ? q.get('who')! : 'player',
 };
 
 // ── renderer, camera, shared material ──
@@ -50,7 +60,12 @@ document.body.appendChild(renderer.domElement);
 const camera = new PerspectiveCamera(FOV, 16 / 9, 1, 100);
 const scene = new Scene();
 const shared = createIslaShared(GRADES.hubDay);
-const actorMat = createIslaMaterial({ shared, vertexColors: true, variant: 'actor', rim: true, grain: true });
+const atlas = createRampAtlas(shared);
+const actorMats = {
+  atlas,
+  body: createIslaMaterial({ shared, ramps: atlas, variant: 'actor', rim: true, grain: false }),
+  ink: state.ink ? createIslaMaterial({ shared, ramps: atlas, ink: true, variant: 'actor-ink', haze: false }) : null,
+};
 const setMat = createIslaMaterial({ shared, vertexColors: true, variant: 'diorama', rim: false, grain: true });
 const blobMat = createIslaMaterial({ shared, blob: true, variant: 'blob', color: '#b8b8cc', opacity: 0.72 });
 
@@ -79,6 +94,7 @@ function frameCamera(): void {
   renderer.setSize(w, h);
   const b = renderer.getDrawingBufferSize(new Vector2());
   shared.uniforms.uResolution.value.set(b.x, b.y);
+  shared.uniforms.uInkPx.value = 1.5 * renderer.getPixelRatio();
 }
 
 function skyTexture(g: IslaGrade): CanvasTexture {
@@ -117,7 +133,8 @@ labelLayer.className = 'labels';
 document.body.appendChild(labelLayer);
 
 function addActor(id: string, pos: Vector3, label: string, yaw = facingCamera, seed = placed.length): ChibiActor {
-  const a = new ChibiActor(CHARACTERS[id]!, actorMat, seed);
+  const a = new ChibiActor(CHARACTERS[id]!, actorMats, seed);
+  if (!state.twos) a.poseHz = 0;
   a.root.position.copy(pos).setY(0);
   a.root.rotation.y = yaw;
   stage.add(a.root);
@@ -126,6 +143,27 @@ function addActor(id: string, pos: Vector3, label: string, yaw = facingCamera, s
 }
 
 const yawToward = (dir: Vector3) => Math.atan2(dir.x, dir.z);
+
+/** The pose times the on-twos sampler shows for an action (grid from the start, snapped to keys). */
+function twosTimes(clip: ClipName, total: number, max: number): number[] {
+  const keys = (POSE_KEYS[clip] ?? []).map((k) => k / 1000);
+  const out = [0];
+  let shown = 0;
+  while (shown < total - 1e-6 && out.length < max) {
+    let next = shown + 1 / ANIM.poseHz;
+    for (const k of keys) if (k > shown + 1e-6 && k < next + 0.5 / ANIM.poseHz) { next = k; break; }
+    shown = Math.min(next, total);
+    out.push(shown);
+  }
+  return out;
+}
+function keyName(clip: ClipName, t: number): string {
+  const ms = Math.round(t * 1000);
+  const keys = POSE_KEYS[clip] ?? [];
+  const names = clip === 'swing' ? [' wind-up', ' IMPACT', ' overshoot', ' settled'] : [' gathered', ' RELEASE', ' open', ' settled'];
+  const i = keys.findIndex((k) => Math.abs(k - ms) < 1);
+  return i >= 0 ? names[i]! : '';
+}
 
 function buildView(): void {
   for (const p of placed) stage.remove(p.actor.root);
@@ -178,18 +216,48 @@ function buildView(): void {
       break;
     }
     case 'actions': {
-      const cols: [ClipName, number, string][] = [['idle', 0.6, 'idle'], ['walk', 0.125, 'walk'], ['swing', 0.1, 'wind-up'], ['swing', swingImpactMs / 1000, `impact t${SWING_TICKS.impactTick}`], ['letGo', 0.6, 'let go']];
+      const imp = swingImpactMs / 1000;
+      const rel = letGoReleaseMs / 1000;
+      const cols: [ClipName, number, string][] = [
+        ['idle', 0.6, 'idle'], ['walk', 0.125, 'walk (contact)'], ['swing', ANIM.swing.anticipationMs / 1000, 'wind-up'],
+        ['swing', imp, `impact t${SWING_TICKS.impactTick}`], ['swing', imp + ANIM.swing.overshootMs / 1000, 'overshoot'],
+        ['letGo', 0.7, 'let go: hold'], ['letGo', rel + ANIM.letGo.releaseMs / 1000, `release t${LETGO_TICKS.impactTick}`],
+      ];
       for (const [d, id] of [[1.5, 'oswin'], [0, 'player']] as const) {
-        const actors = row(Array(cols.length).fill(id), 1.05, d, d === 0 ? cols.map((c) => c[2]) : []);
+        const actors = row(Array(cols.length).fill(id), 1.0, d, d === 0 ? cols.map((c) => c[2]) : []);
         const side = yawToward(new Vector3(Math.sin(YAW), 0, Math.cos(YAW)).addScaledVector(R, 1.5).normalize());
         actors.forEach((a, i) => {
           a.root.rotation.y = side; // 3/4 profile so strides and the swing arc read
           a.play(cols[i]![0], 0);
           placed[placed.length - actors.length + i]!.t = cols[i]![1];
-          if (cols[i]![0] === 'letGo') a.setEyes('closed');
+          if (cols[i]![0] === 'letGo') a.setEyes(cols[i]![1] < rel ? 'closed' : 'happy');
         });
       }
       target.addScaledVector(D, 0.75);
+      break;
+    }
+    case 'swing':
+    case 'letgo': {
+      // consecutive on-twos poses of one action (the frames a player actually sees), 3/4 profile
+      const clip: ClipName = state.view === 'swing' ? 'swing' : 'letGo';
+      const total = state.view === 'swing' ? 0.41 : 1.84;
+      const times = twosTimes(clip, total, state.view === 'swing' ? 99 : 8);
+      const pickT = state.view === 'swing' ? times : [0.15, 0.3, 0.7, 1.1, 1.18, 1.32, 1.5, total];
+      const labels = pickT.map((t) => `${Math.round(t * 1000)}${keyName(clip, t)}`);
+      const actors = row(Array(pickT.length).fill(state.who), 0.9, 0, labels);
+      const side = yawToward(new Vector3(Math.sin(YAW), 0, Math.cos(YAW)).addScaledVector(R, 1.5).normalize());
+      actors.forEach((a, i) => {
+        a.root.rotation.y = side;
+        a.play(clip, 0);
+        placed[placed.length - actors.length + i]!.t = pickT[i]!;
+        if (clip === 'letGo') a.setEyes(pickT[i]! < 1.1 ? 'closed' : 'happy');
+      });
+      break;
+    }
+    case 'turn': {
+      const yaws = [0, -45, -90, -135, 180, 135, 90, 45];
+      const actors = row(Array(yaws.length).fill(state.who), 0.85, 0, yaws.map((y) => `${y}°`));
+      actors.forEach((a, i) => { a.root.rotation.y = facingCamera + (yaws[i]! * Math.PI) / 180; });
       break;
     }
     case 'moment': {
@@ -291,7 +359,7 @@ function panel(): void {
 // ── stats + 8-actor CPU bench (mixer + expression layer + bone matrices) ──
 function bench8(frames = 300): number {
   const ids = ['player', 'wyn', 'corwin', 'pell', 'fen', 'oswin', 'player', 'pell'];
-  const actors = ids.map((id, i) => new ChibiActor(CHARACTERS[id]!, actorMat, i));
+  const actors = ids.map((id, i) => new ChibiActor(CHARACTERS[id]!, actorMats, i));
   actors.forEach((a, i) => a.play(i % 2 ? 'walk' : 'idle', 0));
   for (let f = 0; f < 30; f++) for (const a of actors) a.update(1 / 60);
   const t0 = performance.now();
@@ -307,11 +375,56 @@ function bench8(frames = 300): number {
 
 const perChar = Object.fromEntries(
   [...LINEUP].map((id) => {
-    const a = new ChibiActor(CHARACTERS[id]!, actorMat);
-    return [id, { triangles: a.built.triangles, faceVariantTris: faceTriangleShare(a.built), bones: a.bones.length, heightM: +a.built.height.toFixed(3) }];
+    const a = new ChibiActor(CHARACTERS[id]!, actorMats);
+    return [id, {
+      triangles: a.built.triangles, visible: a.built.triangles - hiddenEyeTriangles(a.built), faceVariantTris: faceTriangleShare(a.built),
+      bones: a.bones.length, heightM: +a.built.height.toFixed(3), draws: a.ink ? 2 : 1, secondary: SECONDARY[id]?.what ?? '',
+    }];
   }),
 );
-const lab = { ready: false, stats: { perChar, bench8Ms: 0, draws: 0, triangles: 0, view: state.view, zoom: state.zoom } };
+/**
+ * Contrast gate (ART_DIRECTION §6): read the rendered coat (lit chest) and the grass beside the player
+ * from the drawing buffer, plus every coat ramp band as rendered by the shader math.
+ */
+function readPx(world: Vector3, win = 2): string {
+  const gl = renderer.getContext();
+  const b = renderer.getDrawingBufferSize(new Vector2());
+  const p = world.clone().project(camera);
+  const x = Math.round(((p.x + 1) / 2) * b.x);
+  const y = Math.round(((p.y + 1) / 2) * b.y);
+  const n = win * 2 + 1;
+  const buf = new Uint8Array(n * n * 4);
+  gl.readPixels(x - win, y - win, n, n, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  const counts = new Map<string, number>();
+  for (let i = 0; i < n * n; i++) {
+    const h = rgbToHex([buf[i * 4]! / 255, buf[i * 4 + 1]! / 255, buf[i * 4 + 2]! / 255]);
+    counts.set(h, (counts.get(h) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, c) => c[1] - a[1])[0]![0];
+}
+function measure(): Record<string, unknown> | null {
+  const pl = placed.find((p) => p.actor.def.id === 'player');
+  if (!pl) return null;
+  const a = pl.actor;
+  a.root.updateMatrixWorld(true);
+  const chest = new Vector3();
+  a.bones[2]!.getWorldPosition(chest); // spine
+  const fwd = new Vector3(Math.sin(a.root.rotation.y), 0, Math.cos(a.root.rotation.y));
+  const coatPx = readPx(chest.clone().add(new Vector3(0, 0.1, 0)).addScaledVector(fwd, 0.14), 1);
+  const skirtPx = readPx(a.root.position.clone().add(new Vector3(0, 0.2, 0)).addScaledVector(fwd, 0.16).addScaledVector(R, 0.08), 1);
+  const grassPx = readPx(a.root.position.clone().addScaledVector(R, 0.55).addScaledVector(D, 0.15), 2);
+  const row = atlas.row(a.def.palette.main);
+  const bands = atlas.ramp(row);
+  return {
+    coatToken: a.def.palette.main, coatBands: bands, coatPx, skirtPx, grassPx, grassToken: '#7fae5c',
+    coatPxVsGrassPx: +contrast(coatPx, grassPx).toFixed(2), skirtPxVsGrassPx: +contrast(skirtPx, grassPx).toFixed(2),
+    bandsVsGrassPx: bands.map((h) => +contrast(h, grassPx).toFixed(2)),
+    tokenVsGrassToken: +contrast(a.def.palette.main, '#7fae5c').toFixed(2),
+    inkVsGrassPx: +contrast('#2e2230', grassPx).toFixed(2),
+  };
+}
+
+const lab = { ready: false, stats: { perChar, bench8Ms: 0, draws: 0, triangles: 0, view: state.view, zoom: state.zoom, measure: null as Record<string, unknown> | null } };
 (window as unknown as { __lab: typeof lab }).__lab = lab;
 
 // ── loop ──
@@ -335,6 +448,7 @@ function frame(now?: number): void {
   renderer.render(scene, camera);
   lab.stats.draws = renderer.info.render.calls;
   lab.stats.triangles = renderer.info.render.triangles;
+  if (state.freezeT !== null) lab.stats.measure = measure();
   placeLabels();
   const pre = document.querySelector('.stats');
   if (pre) {
@@ -349,7 +463,42 @@ document.body.classList.toggle('shot', state.shot);
 addEventListener('resize', frameCamera);
 buildView();
 lab.stats.bench8Ms = bench8();
-renderer.compileAsync(scene, camera).then(() => {
+/**
+ * Corwin's lantern is the pack model (D-037), not code: hang the asset manifest's `lantern` model (the
+ * Architect's bundles in public/assets) on his pole's hook socket. Optional: the lab still runs without it
+ * (and says why in the console) while the curation is in flux.
+ */
+async function hangLanterns(): Promise<void> {
+  const corwins = placed.filter((p) => p.actor.def.id === 'corwin');
+  if (!corwins.length) return;
+  const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('./draco/'));
+  const manifest = (await (await fetch('./assets/manifest.json')).json()) as { packs: Record<string, { bundle: string }>; models: Record<string, { pack: string }> };
+  const pack = manifest.models.lantern?.pack;
+  if (!pack) throw new Error('no lantern in the asset manifest');
+  const gltf = await loader.loadAsync(`./${manifest.packs[pack]!.bundle}`);
+  const node = gltf.scene.getObjectByName('lantern');
+  if (!node) throw new Error(`bundle ${pack} lacks the lantern node`);
+  const box = new Box3().setFromObject(node);
+  const size = box.getSize(new Vector3());
+  const k = 0.2 / size.y; // a hand lantern about 0.2 m tall
+  for (const c of corwins) {
+    const sock = c.actor.socket('lantern');
+    if (!sock) continue;
+    const inst = node.clone(true) as Object3D;
+    inst.traverse((o) => {
+      const m = o as Mesh;
+      if (m.isMesh) {
+        const src = m.material as MeshStandardMaterial;
+        m.material = createIslaMaterial({ shared, atlas: src.map ?? null, variant: 'pack-castle', rim: true, grain: false });
+      }
+    });
+    inst.scale.setScalar(k);
+    inst.position.set(-(box.min.x + size.x / 2) * k, -box.max.y * k, -(box.min.z + size.z / 2) * k);
+    sock.add(inst);
+  }
+}
+
+Promise.all([renderer.compileAsync(scene, camera), hangLanterns().catch((e: unknown) => console.warn('lantern not attached:', e))]).then(() => {
   frame();
   if (state.freezeT !== null) frame();
   requestAnimationFrame(() => { lab.ready = true; });

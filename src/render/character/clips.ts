@@ -5,7 +5,7 @@
  */
 import { AnimationClip, Euler, Quaternion, QuaternionKeyframeTrack, VectorKeyframeTrack } from 'three';
 import type { BoneName } from './expressions';
-import { ANIM, swingImpactMs, swingTotalMs } from './timings';
+import { ANIM } from './timings';
 
 type Rot = [number, number, number];
 const D2R = Math.PI / 180;
@@ -78,38 +78,92 @@ function walk(): AnimationClip {
   ]);
 }
 
+type Pose = Partial<Record<BoneName, Rot>> & { y?: number };
+const POSE_BONES: BoneName[] = ['hips', 'spine', 'head', 'armL', 'armR', 'legL', 'legR'];
+type Ease = (q: number) => number;
+const easeInOut: Ease = (q) => 0.5 - 0.5 * Math.cos(q * Math.PI);
+const easeIn: Ease = (q) => q ** 2.4; // accelerating into the hit
+const easeOut: Ease = (q) => 1 - (1 - q) ** 3;
+/** Ease-out with a small overshoot (ease.pop-like): the release lands past the pose, then settles. */
+const easeOutBack: Ease = (q) => { const k = 1.6; return 1 + (k + 1) * (q - 1) ** 3 + k * (q - 1) ** 2; };
+
+interface Seg { to: Pose; ms: number; ease: Ease }
+/**
+ * Bake a key-pose sequence into dense tracks (one sample per 1/60 s plus every key), so each
+ * segment keeps its own easing (anticipation slow-in, strike ease-in, release overshoot, settle).
+ * `extra(tMs)` adds a per-sample offset (breathing while the ring fills).
+ */
+function bake(name: string, from: Pose, segs: Seg[], extra?: (tMs: number) => Pose): AnimationClip {
+  const keys: { t: number; pose: Pose }[] = [{ t: 0, pose: from }];
+  let t0 = 0;
+  let prev = from;
+  for (const sg of segs) {
+    const n = Math.max(2, Math.ceil(sg.ms / (1000 / 60)));
+    for (let i = 1; i <= n; i++) {
+      const q = sg.ease(i / n);
+      const pose: Pose = { y: (prev.y ?? 0) + ((sg.to.y ?? 0) - (prev.y ?? 0)) * q };
+      for (const b of POSE_BONES) {
+        const a = prev[b] ?? [0, 0, 0];
+        const z = sg.to[b] ?? [0, 0, 0];
+        pose[b] = [a[0] + (z[0] - a[0]) * q, a[1] + (z[1] - a[1]) * q, a[2] + (z[2] - a[2]) * q];
+      }
+      keys.push({ t: t0 + (sg.ms * i) / n, pose });
+    }
+    t0 += sg.ms;
+    prev = sg.to;
+  }
+  const times = keys.map((k) => k.t / 1000);
+  const tracks = POSE_BONES.map((b) => qTrack(b, times, keys.map((k) => {
+    const r = k.pose[b] ?? [0, 0, 0];
+    const e2 = extra?.(k.t)[b];
+    return e2 ? [r[0] + e2[0], r[1] + e2[1], r[2] + e2[2]] as Rot : r;
+  })));
+  const ys: number[] = [];
+  for (const k of keys) ys.push(0, (k.pose.y ?? 0) + (extra?.(k.t).y ?? 0), 0);
+  return new AnimationClip(name, t0 / 1000, [new VectorKeyframeTrack('root.position', times, ys), ...tracks]);
+}
+
+const REST: Pose = { armL: [0, 0, 4], armR: [0, 0, -4], y: 0 };
+
+/**
+ * Hoe swing: anticipation (crouch + wind the hoe up behind the head, slow-in) → release (accelerating
+ * strike; the blade lands at impact = the tile change) → overshoot past the impact pose → settle.
+ */
 function swing(): AnimationClip {
-  const a = ANIM.swing.anticipationMs / 1000;
-  const hit = swingImpactMs / 1000;
-  const end = swingTotalMs / 1000;
-  const t = [0, a * 0.5, a, a + (hit - a) * 0.5, hit, hit + (end - hit) * 0.35, end];
-  const arm = (x: number, z: number): Rot => [x, 0, z];
-  return new AnimationClip('swing', end, [
-    new VectorKeyframeTrack('root.position', [0, a, hit, end], [0, 0, 0, 0, 0.018, 0, 0, -0.022, 0, 0, 0, 0]),
-    qTrack('armR', t, [arm(0, -4), arm(-100, -6), arm(-192, -8), arm(-125, -6), arm(-42, -4), arm(-34, -4), arm(0, -4)]),
-    qTrack('armL', t, [arm(0, 4), arm(-100, -6), arm(-192, -10), arm(-125, -8), arm(-46, -12), arm(-36, -8), arm(0, 4)]),
-    qTrack('spine', t, [[0, 0, 0], [-6, 8, 0], [-12, 12, 0], [2, 4, 0], [18, -4, 0], [14, -2, 0], [0, 0, 0]]),
-    qTrack('head', t, [[0, 0, 0], [-6, 0, 0], [-10, 0, 0], [0, 0, 0], [8, 0, 0], [6, 0, 0], [0, 0, 0]]),
-    qTrack('legL', [0, a, end], [[0, 0, 0], [-12, 0, 0], [0, 0, 0]]),
-    qTrack('legR', [0, a, end], [[0, 0, 0], [8, 0, 0], [0, 0, 0]]),
-    qTrack('hips', [0, end], [[0, 0, 0], [0, 0, 0]]),
+  const s = ANIM.swing;
+  const wind: Pose = { armR: [-196, 0, -8], armL: [-190, 0, -12], spine: [-14, 14, 0], head: [-10, 0, 0], legL: [-14, 0, 0], legR: [10, 0, 0], hips: [0, 6, 0], y: -0.014 };
+  const impact: Pose = { armR: [-40, 0, -4], armL: [-46, 0, -12], spine: [20, -5, 0], head: [9, 0, 0], legL: [-10, 0, 0], legR: [8, 0, 0], hips: [0, -3, 0], y: -0.02 };
+  const follow: Pose = { armR: [-26, 0, -4], armL: [-32, 0, -10], spine: [25, -7, 0], head: [12, 0, 0], legL: [-8, 0, 0], legR: [6, 0, 0], hips: [0, -4, 0], y: -0.026 };
+  return bake('swing', REST, [
+    { to: wind, ms: s.anticipationMs, ease: easeInOut },
+    { to: impact, ms: s.strikeMs, ease: easeIn },
+    { to: follow, ms: s.overshootMs, ease: easeOut },
+    { to: REST, ms: s.recoverMs - s.overshootMs, ease: easeOut },
   ]);
 }
 
-/** "Hold to let go": arms cup forward at chest height, gaze on the hands, slow breath. */
+/**
+ * "Hold to let go": gather (anticipation: hands draw in to the chest, small dip, eyes on the jar) →
+ * hold while the HoldRing fills (breathing, the lean builds) → release (arms open up and out, chin
+ * lifts, rise onto the toes, overshooting) → settle into an open, lighter stance.
+ */
 function letGo(): AnimationClip {
-  const d = ANIM.letGo.durationMs / 1000;
-  const n = 12;
-  return new AnimationClip('letGo', d, [
-    loopBob(d, n, (p) => 0.005 * (0.5 - 0.5 * c(p))),
-    loopRot('armL', d, n, (p) => [-74 + 3 * s(p), 0, -24]),
-    loopRot('armR', d, n, (p) => [-74 + 3 * s(p), 0, 24]),
-    loopRot('spine', d, n, (p) => [5 + 1.5 * s(p), 0, 0]),
-    loopRot('head', d, n, (p) => [14 + 1 * s(p + 0.5), 0, 0]),
-    loopRot('legL', d, n, () => [0, 0, 0]),
-    loopRot('legR', d, n, () => [0, 0, 0]),
-    loopRot('hips', d, n, () => [0, 0, 0]),
-  ]);
+  const g = ANIM.letGo;
+  const gather: Pose = { armL: [-62, 0, -30], armR: [-62, 0, 30], spine: [8, 0, 0], head: [16, 0, 0], y: -0.012 };
+  const held: Pose = { armL: [-78, 0, -24], armR: [-78, 0, 24], spine: [12, 0, 0], head: [19, 0, 0], y: -0.016 };
+  const release: Pose = { armL: [-128, 0, 34], armR: [-128, 0, -34], spine: [-10, 0, 0], head: [-18, 0, 0], y: 0.014 };
+  const open: Pose = { armL: [-26, 0, 14], armR: [-26, 0, -14], spine: [-3, 0, 0], head: [-6, 0, 0], y: 0 };
+  const breathe = (tMs: number): Pose => {
+    if (tMs < g.gatherMs || tMs > g.gatherMs + g.holdRingMs) return {};
+    const p = Math.sin(((tMs - g.gatherMs) / g.holdRingMs) * Math.PI * 2);
+    return { armL: [2.5 * p, 0, 0], armR: [2.5 * p, 0, 0], spine: [1.2 * p, 0, 0], y: 0.003 * p };
+  };
+  return bake('letGo', REST, [
+    { to: gather, ms: g.gatherMs, ease: easeInOut },
+    { to: held, ms: g.holdRingMs, ease: easeInOut },
+    { to: release, ms: g.releaseMs, ease: easeOutBack },
+    { to: open, ms: g.settleMs, ease: easeOut },
+  ], breathe);
 }
 
 export type ClipName = 'idle' | 'walk' | 'swing' | 'letGo';

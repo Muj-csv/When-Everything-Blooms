@@ -21,9 +21,18 @@
  *
  * Defines (tier features, compiled per permutation): ISLA_VCOL (vec4 aCol: rgb albedo, a = unlit mix),
  * ISLA_MAP (uAtlas via uv), ISLA_RIM, ISLA_GRAIN, ISLA_HAZE, ISLA_BLOB (radial contact blob, transparent).
+ * v0.2 (D-038, characters only):
+ *   ISLA_RAMP  flat 4-band hue-shifted ramps. vec4 aPart = (ramp row, crease [2 = soft], unlit, ink weight); the
+ *              band comes from wrapped N·L against uBands, a crease (bevel/sharp profile edge) lifts a lit
+ *              band by one, a grazing backlit shadow lifts to mid (separation from the ground). The band
+ *              colour is read from a RampAtlas row and output flat, then graded/fogged like the world.
+ *   ISLA_INK   inverted-hull ink pass (BackSide): pushes vertices along the skinned smooth normal
+ *              (aSmoothN) by uInkPx drawing-buffer pixels; colour = the row's shadow band darkened toward
+ *              uInkColor (sel-out style), so ink is never the reserved interact.ink / actor.xray tokens.
  * Skinning and instancing come from three's own USE_SKINNING / USE_INSTANCING.
  */
 import {
+  BackSide,
   Color,
   type ColorRepresentation,
   DoubleSide,
@@ -35,6 +44,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { RampAtlas } from './ramps';
 
 /** One light/grade row. Hex strings so it can live in data/lighting.ts later. */
 export interface IslaGrade {
@@ -101,10 +111,20 @@ export interface IslaSharedUniforms {
   uFogDistStart: U<number>; uFogDistEnd: U<number>; uFogMax: U<number>;
   uHeld: U<number>; uGrain: U<number>; uHaze: U<number>;
   uBandA: U<number>; uBandB: U<number>; uBandSoft: U<number>;
+  /** ISLA_RAMP thresholds on wrapped N·L: shadow | mid | light | highlight. */
+  uBands: U<Vector3>; uRimBand: U<number>;
+  /** ISLA_INK: outline width in drawing-buffer px, ink base colour, how dark the sel-out shadow goes. */
+  uInkPx: U<number>; uInkColor: U<Color>; uInkDarken: U<number>;
+  /** ISLA_INK: hull pushed this far (m) away from the camera so it never pokes through overlapping parts. */
+  uInkPush: U<number>;
 }
 
 /** Shared uniform objects: every material spreads these same IUniform objects, so updates are O(1). */
-export interface IslaShared { uniforms: IslaSharedUniforms }
+export interface IslaShared {
+  uniforms: IslaSharedUniforms;
+  /** Ramp atlases re-derived on every applyGrade (shadow tint + key colour feed the hue shift). */
+  rampAtlases: Set<RampAtlas>;
+}
 
 export function createIslaShared(grade: IslaGrade = GRADES.hubDay): IslaShared {
   const u: IslaSharedUniforms = {
@@ -118,8 +138,10 @@ export function createIslaShared(grade: IslaGrade = GRADES.hubDay): IslaShared {
     uFogDistStart: { value: 10 }, uFogDistEnd: { value: 30 }, uFogMax: { value: 0.8 },
     uHeld: { value: 0 }, uGrain: { value: 0.03 }, uHaze: { value: 1 },
     uBandA: { value: 0.4 }, uBandB: { value: 0.66 }, uBandSoft: { value: 0.08 },
+    uBands: { value: new Vector3(0.38, 0.6, 0.9) }, uRimBand: { value: 0.62 },
+    uInkPx: { value: 1.5 }, uInkColor: { value: new Color('#2e2230') }, uInkDarken: { value: 0.55 }, uInkPush: { value: 0.02 },
   };
-  const shared = { uniforms: u };
+  const shared: IslaShared = { uniforms: u, rampAtlases: new Set() };
   applyGrade(shared, grade);
   return shared;
 }
@@ -148,6 +170,15 @@ export function applyGrade(shared: IslaShared, g: IslaGrade): void {
   u.uFogDistEnd.value = g.fogDistEnd;
   u.uFogMax.value = g.fogMax;
   u.uHeld.value = g.held;
+  for (const a of shared.rampAtlases) a.setLight({ shadowTint: g.shadowTint, keyColor: g.keyColor });
+}
+
+/** Create a ramp atlas that follows this shared grade. */
+export function createRampAtlas(shared: IslaShared, grade: IslaGrade = GRADES.hubDay): RampAtlas {
+  const a = new RampAtlas();
+  a.setLight({ shadowTint: grade.shadowTint, keyColor: grade.keyColor });
+  shared.rampAtlases.add(a);
+  return a;
 }
 
 export interface IslaMaterialOptions {
@@ -165,6 +196,10 @@ export interface IslaMaterialOptions {
   doubleSided?: boolean;
   opacity?: number;
   defines?: Record<string, string | number | boolean>;
+  /** ISLA_RAMP: flat hue-shifted bands from this atlas (characters, code-built props). */
+  ramps?: RampAtlas;
+  /** ISLA_INK: the inverted-hull outline pass for the same geometry (needs `ramps`). */
+  ink?: boolean;
 }
 
 const VERT = /* glsl */ `
@@ -178,8 +213,21 @@ varying vec3 vPosW;
 varying vec3 vNormalW;
 varying vec3 vObjPos;
 varying vec2 vUv;
+#ifdef ISLA_RAMP
+attribute vec4 aPart;
+varying vec4 vPart;
+#endif
+#ifdef ISLA_INK
+attribute vec3 aSmoothN;
+uniform float uInkPx;
+uniform float uInkPush;
+uniform vec2 uResolution;
+#endif
 void main() {
   #include <beginnormal_vertex>
+#ifdef ISLA_INK
+  objectNormal = aSmoothN;
+#endif
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
@@ -198,9 +246,23 @@ void main() {
   n = mat3(instanceMatrix) * n;
 #endif
   wp = modelMatrix * wp;
+#ifdef ISLA_INK
+  wp.xyz += normalize(wp.xyz - cameraPosition) * uInkPush;
+#endif
   vPosW = wp.xyz;
   vNormalW = normalize(mat3(modelMatrix) * n);
   gl_Position = projectionMatrix * viewMatrix * wp;
+#ifdef ISLA_RAMP
+  vPart = aPart;
+#endif
+#ifdef ISLA_INK
+  // screen-constant hull: offset in pixels along the projected smooth normal
+  vec2 np = (projectionMatrix * viewMatrix * vec4(vNormalW, 0.0)).xy * uResolution;
+  float ln = length(np);
+  vec2 dir = ln > 1e-6 ? np / ln : vec2(0.0);
+  gl_Position.xy += dir * (uInkPx * 2.0 / uResolution) * gl_Position.w * aPart.w;
+  if (aPart.w < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // decals carry no hull
+#endif
 }
 `;
 
@@ -221,6 +283,12 @@ uniform float uFogDistStart; uniform float uFogDistEnd; uniform float uFogMax;
 uniform float uHeld; uniform float uGrain; uniform float uHaze;
 uniform float uBandA; uniform float uBandB; uniform float uBandSoft;
 varying vec4 vCol; varying vec3 vPosW; varying vec3 vNormalW; varying vec3 vObjPos; varying vec2 vUv;
+#ifdef ISLA_RAMP
+uniform sampler2D uRamp; uniform float uRampRows; uniform vec3 uBands; uniform float uRimBand;
+uniform vec3 uInkColor; uniform float uInkDarken;
+varying vec4 vPart;
+vec3 rampCol(float band) { return texture2D(uRamp, vec2((band + 0.5) / 4.0, (floor(vPart.x + 0.5) + 0.5) / uRampRows)).rgb; }
+#endif
 
 float islaHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float islaNoise(vec3 x) {
@@ -242,6 +310,35 @@ void main() {
   float a = (1.0 - smoothstep(0.15, 1.0, r)) * uOpacity;
   vec3 bc = islaFog(uShadowTint * uBase);
   gl_FragColor = vec4(bc, a);
+#elif defined(ISLA_INK)
+  vec3 col = mix(rampCol(0.0) * uInkDarken, uInkColor, 0.5);
+  col = islaFog(col);
+  gl_FragColor = vec4(col, 1.0);
+#elif defined(ISLA_RAMP)
+  vec3 N = normalize(vNormalW);
+  N = gl_FrontFacing ? N : -N;
+  vec3 V = normalize(cameraPosition - vPosW);
+  float w = dot(N, normalize(uKeyDir)) * 0.5 + 0.5;
+  float b = w < uBands.x ? 0.0 : (w < uBands.y ? 1.0 : (w < uBands.z ? 2.0 : 3.0));
+  if (vPart.y > 1.5) b = clamp(b, 1.0, 2.0); // soft parts (faces, hands): mid ↔ light only, no hard terminator
+  else if (vPart.y > 0.5 && b > 0.5) b = min(3.0, b + 1.0); // crease highlight on lit bevels / sharp profile edges
+#ifdef ISLA_RIM
+  float rim = 1.0 - saturate(dot(N, V));
+  if (b < 0.5 && rim > uRimBand) b = 1.0; // bounce: the shadow side's silhouette lifts to mid
+#endif
+  if (vPart.z > 0.5) b = 2.0; // unlit decals (eyes, cheeks) show their token band
+  vec3 col = rampCol(b) * (0.8 + 0.2 * uKeyIntensity);
+  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(vec3(lum), col, uSaturation);
+  col = col * uGain + uLift * (1.0 - col);
+  col = islaFog(col);
+#ifdef ISLA_HAZE
+  float sy = gl_FragCoord.y / uResolution.y;
+  float e = (1.0 - smoothstep(0.0, 0.18, min(sy, 1.0 - sy))) * uHaze;
+  col = mix(col, vec3(0.5) + (col - vec3(0.5)) * 0.88, e);
+  col = mix(col, uFogColor, 0.08 * e);
+#endif
+  gl_FragColor = vec4(col, uOpacity);
 #else
   vec3 albedo = uBase * vCol.rgb;
 #ifdef ISLA_MAP
@@ -296,7 +393,7 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
   const key = [
     opts.atlas?.uuid ?? '-', opts.variant ?? 'base', opts.vertexColors ? 'v' : '', rim ? 'r' : '', grain ? 'g' : '',
     haze ? 'h' : '', opts.blob ? 'b' : '', opts.doubleSided ? 'd' : '', new Color(opts.color ?? '#ffffff').getHexString(),
-    opts.opacity ?? 1, JSON.stringify(opts.defines ?? {}),
+    opts.opacity ?? 1, JSON.stringify(opts.defines ?? {}), opts.ramps ? `ramp${opts.ramps.texture.uuid}` : '', opts.ink ? 'ink' : '',
   ].join('|');
   const hit = cache.get(key);
   if (hit) return hit;
@@ -308,8 +405,10 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
   if (grain) defines.ISLA_GRAIN = 1;
   if (haze) defines.ISLA_HAZE = 1;
   if (opts.blob) defines.ISLA_BLOB = 1;
+  if (opts.ramps) defines.ISLA_RAMP = 1;
+  if (opts.ramps && opts.ink) defines.ISLA_INK = 1;
 
-  const side: Side = opts.doubleSided ? DoubleSide : FrontSide;
+  const side: Side = opts.ink ? BackSide : opts.doubleSided ? DoubleSide : FrontSide;
   const mat = new ShaderMaterial({
     name: `IslaMaterial:${opts.variant ?? 'base'}`,
     vertexShader: VERT,
@@ -320,6 +419,8 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
       uBase: { value: new Color(opts.color ?? '#ffffff') },
       uOpacity: { value: opts.opacity ?? 1 },
       uAtlas: { value: opts.atlas ?? null },
+      uRamp: { value: opts.ramps?.texture ?? null },
+      uRampRows: { value: RampAtlas.MAX_ROWS },
     },
     side,
     transparent: !!opts.blob || (opts.opacity ?? 1) < 1,

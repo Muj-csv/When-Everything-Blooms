@@ -1,0 +1,379 @@
+{
+ "schema": 1,
+ "generated": "tools/icons/render_icons.py",
+ "decision": "D-040",
+ "post": "palette snap (src/render/materials/palette.ts) + 1-px ink outline + crease, x4 nearest",
+ "licence": "pack icons inherit their pack's LICENSES.md row; public links wait for it (D-037)",
+ "icons": [
+  {
+   "id": "axe",
+   "label": "Axe",
+   "category": "tool",
+   "file": "icons/axe.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "axe.glb"
+   }
+  },
+  {
+   "id": "shovel",
+   "label": "Shovel",
+   "category": "tool",
+   "file": "icons/shovel.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "shovel.glb"
+   }
+  },
+  {
+   "id": "hammer",
+   "label": "Hammer",
+   "category": "tool",
+   "file": "icons/hammer.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "hammer-01.glb"
+   }
+  },
+  {
+   "id": "hand-saw",
+   "label": "Saw",
+   "category": "tool",
+   "file": "icons/hand-saw.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "hand-saw.glb"
+   }
+  },
+  {
+   "id": "wheelbarrow",
+   "label": "Wheelbarrow",
+   "category": "tool",
+   "file": "icons/wheelbarrow.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "wheel-barrow.glb"
+   }
+  },
+  {
+   "id": "fishing-rod",
+   "label": "Fishing rod",
+   "category": "tool",
+   "file": "icons/fishing-rod.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "beach-2",
+    "model": "fishing-rod-01.glb"
+   }
+  },
+  {
+   "id": "hoe",
+   "label": "Hoe",
+   "category": "tool",
+   "file": "icons/hoe.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:hoe"
+   }
+  },
+  {
+   "id": "watering-can",
+   "label": "Watering can",
+   "category": "tool",
+   "file": "icons/watering-can.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:wateringCan"
+   }
+  },
+  {
+   "id": "planks",
+   "label": "Planks",
+   "category": "material",
+   "file": "icons/planks.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "plank-stack.glb"
+   }
+  },
+  {
+   "id": "bricks",
+   "label": "Bricks",
+   "category": "material",
+   "file": "icons/bricks.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "construction",
+    "model": "brick-pile1.glb"
+   }
+  },
+  {
+   "id": "wood",
+   "label": "Wood",
+   "category": "material",
+   "file": "icons/wood.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "small-wood-pile.glb"
+   }
+  },
+  {
+   "id": "stone",
+   "label": "Stone",
+   "category": "material",
+   "file": "icons/stone.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "rock-03.glb"
+   }
+  },
+  {
+   "id": "fibre",
+   "label": "Fibre",
+   "category": "material",
+   "file": "icons/fibre.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "grass-11.glb"
+   }
+  },
+  {
+   "id": "flower-a",
+   "label": "Flower",
+   "category": "forage",
+   "file": "icons/flower-a.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "flower-01.glb"
+   }
+  },
+  {
+   "id": "flower-b",
+   "label": "Flower",
+   "category": "forage",
+   "file": "icons/flower-b.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "flower-02.glb"
+   }
+  },
+  {
+   "id": "flower-c",
+   "label": "Flower",
+   "category": "forage",
+   "file": "icons/flower-c.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "flower-03.glb"
+   }
+  },
+  {
+   "id": "flower-d",
+   "label": "Flower",
+   "category": "forage",
+   "file": "icons/flower-d.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "flower-04.glb"
+   }
+  },
+  {
+   "id": "plant-a",
+   "label": "Plant",
+   "category": "forage",
+   "file": "icons/plant-a.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "nature",
+    "model": "plant-01.glb"
+   }
+  },
+  {
+   "id": "lantern",
+   "label": "Lantern",
+   "category": "decor",
+   "file": "icons/lantern.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "pack": "castle-low-poly",
+    "model": "lantern-01.glb"
+   }
+  },
+  {
+   "id": "turnip",
+   "label": "Turnip",
+   "category": "crop",
+   "file": "icons/turnip.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:turnip"
+   }
+  },
+  {
+   "id": "turnip-seeds",
+   "label": "Turnip seeds",
+   "category": "seed",
+   "file": "icons/turnip-seeds.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:turnipSeeds"
+   }
+  },
+  {
+   "id": "moonbean",
+   "label": "Moonbean",
+   "category": "crop",
+   "file": "icons/moonbean.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:moonbean"
+   }
+  },
+  {
+   "id": "moonbean-seeds",
+   "label": "Moonbean seeds",
+   "category": "seed",
+   "file": "icons/moonbean-seeds.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:moonbeanSeeds"
+   }
+  },
+  {
+   "id": "jar",
+   "label": "Empty jar",
+   "category": "jar",
+   "file": "icons/jar.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:jar"
+   }
+  },
+  {
+   "id": "jar-of-rime",
+   "label": "Jar of Rime",
+   "category": "jar",
+   "file": "icons/jar-of-rime.png",
+   "size": [
+    192,
+    192
+   ],
+   "nativePx": 48,
+   "source": {
+    "kit": "src/render/character/items.ts:jarOfRime"
+   }
+  }
+ ],
+ "quarantined": [
+  "gift"
+ ]
+}
