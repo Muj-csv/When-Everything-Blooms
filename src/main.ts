@@ -28,7 +28,7 @@ async function boot(): Promise<void> {
     stamp(`The island could not load (${err instanceof Error ? err.message : String(err)}). Try again, or add #grey=1.`);
     return;
   }
-  if (!flags.nohud) stamp(`When Everything Blooms · S1 spike · ${app.mode === 'grey' ? 'greybox' : 'pack models (licences UNVERIFIED)'} · ${import.meta.env.MODE} · ${__BUILD__}`);
+  if (!flags.nohud) stamp(`When Everything Blooms · private test · ${app.mode === 'grey' ? 'greybox' : 'pack models'} · ${import.meta.env.MODE} · ${__BUILD__}`);
 
   const label = flags.label;
   const config = {
@@ -75,7 +75,7 @@ void boot();
 /** Phone-friendly test menu: each button reloads with hash flags (no typing URLs on a phone). */
 function testMenu(): void {
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;right:8px;bottom:8px;font:13px system-ui;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px';
+  wrap.style.cssText = 'position:fixed;right:8px;top:8px;font:13px system-ui;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px';
   const panel = document.createElement('div');
   panel.style.cssText = 'display:none;background:#fffdf7;border:1px solid #b9b1a0;border-radius:10px;padding:10px;max-width:240px;max-height:calc(100vh - 70px);overflow-y:auto;box-shadow:0 2px 10px #0002';
   const label = document.createElement('input');
