@@ -1,0 +1,13 @@
+# World Designer: v4 change note (WORLD.md 310 → 325 lines)
+- D6: §2.1 now says Tamsin chose to go and asked Sprout to let her go. We hear her say it in the Stargarret keep's Remember card (§9 "Tamsin's ask"). Wyn's confession: "She asked me to let her go. I said yes. Then I didn't." Wyn also says, plainly and early, that a keepday holds no awareness. She says it at her counter the morning after the first Hushmeadow echo (§6 beat 2, §12, style rule 9).
+- D6: Rowan never stopped writing. Mainland post lands in Lanternquay's held post hut, so 30 years of letters sit in the held mailbag. Pell's beats 4 and 6 are rewritten, the hobblecrab teaser letter comes from that hut, and Pell's sample line is changed.
+- D11: clue 9 has moved to the bottom of the held mailbag. Tamsin posted it on the last afternoon of the year and Wyn has never read it; the player hands it to her at the confession. The Rustlewood log now holds everyday notes. Part One ends with the first Night of a Thousand Lanterns: the letter is read by lantern light and the vane swings to the wood (§2.4, §4, §5.5).
+- D9/D10/D12: Oswin is now "routine + four beats". Stillwick is visible from day 1 and opens last. The name Moonbean is kept.
+- D7: the frost bed is 2 tiles at x 50, z 28-29 (§5.3 map and legend, §10, §11). The jar falls back to a tint-only version and is never removed. The jar heading now follows the new cut order.
+- O1: held pocket. A hedge gap at x 54-55 leads into the pocket at x 52-55, z 24-25, with the icicle fill spot at x 53, z 24. Wind is 15 %, snow hangs at head height, footsteps are muffled and the clock shows "—:—". No farming; the player can leave any time.
+- O2: a dawn boot-print trail runs from x 41, z 30 to the keep (later, its empty hollow). This is clue 11, with a §9 row and Wyn's night walk in her §6 routine.
+- O3: compass rule: "a Telltale shows what the year is waiting on". The vane goes Stargarret → Lanternquay → Rustlewood → Keeping → Stillwick → Stargarret for good, set by one `vaneTarget` per step.
+- O4: a blank Almanac sits on the cottage desk. At clue 10 it opens beside Wyn's Almanac. §2.4 has the final-card template and the rule for picking entries.
+- O5/O6: added the term "bottling a view" and the postcards line. "Unkeep" is now the single hold-to-let-go verb for jar, wendmill and finale (§3, §11, Corwin line). The hedge keep's ring stops halfway.
+- §13: resolved items are folded into one line. Still open: rain timing, the 7-IDs merge, and a new rule that islanders can't step into a held day.
+- Note for the Advocate/GDD: the jar unkeep happens over a farm tile, so it must not clash with hold-to-repeat.

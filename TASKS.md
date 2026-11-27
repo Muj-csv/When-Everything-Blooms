@@ -2,7 +2,7 @@
 
 Backend: sequential subagents (agent teams and workflows are not enabled here). One writer per file per round.
 
-## Phase 1: Discovery & Planning — status: complete pending Sensei's answers
+## Phase 1: Discovery & Planning — status: COMPLETE (decisions made 2026-11-27)
 | Studio role | Agent (model) | Owns | Status |
 |---|---|---|---|
 | Chief Architect, Asset Specialist | Claude Opus (main) | ASSETS.md, DECISIONS.md, TASKS.md, CHANGELOG.md, CLAUDE.md, rulings v1–v3, GDD doc | done |

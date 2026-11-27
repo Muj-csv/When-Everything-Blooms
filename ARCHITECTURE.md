@@ -4,6 +4,7 @@ Owner: Architect. Status: **Proposed** (Phase 1 planning; no production code sta
 Tags: **UNVERIFIED** = not yet measured or tested by us; it gets checked in the spike or task named next to it.
 The core systems are **concept-agnostic** (R-01). The game's world, names and story live in `docs/design/WORLD.md`; no module below names a region, creature or festival. Region ids (`hub`, `spring`, `summer-coast`, `autumn`, `winter`, `observatory`, `sanctuary`) are data keys only.
 **Canonical numbers (V-10) live in §17; other docs reference them.**
+**Planning scope (D11, rulings v4):** Option C (compact full arc, ~54 weeks) is the plan; Option A "Part One" (~33 weeks) is a milestone release on the way. Nothing below depends on the scope: save schema 1 and the contracts are the same for both.
 
 ## 1. Stack and pinned versions
 Versions were read from the npm registry on 2026-11-27. They are pinned exactly (no `^`). The set has been checked only against declared `peerDependencies`; **UNVERIFIED** until the Phase 2 scaffold installs and builds it.
@@ -70,11 +71,11 @@ src/
   main.ts       boot: capability check → manifest → save → loop; WebGL-unsupported fallback
   core/    ⛔  loop, commands, events, rng (seeded streams), ids, log (ring buffer), config, GameState types
   world/   ⛔  Area, TileMap (typed arrays), regionMap, occupancy, footprints, coords, chunk index
-  systems/ ⛔  clock, season, movement, collision, pathfind, interaction, farming, weatherfx, inventory, shop, restoration  (Phase 4: schedule, friendship, dialogue)
+  systems/ ⛔  clock, season, movement, collision, pathfind, interaction, farming, weatherfx, inventory, shop, restoration, almanac  (Phase 4: schedule, friendship, dialogue)
   save/    ⛔  schema, migrations/, serialize, storage (IndexedDB), export/import
   data/    ⛔  items, crops, jars, actions, interactions, restorations, seasons, lighting (Artisan), asset-manifest.json + credits.json (generated)
   input/       pointer/touch/keyboard → Commands; highlight-before-commit
-  render/      renderer, IsoCameraRig, AssetLibrary, materials/IslaMaterial.ts (Artisan), terrain, props, crops, actors, occlusion, picking, fxLayer, post/ (lazy)
+  render/      renderer, IsoCameraRig, AssetLibrary, materials/IslaMaterial.ts (Artisan), terrain, props, crops, actors, occlusion, picking, fxLayer, capture/ (lazy), post/ (lazy)
   ui/          HUD, seed hotbar, shop, sell box, sleep card, Remember card, settings, credits, bug report, onboarding hints
   audio/ · debug/ (overlay, bench; lazy) · editor/ (dev builds only, after the PNG bootstrap)
 content/  areas/*.json, maps/*.png, assets.curation.ts, atlas-remaster.ts (Artisan), anims/
@@ -98,7 +99,7 @@ type TileRef = { area: AreaId; i: number }            // i = z * width + x
 type Command =
   | { t: 'moveDir'; dx: number; dz: number }           // keys/stick, held
   | { t: 'moveTo'; tile: TileRef }                     // tap/click on walkable ground
-  | { t: 'act'; tile: TileRef; hold?: boolean }        // auto-tool: the sim resolves the verb
+  | { t: 'act'; tile: TileRef; hold?: 'repeat' | 'release' }  // auto-tool: the sim resolves the verb (§9)
   | { t: 'selectSlot'; slot: number }
   | { t: 'useJar'; slot: number; tile: TileRef }       // tile = centre of the effect (§12)
   | { t: 'buy'; item: ItemId; qty: number } | { t: 'sell'; slot: number; qty: number }
@@ -115,6 +116,7 @@ type GameEvent =
   | { e: 'seasonChanged'; season: SeasonId }           // hub calendar rolled over
   | { e: 'weatherEffectStarted'; id: number; type: WeatherType; area: AreaId; x0: number; z0: number; w: number; d: number }
   | { e: 'weatherEffectEnded'; id: number }
+  | { e: 'footprintsLaid'; area: AreaId; steps: { x: number; z: number; yaw: number }[] }  // dawn (§10)
   | { e: 'commandRejected'; seq: number; reason: RejectReason }
 ```
 
@@ -126,11 +128,12 @@ Rules: Commands are validated, then applied or rejected with a reason event. Eve
 - **Chunks:** 16×16 tiles, used for rendering only. 80×64 gives 5×4 = 20 terrain chunks, about 6 visible at default zoom. Each chunk has one terrain mesh and one prop batch per atlas, culled per chunk. A tile edit rebuilds one chunk (<1 ms target, **UNVERIFIED**). No streaming below ~256×256 tiles.
 - **Areas = separate scenes:** the outdoor island plus interiors. The state of every area always stays in memory. Only the current area's view is built; a door does fade → dispose → build. Off-screen areas still run the daily tick.
 - **Authoring:** bootstrap from a hand-painted PNG map (R = terrain, G = height, B = region index) + a JSON object list; later an in-game editor (dev builds only) saves `content/areas/<id>.json` through a Vite dev-server endpoint. Prod has no write path.
+- **Held pocket (O1):** a 3-4 tile sub-area of `winter` just inside the rime-line. It is **not a region id** (no new save entry): it is an extra region-map value (e.g. 7) whose region-table row says `{region: 'winter', pocket: true, windMul: 0.15}`, so `effectiveSeason` and `uSeason` are unchanged. The collider change is data: the rime-line barrier has one gate segment (`collision: none`) and its `blocked` tiles are cleared for the pocket; the exit is free. The UI selector `clockLabel(state)` returns `"—:—"` while the player's tile has `pocket` and `regions.winter.released` is false; sim time keeps running. Render and audio read the same row (wind ×0.15, snow hangs at head height, muffled steps; ambient bucket only). The icicle fill spot (`fillSpots`, §12) is an authored tile inside it; no farming flags there.
 - **Authored layer vs player layer:** `content/areas/<id>.json` is the baseline, and every authored object has a stable `uid`. Player changes are a separate layer (§14). Restoration progress `regions[id].bloom` is sim state; the render layer only animates Artisan's mask (8×8-tile texels).
 
 ## 7. Camera rig (V-08: perspective is the default; orthographic is an S1 emergency fallback only)
 - One `IsoCameraRig`, `projection: 'persp' | 'ortho'`, **default `'persp'`**. Both share **yaw 45°, pitch 40°** (pitch is a config value; S1 also tests 35°). The ortho branch stays a ~20-line config switch (`?cam=` in dev builds only). It becomes the shipped projection only if perspective fails the S1 frame-time or tap-accuracy gate; it is never a player-facing option.
-- **Perspective:** vertical FOV **22°** default (one number; S1 also screenshots 20°, 25° and 30° for Sensei's look call; no other FOV work before the gate).
+- **Perspective:** vertical FOV **22°** default (one number; D4: S1 also screenshots 20°, 25° and 30° for Sensei's diorama-vs-top-edge-mis-tap call, and the default stays 22° until he picks; no other FOV work before the gate).
 - **Zoom = visible tile width on the short screen axis**, 3 steps: phone 9/12/16, desktop 14/20/28 (Artisan). Perspective solves camera distance from that width (portrait uses the horizontal FOV). The ortho fallback sets the frustum half-width at the same distance, so near/far and shadows behave identically.
 - **Near/far** are derived from the zoom step and the area's height range, keeping the ratio tight. This protects depth on cliffs and the 0.04 m tilled-soil lift.
 - **Follow:** a critically damped spring with a small deadzone, clamped to area bounds. No rotation in v1. Zero allocation per frame.
@@ -147,6 +150,7 @@ Rules: Commands are validated, then applied or rejected with a reason event. Eve
 1. **Point:** PC hover or WASD facing; touch-down on mobile. The target highlights (*highlight-before-commit*) with a verb label.
 2. **Commit:** click, tap release or E sends `act(tile)`. If the target is out of reach, the sim queues `moveTo(adjacent) → act`. Hold repeats the action.
 3. **Resolve:** `interaction.resolve(actor, tile, selectedSlot)` returns the first matching rule from `data/interactions.ts`. Rules have the shape (target kind + state [+ selected item]) → verb (+ the implied tool for animation). For example: tree → chop, dry crop → water, grass → till, tilled + seed selected → plant, ripe → harvest. **Till never applies to a planted tile.** The hotbar holds seeds, jars and items only, never tools. A selected jar routes to `useJar`, not `act`.
+**HoldRelease (O6, input intent).** One "hold to let go" gesture for uncorking jars, unkeeping wendmills and the finale. Its own `input/` intent, distinct from tap (`act`) and from HoldRepeat (`act {hold:'repeat'}`, farm tiles only). The input layer owns a ~0.8 s progress ring (a DOM/SVG overlay; no sim state). Mapping: touch = press on the target and hold; mouse = hold the left button; keyboard = hold E. Moving more than ~0.3 tile (touch/mouse: a pointer drift over ~12 px) or releasing early cancels, and nothing reaches the sim. On completion it sends one `act {tile, hold:'release'}`, and the sim resolves it like any verb from `data/interactions.ts`. Accessibility: the setting `holdMode: 'hold' | 'toggle'`; toggle = one press starts the ring and a second press or a move cancels. The ring duration is data (`data/actions.ts`).
 4. **Act:** each verb's timing lives in `data/actions.ts` as `{durationTicks, impactTick}`. The sim changes the tile **at `impactTick`**, so animation never drives gameplay (it stays deterministic and co-op-safe). Clips are authored to match those timings.
 
 ## 10. Time, calendar and seasons (V-02: "the year grows back")
@@ -156,6 +160,8 @@ Rules: Commands are validated, then applied or rejected with a reason event. Eve
 - **Releasing a season is a consequence of restoration, not a Command.** `data/restorations.ts` entries may carry `releases: RegionId`. When `restoration` completes one: emit `restorationCompleted`, then in the same step set `released = true`, insert `heldSeason` into `calendar.released` (canonical order, no duplicate; releasing `spring` removes `leanSpring`, so the Lean Spring becomes full spring at the next season change) and emit `seasonReleased {region, season, newToCalendar}`. The hub's current season does not jump: the new season enters when the current one ends, so crop and day state is never invalidated mid-season. `dbg {op:'releaseSeason'}` exists for tests.
 - **Determinism:** the DailyTick order is fixed: (1) farming growth using the current tags and active effects (§12), (2) expire weather effects, (3) crop watered reset, (4) calendar advance, (5) restock. Regions and areas iterate in sorted-id order. Seasonal randomness uses `rng(seed, 'season', year, day, regionId)`; nothing reads the wall clock. The golden run includes one release.
 - **Render consumption** (this contract is owned here; ART_DIRECTION §3 follows it): render never reads `calendar` to decide visuals; it reads `effectiveSeason(region)` through `render.sync` and `seasonReleased`. Per-region look is a **uniform table** `uSeason[8]` (grading, foliage hue shift, snow/leaf amount, fog tint) in `IslaMaterial`, indexed by an R8 **region-map DataTexture** (one texel per tile, sampled by world XZ for terrain and instanced props alike, so no per-instance attribute is needed). The border blend is a one-tile smoothstep. On `seasonReleased` render tweens that region's table row from the held look to the cycling look over ~2 s (the transformation moment). It does not rebuild chunks. Seasonal models (e.g. winter props) are separate assets; seasonal looks are grading, not extra atlases, in 0.3.
+- **Footprints (O2):** at DailyTick step 4 (dawn) the sim picks the trail with `rng(seed,'footprints',day)`, from the village path to the hedge and back, ending at the keep (or the empty hollow once it is taken), and emits `footprintsLaid`. The trail is derived, so it is not saved; a load re-derives it from the day. Render owns **one `InstancedMesh` decal set** (≤24 flat quads, 0.03 m above ground, below the 0.04 m soil lift, `IslaMaterial`, no text) that replaces the previous day's instances. It draws from the ambient ≤6 bucket as **1 draw, with no new budget** (§17). The night walker is an NPC beat, not part of this.
+- **Telltale vane (O3):** the target is data. A pure selector `compassTarget(state): {area, x, z}` derives it from `regions[*].released` plus the ordered target list in `data/compass.ts` (World Designer): uphill at the Stargarret at the start, the next held moment after each release, back to the Stargarret at the end. Render reads it through `render.sync` and eases the vane toward it; it never decides the target and nothing is saved.
 - Lighting is a pure function `lighting(minute, effectiveSeason, weather)` with Artisan's LUT in `data/lighting.ts`; the sky uses the region the player stands in, blended on crossing. Cycling seasons, festivals and rain are **Won't for 0.3**; the data model and the held-edge look are in 0.3.
 - `sleep` runs the **DailyTick**, then the canonical save, then `dayStarted`. **Remember card (R-08):** on `restorationCompleted` the clock pauses, render draws one tinted frame and stops the loop (a renderer still), and the DOM card shows ~3 lines of text. No new art, and no GPU cost while it is open.
 
@@ -172,6 +178,7 @@ Rules: Commands are validated, then applied or rejected with a reason event. Eve
 - **Rules query one function:** `fx.has(area, tileIndex, tag)` (and `soilTags`, §11). Farming, interactions and later creature or puzzle rules use it and never read effect lists. Examples: rain → `wet` (counts as watered); frost → `frost` (Moonbean `bonusWhen`); warm haze → `dry` (a path puzzle flag); mist → `mist` (a creature condition). New rules add data, not code paths.
 - **Render:** a small R8 **fx DataTexture** (same dimensions as the region map) holds the tag bits; `IslaMaterial` tints tiles from a `uFxTable[type]` row (0 extra draws). `render/fxLayer` owns **at most one pooled emitter** (1 draw, from the ambient ≤6 bucket); the newest effect gets it, others are tint-only. On `weatherEffectEnded` the tint fades over ~1 s. No full-screen effect, no post. S1 measures the emitter cost (§22).
 - **Save:** `areas[id].effects: WeatherEffect[]` (the derived `fx` is rebuilt on load); jar `meta` rides in the inventory. A save made mid-day restores live effects.
+- **Tint-only jar (D7):** the jar is never removed. If the emitter is cut, `JarDef.emitter` is left undefined: the `fx` tags, `uFxTable` tint and the whole jar flow work unchanged (~3 h, no code path forks). Natural frost beds are 2 authored tiles carrying the static `frost` tag (§11).
 - **Limit:** at most one new `JarDef.since` per build after 0.3; `content:validate` fails if two jar types share a `since`. Cut order: the jar prototype goes first if S1/G1 shows an overrun (D-020).
 
 ## 13. Inventory and item data
@@ -191,11 +198,13 @@ SaveFile {
   restorations: Record<RestorationId, { delivered: Record<ItemId, number>; done: boolean }>;
   regions: Record<RegionId, { bloom: number; heldSeason: SeasonId | null; released: boolean }>;
   flags: Record<string, boolean | number>;         // mystery, hints, cards seen
+  almanac: { day: number; type: AlmanacType; ref: string }[];  // O4, append-only, schema 1
   npcs?: Record<NpcId, NpcState>;                  // Phase 4; absent before then (§20)
 }
 ```
 - **Diff on the authored world, not a snapshot.** New authored content appears in old saves. Player-removed objects are tracked by `uid`. If a new authored object lands on a player-occupied tile, the player wins, and the conflict is logged. A `removed` uid that no longer exists is ignored.
 - **Season and effects are in schema 1**, so 0.3 needs no migration for them. `heldSeason` is the authored default, copied into the save so a later content edit cannot flip a released region back. On load, `calendar.released` is validated against the regions (a `released` region whose season is missing from the list is repaired and logged).
+- **Almanac (O4):** `systems/almanac` runs inside the sim step, reads the step's Events (`restorationCompleted`, `seasonReleased`, `cropChanged`, `itemsChanged` etc.) and appends `{day, type, ref}` (`ref` = a stable id such as an ItemId or RegionId; text lives in content). Milestone types (~20, firsts only) are listed in GAME_DESIGN; each type fires once unless GAME_DESIGN says otherwise. Hard cap **200 entries** (about 6 KB JSON; a firsts log stays far below it); past the cap new entries are dropped and logged, never old ones. It is never edited or removed. Migration: a save without `almanac` loads as `[]` (schema 1 ships with it, so no migration yet); later types only add `type` strings, the UI skips unknown ones, and the log is never rewritten.
 - **Schema + migrations:** `migrations[n]: S_n → S_{n+1}` run in sequence on load. One fixture per schema version (`tests/fixtures/saves/`) and a test per migration; migrations are never deleted. A save with `schema > current` opens **read-only and is never overwritten**.
 - **Storage:** IndexedDB `isla/slots` (`localStorage` only for settings and last slot). One readwrite transaction rotates `current → bak0 → bak1 → bak2` and writes the new `current`: atomic, with **3 rolling backups**. Every write is validated first (serialize → parse → shape check). `navigator.locks` keeps one writer; a second tab opens read-only (BroadcastChannel).
 - **When (V-10):** canonical save **on sleep, on `restorationCompleted` and on area change**. A **suspend snapshot** on `pagehide` / `visibilitychange: hidden`, resumable once, cleared by the next canonical save. Saves run between sim steps.
@@ -231,7 +240,7 @@ Measured by the Chief Architect: 677 GLBs = 25.5 MB. Embedded images = 18.3 MB, 
 | DPR / shadows | cap 1.5 on phones; 2.0 allowed on desktop High; one shadow map (1024 Mid, 2048 High, off Low) | — |
 | JS heap | ≤150 MB | 250 MB |
 
-- **Draw-call sub-budget at Mid** (≈73 total): terrain 6, static props ~18, grass + crops ~10, ambient ≤6 (jar emitter, birds, drifting leaves), water + sky 2, actors + silhouette 8, ring/rim 3, shadow casters ~20. Any new effect must name the bucket it draws from. Desktop post (§7) is outside this table.
+- **Draw-call sub-budget at Mid** (≈73 total): terrain 6, static props ~18, grass + crops ~10, ambient ≤6 (jar emitter, footprint decals 1, birds, drifting leaves), water + sky 2, actors + silhouette 8, ring/rim 3, shadow casters ~20. Any new effect must name the bucket it draws from. Desktop post (§7) is outside this table.
 - **Quality tiers** (Low/Mid/High) are auto-picked from the first **5 s** of frame times and can be overridden in settings. Low means no shadows, DPR 1 and half grass. **Auto-drop (D-022):** if the rolling 5 s p95 stays above the current tier's cap, drop one step (post, then shadows, then grass density, then DPR), at most once per 30 s, never auto-raise; thresholds tuned in S1. Grass density drops before draw calls rise.
 - **Measured by:** **`?bench`** (scripted 30 s camera path over the densest spot → p50/p95/p99 frame time + `renderer.info` per labelled bucket, JSON + copy-to-clipboard); the live debug overlay; the **CI size gate** (fail if main JS > 450 KB gz or initial assets > 5 MB); Playwright load-to-ready trend (not gating). **Reference devices:** one mid Android phone, one iPhone (Safari), one low-end Android, one laptop iGPU. **No build goes to a public link while low-device `?bench` p95 > 40 ms.**
 
@@ -242,6 +251,7 @@ Measured by the Chief Architect: 677 GLBs = 25.5 MB. Embedded images = 18.3 MB, 
 - **Credits screen (required):** `ui/Credits` renders `src/data/credits.json` (pack, author, licence, link, attribution text), reachable from the title screen and the pause menu, and also lists engine and tool credits. The build fails if a shipped pack is missing from it. Raw asset files are never served except as the processed bundles.
 - **Build stamp:** `version + sha + date` is injected via Vite `define`. It shows on the title screen and pause menu, and goes into saves and reports. `/version.json` is polled on focus and shows a "New version, reload" prompt.
 - **In-game bug report** (pause menu; F8) downloads `isla-bug-<sha>-<time>.json` + "Copy summary": build stamp, user agent, GPU string, screen/DPR, tier, `storage.persist` result, last 200 log lines, last 200 Command envelopes, current save JSON, screenshot (`toBlob` straight after a render), the player's note. No server, no personal data. `window.onerror` / `unhandledrejection` offer a pre-filled report.
+- **Keep a moment (O5, 0.3.1; Could in 0.3):** reuses the bug-report screenshot path. "Bottle this view" pauses the clock, renders one frame (the HUD is a DOM overlay, so the canvas has no HUD; `toBlob` is called straight after the render), composites the frame (title, "Brimble", day) on an offscreen 2D canvas capped at 1280 px on the long edge, and saves the PNG with `idb-keyval` in a **separate store** `isla/postcards` (not in the save and not in `.islasave`, so it is the same across slots). Max **12**; the 13th replaces the oldest. The cottage shelf reads the list. Web Share (`navigator.canShare({files})`) is offered if present; otherwise a download link. Nothing is uploaded. The code is a lazy `import()` chunk (`render/capture`, outside the 450 KB JS gate), loaded on first use. Cost: one extra render plus a PNG encode, a one-off hitch of roughly 100-250 ms on a phone (**UNVERIFIED**, checked in S3), with the sim paused; 12 postcards is about 6-12 MB of IndexedDB.
 - **WebGL context loss:** the game pauses and shows "Restoring…", then rebuilds every view from sim state. Nothing is lost, thanks to the sim/render split. **Debug overlay** (`?debug`, backtick, or triple-tap top-left; lazy): perf panel, tile/object info under the pointer, grid/footprint/collision/chunk wireframes, time controls (pause, ×10, next day), give item/jar, release season, teleport, tier/camera/occlusion/post toggles.
 
 ## 19. Test hooks
@@ -288,6 +298,7 @@ New Commands `talk {npc}` and `give {npc, slot}`; new Events `friendshipChanged`
 | ADR-015 | Weather jars as per-tile timed effects: `useJar` Command, `fx` tag mask, one emitter, one new jar type per build |
 | ADR-016 | Licence manifest: ledger-driven `licence`/`attribution` per pack, `credits.json`, casino curation approval flag |
 | ADR-017 | Inhabitants seam: pure schedule function, friendship and dialogue systems (Phase 4) |
+| ADR-018 | v4 additions: save-borne Almanac log, held pocket as a region-map value, HoldRelease intent, lazy postcard capture, dawn footprint decals, data-driven vane target |
 
 ## 22. Phase 2 spike S1: technical plan (gate G0, end of week 2; R-09)
 **Goal:** prove the render and performance path on the **full 80×64 greybox** with the **perspective** camera, on iPhone Safari and a low-end Android, before any feature work.
@@ -295,9 +306,9 @@ New Commands `talk {npc}` and `give {npc, slot}`; new Events `friendshipChanged`
 **What gets built** (throwaway quality is fine, except the pipeline and the camera rig, which are kept):
 1. **Pipeline-lite:** scan → curate ~30 models → strip/dedupe → bake → bundle → Draco/Meshopt → manifest (incl. ledger fields). The remaster runs only if Artisan's recipe is ready; otherwise it passes images through unchanged.
 2. **Terrain + dressing:** a PNG-map loader (R = terrain, G = height, B = region), a chunk mesher (top faces + cliff skirts, 3 levels) and a water plane for the whole 80×64, plus a densest-grove block and a house block from JSON.
-3. **Camera:** `IsoCameraRig`, perspective default (35° and 40° pitch), 3 zoom steps, follow, shadow refit, picking + highlight. The ortho switch is implemented only if a gate fails.
+3. **Camera:** `IsoCameraRig`, perspective default (35° and 40° pitch; screenshot set at FOV 20/25/30°, D4), 3 zoom steps, follow, shadow refit, picking + highlight. The ortho switch is implemented only if a gate fails.
 4. **Occlusion:** silhouette + dither. **IslaMaterial v0** (Artisan) vs `MeshStandardMaterial`, with permutations pre-compiled.
-5. **Held-edge tint test:** two regions in the greybox, a region-map texture + `uSeason` table, a one-tile border blend and a fog edge, then a scripted 2 s "release" tween.
+5. **Held-edge tint test:** two regions in the greybox, a region-map texture + `uSeason` table, a one-tile border blend and a fog edge, then a scripted 4 s "release" tween (the Exhale, ART_DIRECTION §3.3).
 6. **Jar emitter cost test:** the fx texture tint on a 5×5 patch plus one pooled emitter, started and expired by the sim stub.
 7. **Actors:** a capsule player plus 7 skinned clones on looping clips. **Debug overlay + `?bench`.**
 

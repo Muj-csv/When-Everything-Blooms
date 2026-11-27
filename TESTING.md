@@ -1,6 +1,8 @@
 # TESTING.md — Quality bar, test strategy, risk register (When Everything Blooms, codename Isla)
 
-Owner: Skeptic. Status: Phase 1 plan, updated for Sensei's final direction (`docs/brief/03-final-creative-direction.md`) and rulings-v2 (V-01..V-11). No production code exists yet. Canonical numbers come from rulings-v2 **V-10** and `ARCHITECTURE.md` §17; this file references them and never redefines them. Rules: GAME_DESIGN.md. Data model: ARCHITECTURE.md. Nothing below counts as done until its evidence exists (CLAUDE.md).
+Owner: Skeptic. Status: Phase 1 plan, updated for Sensei's final direction (`docs/brief/03-final-creative-direction.md`) rulings-v2 (V-01..V-11) and rulings-v4 (D1-D12, O1-O6). No production code exists yet. Canonical numbers come from rulings-v2 **V-10** and `ARCHITECTURE.md` §17; this file references them and never redefines them. Rules: GAME_DESIGN.md. Data model: ARCHITECTURE.md. Nothing below counts as done until its evidence exists (CLAUDE.md).
+
+**PRISM verdict:** REFINE. The owner's REFINE decisions are now made (rulings-v4: D2, D4-D7, D9-D12, O1-O6). Remaining evidence is S1-S4 (section 7), plus owner inputs D1 and D3.
 
 ## 1. Quality bar (a build may be shared only if all hold)
 1. Zero open P0 and zero open P1 bugs.
@@ -104,11 +106,24 @@ Uses the hook **`window.__isla`, present in dev/test builds only** (removed from
 10. Mobile viewport: no `post-*` chunk requested; Credits lists every manifest pack.
 Also one iPhone-profile touch run (no scroll, zoom, callout). At most 1-2 golden screenshots with tolerance (not gating).
 
+### 3.7 v4 additions (rulings-v4; 0.3 unless stated). Numbers cite the ruling, never redefine it.
+| ID | Case | Expected |
+|---|---|---|
+| O1-a | Enter/exit the held pocket (3-4 tiles past the rime-line) | free exit both ways; no farming/till/jar use inside; wind 15 %; flakes at head height; footsteps muffled; one icicle fill spot inside; save inside reloads inside or at the edge, never stuck |
+| O1-b | Colliders and clock | pocket walls and props block; A* to a point beyond the pocket walks to the nearest tile; pill reads "—:—" while sim time still advances (hash after N steps equals the no-pocket run); sheets still pause the clock |
+| O2-a | Dawn footprints | one decal set per dawn, village path to hedge and back, no text; same seed = same trail; no stacking after reload or two sleeps |
+| O2-b | After the keep is taken | trail ends at the empty hollow; Wyn at night; reduced motion and low tier unaffected |
+| O3 | Compass per state | table-driven: not released → uphill at the Stargarret; each release → next held moment; final → Stargarret; reload and replayed `seasonReleased` give the same bearing; no quest tracker UI |
+| O4 | Almanac log | append-only (edit/delete rejected); entries carry day numbers; ~20 types, each logs once; survives migration from every fixture; size cap (entries and bytes) drops nothing silently, warns and stops; import rejects oversize; `textContent` only |
+| O5 | Bottle this view (0.3.1) | HUD absent in the PNG (pixel-diff vs HUD layer); title + "Brimble" + day stamped; `toBlob` saves locally, zero network requests; shelf cap 12 (13th replaces oldest, tested); `navigator.share` absent falls back to download; failure keeps the game running |
+| O6 | HoldRelease | ring ~0.8 s; cancels on move/drag/lift; toggle mode; not confused with HoldRepeat (farm tiles only); finale uses it |
+| D7 | Jar matters in 0.3 | tint-only jar: the 2-tile frost beds alone cannot ripen the crop fast enough for the Day-4 script, the jar does (CR-11 measures it); a no-jar run is measurably slower; frost beds are exactly 2 tiles |
+
 ## 4. Gates by stage
 - **Pre-commit:** `tsc --noEmit`, ESLint (module boundaries; no `Math.random`/`Date` in the sim), Vitest on changed files.
 - **CI:** all of section 3, `content:validate`, build, size gate, banned-name grep and quarantine check on `dist/`, public-channel licence gate (7.4).
 - **Before each friend build (~20 min, manual):** T1 checklist, 10-min iPhone soak with the perf overlay, FIRST PROOF, previous build's save migrates, ledger check.
-- **Cut order if 0.3 is behind at end of week 5 (D-020):** (1) weather-jar prototype, (2) dither occlusion, (3) Moonbean, (4) audio, (5) Remember card shrinks to an Inspect line. Never cut: the transformation moment, the discovery object, save versioning. Each cut path is tested (CR-8; **J-9:** jar flag off → no jar interactable, icicles and shelf jars are props, the 0.3 run completes).
+- **Cut order if 0.3 is behind at end of week 5 (D-020):** (1) weather-jar prototype, (2) dither occlusion, (3) Moonbean, (4) audio, (5) Remember card shrinks to an Inspect line. Never cut: the transformation moment, the discovery object, save versioning. **v4 order (D7):** dither → second crop polish → audio → jar emitter (tint-only jar stays) → Remember card to an Inspect line. Each cut path is tested (CR-8; **J-9:** emitter off → the jar is tint-only, still interactable, never removed; the 0.3 run completes).
 
 ## 5. Performance gates and device matrix (V-10; ARCH §17)
 | Budget | Target | Hard cap / fail |
@@ -157,13 +172,13 @@ Full 80×64 greybox, planned prop density, **perspective** rig (orthographic onl
 - Jar emitter: tint + 1 emitter inside the ambient ≤6 draws, ≤0.5 ms on the low device, no hitch >50 ms at start or expiry; else tint-only or cut (D-020).
 - Shaders: first-frame hitch ≤50 ms after loading; IslaMaterial not slower than Standard; tier picked within 5 s.
 - Stability: 10-min iPhone Safari soak, no reload or context loss; heap ≤150 MB; forced `WEBGL_lose_context` recovers.
-- Screenshots for Sensei at the tested pitches and FOVs (include 25°; review C4).
+- Screenshots for Sensei at **20°/25°/30° FOV** (D4; default 22° until he picks): diorama read plus top-of-screen mis-tap check at each.
 
 ### 7.2 S2 character kit (~6 h)
-Procedural rigid-part chibi, skinned, idle/walk/tool timings in data. PASS: Sensei approves the look; walk, idle and one tool read at phone size; 8 actors ≤1 ms CPU on the low device; no AI-generated parts; **an expression set (eye shapes, 3 postures, head tilt) reads at the default zoom** (review C6). FAIL: CC0 rigged base, only after its licence is VERIFIED.
+Procedural rigid-part chibi, skinned, idle/walk/tool timings in data. PASS: Sensei approves the look; walk, idle and one tool read at phone size; 8 actors ≤1 ms CPU on the low device; no AI-generated parts; **an expression set (eye swaps: open, closed, happy arc, wide, wet; 3 postures; head tilt) reads at the default zoom on a phone, each pair told apart by 3 viewers** plus one two-character Moment staging test (C6, D2). FAIL: CC0 rigged base, only after its licence is VERIFIED.
 
 ### 7.3 S3 touch controls (PT0, week 3)
-Scripted task: walk to the plot, till 4 tiles, plant, water, harvest, one-handed, on testers' own phones, portrait and landscape. PASS: at most 1 wrong-tile action per tester; nobody asks for help; no page scroll, zoom, text selection or callout; works in at least one in-app browser. Record wrong-tile taps **per screen band**. Recommend ≥5 testers (3 is the ROADMAP minimum). FAIL: virtual stick + facing-tile action. If a hold gesture (unkeep) is added later: 400-500 ms hold with a progress ring, cancel on drag, distinct from hold-to-repeat, `-webkit-touch-callout: none`, `user-select: none`.
+Scripted task: walk to the plot, till 4 tiles, plant, water, harvest, one-handed, on testers' own phones, portrait and landscape. PASS: at most 1 wrong-tile action per tester; nobody asks for help; no page scroll, zoom, text selection or callout; works in at least one in-app browser. Record wrong-tile taps **per screen band**. Recommend ≥5 testers (3 is the ROADMAP minimum). FAIL: virtual stick + facing-tile action. **HoldRelease (O6) is in the pass bar:** ~0.8 s hold with a progress ring on a jar and a wendmill; cancels on move, release or drag; toggle mode works; hold-to-repeat stays on farm tiles and is never triggered by it (and vice versa); a tap never starts it; `-webkit-touch-callout: none`, `user-select: none`; ≤1 mistaken activation per tester. FAIL: toggle-only "let go" button.
 
 ### 7.4 S4 licence ledger and the public-link gate (week 1; owner input)
 - PASS (S4): every pack in the greybox and the 0.3 slice (WORLD §4, §11: nature, castle-low-poly, beach-2, noel, construction, golf) is **VERIFIED** in `LICENSES.md` (source URL, licence text saved, web redistribution and recolouring allowed); three.js and Draco notices present; banned-name grep clean. An entry alone is not a pass.
@@ -172,14 +187,15 @@ Scripted task: walk to the plot, till 4 tiles, plant, water, harvest, one-handed
 - **G5 wider audience (manual):** the above, plus a title/name search re-run (itch.io, Steam, stores, a trademark database) and the result logged in DECISIONS.md (review C7).
 
 ## 8. Friend-playtest protocol
-**Before:** one frozen build, one intake channel, a 2-3 question brief. Friend links use the `beta` channel with `noindex` until G5. Sensei picks the testers. The brief says the story touches on loss and change (review C5).
+**Before:** one frozen build, one intake channel, a 2-3 question brief. Friend links use the `beta` channel with `noindex` until G5. Sensei picks the testers. The brief carries the line "This story touches on themes of loss and change" (D6, C5).
 **Consent (shown before play and in the brief):** unfinished software, progress may be lost, export your save; the bug button sends build stamp, device/OS/browser, GPU, screen, last 200 log lines, last 200 commands and your save, with no names, accounts or contacts; testing is optional and can stop at any time; data deleted on request; anyone under 18 needs a guardian's OK; screenshots private unless the tester agrees.
 **Script (20-30 min):** open the link from where you normally open links; play without help until you want to stop, thinking aloud if you can; move around, till, plant and water, sleep, harvest and sell, finish the first restoration; close the tab, reopen, check the farm.
 **Core questions:** What did you think you were supposed to do? What confused you? Did anything feel like a chore? When did you go to bed each day? Would you play tomorrow (1-5)?
 **Narrative discovery (0.3):** What did you find in the hedge? Whose do you think it is? What might "with T." mean? Did you notice the light on the hill, or the sprout drawn on things? What do you think happened on this island? *Observe:* found the keep unprompted before day 2 (target ≥3 of 5); linked the sprout doodle to the seed packets.
 **Held-region edge (0.3):** What is going on past the snow line? Did the still snowflakes look deliberate or like a bug (ART §11.5)? Did you want to go there? *Observe:* attempts to walk into the edge; time spent looking at it; anyone reporting the frozen scene as a bug.
 **Jar (if shipped):** What did the jar do? Did you plan where to use it? Would you use it again?
-**Later builds (tone):** How did that scene make you feel? Sad in a good way or a bad way? Did anyone feel like the bad guy?
+**Tone (D6):** How did that make you feel? Sad in a good way or a bad way? Did anyone feel like the bad guy? Did a keepday seem scary, or aware? Did Tamsin seem to choose, or get taken? Did you feel Pell was forgotten?
+**v4 features:** Pocket: did the still room feel safe, odd or broken? Footprints: whose, and did you check the hollow? Vane: did you notice it, and did it replace a quest list? Almanac: did you read it, and would you want it later? Bottle this view: tried it, shared it? Hold to let go: did the ring make sense; any accidental holds?
 **Collect:** device row, load time, crashes/reloads, wrong-tile taps by screen band, time to first harvest, pauses, discovery and edge observations, 1-5 rating.
 **After:** triage within 48 h; ideas go to a suggestions list, never the bug list.
 
@@ -205,7 +221,7 @@ Steps to reproduce: 1.  2.  3.        Expected:        Actual:        Frequency:
 | ID | Risk | L | I | Signal | Mitigation | Owner |
 |---|---|---|---|---|---|---|
 | K1 | Scope creep: full vision ~73 weeks (ROADMAP §2) | H | H | Non-slice tasks appear; phase slips twice | Option A baseline; V-04 Won't list; new system needs a DECISIONS entry naming what it displaces | Chief Architect + Sensei |
-| K2 | Solo stall; 0.3 at week 6 optimistic | H | H | No playable build for 14 days | Build every 2 weeks; D-020 cut order (jar first); communicate weeks 6-8 | Sensei + Strategist |
+| K2 | Solo stall; 0.3 (~93 h with O1–O6) at weeks 8–9 is tight | H | H | No playable build for 14 days | Build every 2 weeks; rulings-v4 D7 cut order (dither → crop polish → audio → jar emitter, tint-only jar stays → Remember card to Inspect line); communicate weeks 8–9 | Sensei + Strategist |
 | K3 | "Open-source" packs unverified, or recolour/redistribution forbidden | H | Crit | Ledger row has no source URL | S4 week 1; swap plan; public-channel CI gate | Sensei |
 | K4 | Trademark exposure (cardboard, fall-guys, logos) | M | H | Banned name in `dist/` | V-09 exclusions; CI grep | Architect + QA |
 | K5 | iOS memory, context loss, thermal throttling | H | H | Silent reload; fps drops after 5-10 min | S1 soak; DPR cap; context-loss rebuild; auto-drop | Architect |
