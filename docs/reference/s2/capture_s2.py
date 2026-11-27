@@ -1,0 +1,87 @@
+"""S2 screenshot capture. Run from the repo root:  python3 -I docs/reference/s2/capture_s2.py [--no-build]
+
+Builds the app, serves it with `vite preview`, opens character.html in headless Chrome
+(SwiftShader WebGL) and saves stills of each lab view at game camera zoom to docs/reference/s2/.
+"""
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+OUT = os.path.join(ROOT, "docs", "reference", "s2")
+PORT = 4179
+DIST = "/tmp/isla-s2-dist"  # private build dir so captures never race another agent's dist/
+W, H = 1280, 720
+
+SHOTS = [
+    # (file, query)
+    ("s2-lineup-z12.png", "view=lineup&zoom=12&t=0.6"),
+    ("s2-lineup-z16.png", "view=lineup&zoom=16&t=0.6&labels=0"),
+    ("s2-lineup-walk-z12.png", "view=lineup&zoom=12&anim=walk&t=0.125&labels=0"),
+    ("s2-expressions-z9.png", "view=expressions&zoom=9&t=0.6"),
+    ("s2-expressions-z12.png", "view=expressions&zoom=12&t=0.6"),
+    ("s2-postures-z12.png", "view=postures&zoom=12&t=0.6"),
+    ("s2-actions-z12.png", "view=actions&zoom=12&t=0.6"),
+    ("s2-moment-A-z9.png", "view=moment&moment=a&zoom=9&t=0.9"),
+    ("s2-moment-B-z9.png", "view=moment&moment=b&zoom=9&t=0.9"),
+    ("s2-moment-B-z12.png", "view=moment&moment=b&zoom=12&t=0.9&labels=0"),
+    ("s2-moment-B-close-z6.png", "view=moment&moment=b&zoom=6&t=0.9&labels=0"),
+    ("s2-closeup-expressions-z5.png", "view=expressions&zoom=5&t=0.6"),
+]
+
+
+def wait_http(url, timeout=30):
+    end = time.time() + timeout
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost: bypass any env proxy
+    while time.time() < end:
+        try:
+            opener.open(url, timeout=2)
+            return
+        except Exception:
+            time.sleep(0.3)
+    raise RuntimeError("preview server did not start: " + url)
+
+
+def main():
+    if "--no-build" not in sys.argv:
+        subprocess.run(["npx", "vite", "build", "--outDir", DIST, "--emptyOutDir"], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL)
+    server = subprocess.Popen(
+        ["npx", "vite", "preview", "--outDir", DIST, "--port", str(PORT), "--strictPort", "--bypass-lock"],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        base = "http://localhost:%d/character.html" % PORT
+        wait_http(base)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(
+                executable_path="/usr/bin/google-chrome",
+                args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-proxy-server"],
+            )
+            page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+            logs = []
+            page.on("console", lambda m: logs.append(m.type + ": " + m.text))
+            page.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
+            stats = None
+            for name, query in SHOTS:
+                page.goto(base + "?shot=1&" + query)
+                page.wait_for_function("window.__lab && window.__lab.ready === true", timeout=60000)
+                stats = page.evaluate("window.__lab.stats")
+                page.screenshot(path=os.path.join(OUT, name))
+                print("saved", name, "draws", stats["draws"], "tris", stats["triangles"])
+            print("per character:", stats["perChar"])
+            print("8-actor CPU ms/frame (SwiftShader host):", round(stats["bench8Ms"], 3))
+            for line in logs:
+                if "error" in line.lower() or "warn" in line.lower():
+                    print(line)
+            browser.close()
+    finally:
+        server.terminate()
+
+
+if __name__ == "__main__":
+    main()
