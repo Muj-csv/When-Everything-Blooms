@@ -5,8 +5,8 @@
 // refit frame the margin also covers the distance the view may travel before the next refit, so the cached
 // shadow map holds every caster that can shade the view until then (ARCHITECTURE §7, §17).
 import {
-  type Camera, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial, type OrthographicCamera,
-  Quaternion, Sphere, Vector3,
+  BufferAttribute, BufferGeometry, type Camera, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
+  type OrthographicCamera, Quaternion, Sphere, Vector3,
 } from 'three';
 import { createRng } from '../core/rng';
 import type { AssetManifest } from '../data/assetManifest';
@@ -23,6 +23,8 @@ interface ModelBatch {
   id: string;
   kind: PropKind;
   casts: boolean;
+  /** Its shadow is in the merged static caster (main meshes never need a shadow-reach margin). */
+  mergedShadow: boolean;
   meshes: InstancedMesh[];
   /** Shadow-only proxy (layer 1) with its own compacted instance set. */
   proxy: InstancedMesh | null;
@@ -43,6 +45,13 @@ export class PackPropsView {
   readonly meshes: InstancedMesh[] = [];
   readonly byKind = new Map<PropKind, InstancedMesh[]>();
   readonly shadowProxies: InstancedMesh[] = [];
+  /**
+   * All static casters' decimated proxies baked into ONE world-space mesh on layer 1 (0.2 draw-call pass): the
+   * island has ~80 casters / ~12k proxy triangles, so a refit costs one shadow draw instead of one per caster
+   * model. (Splitting it into 32-tile cells was measured: the shadow box touches nearly every cell, so it only
+   * added draws.)
+   */
+  readonly mergedShadow: Mesh[] = [];
   private readonly batches: ModelBatch[] = [];
   private readonly handles: { b: ModelBatch; i: number }[] = [];
   private readonly frustum = new Frustum();
@@ -65,13 +74,14 @@ export class PackPropsView {
       l.push(p);
     }
     const rnd = createRng(99);
+    const shadowPos: number[] = [];
     const m4 = new Matrix4(), q = new Quaternion(), pos = new Vector3(), scl = new Vector3(), up = new Vector3(0, 1, 0);
     for (const [id, list] of [...lists].sort((a, b) => a[0].localeCompare(b[0]))) {
       const model = lib.models.get(id), info = manifest.models[id];
       if (!model || !info) throw new Error(`asset ${id} not loaded`);
       const n = list.length;
       const b: ModelBatch = {
-        id, kind: list[0]!.kind, casts: info.castsShadow, meshes: [], proxy: null, fadeAttrs: [], n,
+        id, kind: list[0]!.kind, casts: info.castsShadow, mergedShadow: info.castsShadow && model.shadow !== null, meshes: [], proxy: null, fadeAttrs: [], n,
         centers: new Float32Array(n * 3), radii: new Float32Array(n), reach: new Float32Array(n),
         matrices: new Float32Array(n * 16), colors: new Float32Array(n * 3), fades: new Float32Array(n),
         slot: new Int32Array(n).fill(-1), visible: 0,
@@ -106,17 +116,27 @@ export class PackPropsView {
         k.push(mesh); this.byKind.set(b.kind, k);
         this.group.add(mesh);
       }
-      if (info.castsShadow && model.shadow) {
-        const proxy = new InstancedMesh(model.shadow, PROXY_MATERIAL, n);
-        proxy.name = `pack-${id}-shadow`;
-        proxy.layers.set(1); // only the shadow camera renders layer 1
-        proxy.castShadow = true; proxy.receiveShadow = false;
-        proxy.frustumCulled = false; proxy.matrixAutoUpdate = false; proxy.count = 0;
-        b.proxy = proxy;
-        this.shadowProxies.push(proxy);
-        this.group.add(proxy);
+      if (b.mergedShadow) {
+        const g = model.shadow!.index ? model.shadow!.toNonIndexed() : model.shadow!;
+        const src = g.getAttribute('position');
+        const v = new Vector3(), mi = new Matrix4();
+        for (let i = 0; i < n; i++) {
+          mi.fromArray(b.matrices, i * 16);
+          for (let k = 0; k < src.count; k++) { v.fromBufferAttribute(src, k).applyMatrix4(mi); shadowPos.push(v.x, v.y, v.z); }
+        }
       }
       this.batches.push(b);
+    }
+    if (shadowPos.length > 0) {
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(new Float32Array(shadowPos), 3));
+      g.computeBoundingSphere();
+      const m = new Mesh(g, PROXY_MATERIAL);
+      m.name = 'pack-shadow-merged';
+      m.layers.set(1); // only the shadow camera renders layer 1
+      m.castShadow = true; m.receiveShadow = false; m.matrixAutoUpdate = false;
+      this.mergedShadow.push(m);
+      this.group.add(m);
     }
   }
 
@@ -173,12 +193,12 @@ export class PackPropsView {
         b.proxy.count = ks;
         if (ks > 0) { pm.clearUpdateRanges(); pm.addUpdateRange(0, ks * 16); pm.needsUpdate = true; }
       }
-      const mainReach = b.proxy ? 0 : 1; // without a proxy, the main mesh is the caster
+      const mainReach = b.proxy || b.mergedShadow ? 0 : 1; // without a proxy, the main mesh is the caster
       for (let i = 0; i < b.n; i++) {
         sp.center.set(b.centers[i * 3]!, b.centers[i * 3 + 1]!, b.centers[i * 3 + 2]!);
         sp.radius = b.radii[i]! + mainReach * (b.reach[i]! + (refit ? refitMargin : 0));
         let keep = this.frustum.intersectsSphere(sp);
-        if (keep && refit && !b.proxy) { sp.radius = b.radii[i]!; keep = this.shadowFrustum.intersectsSphere(sp); }
+        if (keep && refit && !b.proxy && !b.mergedShadow) { sp.radius = b.radii[i]!; keep = this.shadowFrustum.intersectsSphere(sp); }
         if (!keep) { b.slot[i] = -1; continue; }
         b.slot[i] = k;
         for (const mesh of b.meshes) {

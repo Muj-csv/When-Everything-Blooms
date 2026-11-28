@@ -30,6 +30,8 @@ export interface BenchResult {
   occlusionCpuMs: { p50: number; p95: number; max: number };
   plainFrame: { calls: number; tris: number };
   steady: { callsMedian: number; callsMax: number; trisMedian: number; trisMax: number };
+  /** The 5 frames with the most triangles and the 5 with the most draws (ms since bench start, focus). */
+  worstFrames: { tris: { t: number; calls: number; tris: number }[]; calls: { t: number; calls: number; tris: number }[] };
   shadowRefitFrame: { calls: number; tris: number };
   buckets: Record<string, { calls: number; tris: number }>;
   programs: number; heapMB: number | null;
@@ -71,6 +73,12 @@ export async function runBench(host: BenchHost, seconds = 20): Promise<BenchResu
   const shadow = host.renderWithShadow();
   out['shadow-pass (refit frames only)'] = { calls: shadow.calls - plain.calls, tris: shadow.tris - plain.tris };
 
+  const t0 = samples[0]?.t ?? 0;
+  const brief = (s: FrameSample) => ({ t: Math.round(s.t - t0), calls: s.calls, tris: s.tris });
+  const worstFrames = {
+    tris: [...samples].sort((a, b) => b.tris - a.tris).slice(0, 5).map(brief),
+    calls: [...samples].sort((a, b) => b.calls - a.calls).slice(0, 5).map(brief),
+  };
   const dts = samples.map((s) => s.dt).sort((a, b) => a - b);
   const cpus = samples.map((s) => s.cpu).sort((a, b) => a - b);
   const occs = samples.map((s) => s.occ).sort((a, b) => a - b);
@@ -90,6 +98,7 @@ export async function runBench(host: BenchHost, seconds = 20): Promise<BenchResu
     occlusionCpuMs: { p50: round(percentile(occs, 50), 3), p95: round(percentile(occs, 95), 3), max: round(occs[occs.length - 1] ?? NaN, 3) },
     plainFrame: plain,
     steady: { callsMedian: percentile(calls, 50), callsMax: calls[calls.length - 1] ?? 0, trisMedian: percentile(tris, 50), trisMax: tris[tris.length - 1] ?? 0 },
+    worstFrames,
     shadowRefitFrame: shadow,
     buckets: out,
     programs: r.info.programs?.length ?? -1,
