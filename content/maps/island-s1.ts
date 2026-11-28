@@ -79,10 +79,12 @@ export const PLACED: readonly Placed[] = [
   // Middlemead (WORLD §5.3)
   { asset: 'house-blue', x: 28, z: 27 },                       // Keeper's Cottage (C)
   { asset: 'house-red', x: 44, z: 33 },                        // Wyn's shop (S)
-  { asset: 'ruin-tower', x: 50, z: 30 },                       // Wendhouse ruin (R): tall piece at the back (north-west)
-  { asset: 'ruin-wall', x: 50, z: 32 },
-  { asset: 'plank-stack', x: 52, z: 30 },                      // Rebuild materials waiting
-  { asset: 'ladder', x: 55, z: 30 },
+  // Wendhouse ruin (R). 0.2 (review): the gate wall stood across the east end of the hub road and read as a closed
+  // castle gate; it now runs north-south along the stream at the back of the yard, the tower behind it.
+  { asset: 'ruin-tower', x: 50, z: 28 },
+  { asset: 'ruin-wall', x: 52, z: 28, yaw: 1 },
+  { asset: 'plank-stack', x: 50, z: 31, yaw: 1 },              // Rebuild materials waiting
+  { asset: 'ladder', x: 51, z: 34 },
   { asset: 'well', x: 48, z: 38 },                             // the well (o)
   { asset: 'lamp-post', x: 31, z: 30 }, { asset: 'lamp-post', x: 47, z: 36 },
   { asset: 'bench', x: 46, z: 41 }, { asset: 'bench', x: 51, z: 40, yaw: 2 },
@@ -119,9 +121,10 @@ export const RUNS: readonly RunRule[] = [{ glyph: 'n', asset: 'fence-wood', pitc
 
 export const TILE_RULES: readonly TileRule[] = [
   { glyphs: 'n', bands: [{ p: 0.5, picks: GRASS }] },
+  // 0.2 triangle pass (desktop worst frame): fewer of the 762-tri amber-a, a little less forest-floor leafage.
   { terrain: 'forest', bands: [
-    { p: 0.36, picks: [['tree-amber-a', 2], ['tree-amber-b', 4], ['tree-amber-c', 3], ['tree-bare-a', 1]], vary: true },
-    { p: 0.52, picks: [['grass-leafy', 1]] },
+    { p: 0.36, picks: [['tree-amber-a', 1], ['tree-amber-b', 5], ['tree-amber-c', 3], ['tree-bare-a', 1]], vary: true },
+    { p: 0.46, picks: [['grass-leafy', 1]] },
   ] },
   { glyphs: '*', bands: [
     { p: 0.055, picks: [['snow-pine-tall', 1], ['pine-snowcap', 1]], vary: true },
@@ -129,13 +132,14 @@ export const TILE_RULES: readonly TileRule[] = [
     { p: 0.1, picks: [['snow-bush', 1]] },
   ] },
   { glyphs: '^', bands: [{ p: 0.05, picks: [['rock-small', 1]] }, { p: 0.09, picks: [['pine-slim', 1], ['pine-short', 1]], vary: true }] },
-  { glyphs: 'F', bands: [{ p: 0.6, picks: [[null, 1]] }] },
+  // 0.2: crops only on the planted bed (P); the open field (F) is bare soil to till.
+  { glyphs: 'P', bands: [{ p: 0.75, picks: [[null, 1]] }] },
   { glyphs: 'm', bands: [{ p: 0.3, picks: GRASS }, { p: 0.45, picks: FLOWERS }, { p: 0.47, picks: [['tree-cypress-a', 1], ['tree-cypress-b', 1]], vary: true }] },
   { glyphs: '"_', bands: [
     { p: 0.025, picks: HUB_TREES, vary: true },
     { p: 0.032, picks: [['rock-small', 2], ['stump', 1]] },
-    { p: 0.25, picks: GRASS },
-    { p: 0.28, picks: FLOWERS },
+    { p: 0.22, picks: GRASS },
+    { p: 0.25, picks: FLOWERS },
   ] },
   { terrain: 'sand', bands: [{ p: 0.015, picks: [['rock-small', 1]] }] },
 ];
