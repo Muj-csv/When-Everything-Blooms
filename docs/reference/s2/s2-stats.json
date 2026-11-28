@@ -55,8 +55,123 @@
    "secondary": "apron sway"
   }
  },
- "bench8Ms": 0.09566666666651144,
+ "bench8Ms": 0.041666666666666664,
  "contrast": {
+  "s2-read-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8eba5b",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.53,
+   "skirtPxVsGrassPx": 5.53,
+   "bandsVsGrassPx": [
+    6.71,
+    5.03,
+    3.64,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.72
+  },
+  "s2-read-nohalo-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#56242e",
+   "grassPx": "#8eba5b",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.53,
+   "skirtPxVsGrassPx": 5.53,
+   "bandsVsGrassPx": [
+    6.71,
+    5.03,
+    3.64,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.72
+  },
+  "s2-read-z16.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#562c34",
+   "skirtPx": "#56242e",
+   "grassPx": "#8eba5b",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.16,
+   "skirtPxVsGrassPx": 5.53,
+   "bandsVsGrassPx": [
+    6.71,
+    5.03,
+    3.64,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.72
+  },
+  "s2-gait-z9.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#56242e",
+   "skirtPx": "#8db85a",
+   "grassPx": "#8cb75a",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 5.35,
+   "skirtPxVsGrassPx": 1.01,
+   "bandsVsGrassPx": [
+    6.5,
+    4.88,
+    3.53,
+    1.94
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.51
+  },
+  "s2-read-walk-z12.png": {
+   "coatToken": "#86352c",
+   "coatBands": [
+    "#4f091e",
+    "#692222",
+    "#86352c",
+    "#a86552"
+   ],
+   "coatPx": "#7d6c68",
+   "skirtPx": "#56242e",
+   "grassPx": "#8eba5b",
+   "grassToken": "#7fae5c",
+   "coatPxVsGrassPx": 2.21,
+   "skirtPxVsGrassPx": 5.53,
+   "bandsVsGrassPx": [
+    6.71,
+    5.03,
+    3.64,
+    2.01
+   ],
+   "tokenVsGrassToken": 3.17,
+   "inkVsGrassPx": 6.72
+  },
   "s2-lineup-z12.png": {
    "coatToken": "#86352c",
    "coatBands": [

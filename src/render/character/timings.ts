@@ -11,7 +11,12 @@ export const msToTicks = (ms: number): number => Math.round((ms * SIM_HZ) / 1000
 
 export const ANIM = {
   idle: { durationMs: 2400, loop: true },
-  walk: { durationMs: 500, loop: true, strideDeg: 30, armSwingDeg: 24, bob: 0.028 },
+  /**
+   * Walk clip: authored as a 500 ms stride cycle (a cycle = left+right step). Above walking pace the
+   * cadence follows ground speed (walkCycleHz); at gaitLift 1 the stride gains a hop (m), forward lean (deg),
+   * +80% leg swing and +50% arm swing (strideBoost, armBoost).
+   */
+  walk: { durationMs: 500, loop: true, strideDeg: 34, armSwingDeg: 28, bob: 0.028, hop: 0.05, lean: 7, strideBoost: 0.8, armBoost: 0.5 },
   /**
    * Hoe: anticipation (wind-up, 120) → strike (release, 90; the tile changes at its end) →
    * recover 200 = overshoot past the impact pose (70) + settle back to rest (130).
@@ -35,6 +40,15 @@ export const ANIM = {
   /** Volume-preserving squash (root bone): y × (1 − s), xz × 1/√(1 − s). Spring settle after hits. */
   squash: { walkContact: 0.03, impact: 0.06, land: 0.09, springFreq: 26, springDamp: 11 },
 } as const;
+
+/**
+ * Speed (m/s = tiles/s) → stride cycles per second. 2.0 Hz at 1.5 m/s (the authored clip), 2.6 Hz at
+ * 3.5 m/s, clamped 1.6..2.9. The cadence is capped because the actor's legs are 0.19 m: matching a
+ * 3.5 m/s ground speed with planted feet would need ~7 Hz, so the gait lifts instead (gaitLift).
+ */
+export const walkCycleHz = (mps: number): number => Math.min(2.9, Math.max(1.6, 1.4 + 0.34 * mps));
+/** 0 at walking pace (<= 1.6 m/s) rising to 1 at 3.5 m/s and above: hop and lean weight. */
+export const gaitLift = (mps: number): number => Math.min(1, Math.max(0, (mps - 1.6) / 1.9));
 
 export const swingImpactMs = ANIM.swing.anticipationMs + ANIM.swing.strikeMs;
 export const swingTotalMs = swingImpactMs + ANIM.swing.recoverMs;

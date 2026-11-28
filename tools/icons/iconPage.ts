@@ -35,6 +35,9 @@ export interface IconSpec {
   depthEdge?: number;
   /** Internal resolution (px). */
   px?: number;
+  /** Albedo gain before banding (default 1; >1 brightens a muddy pack colour) and shadow-band floor (default 0.42). */
+  gain?: number;
+  shade?: number;
 }
 
 const KIT = {
@@ -54,6 +57,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 const FRAG = /* glsl */ `
+uniform float uGain; uniform float uShade;
 uniform vec3 uColor; uniform float uUnlit; uniform vec3 uL; uniform vec3 uTint; uniform vec3 uKey;
 #ifdef USE_ICON_MAP
 uniform sampler2D uMap;
@@ -64,10 +68,11 @@ void main() {
 #ifdef USE_ICON_MAP
   a *= texture2D(uMap, vUv).rgb;
 #endif
+  a = min(a * uGain, vec3(1.0));
   float l = dot(a, vec3(0.2126, 0.7152, 0.0722));
   a = mix(vec3(l), a, 0.9); // pack remaster: a touch less saturated (ART_DIRECTION §8)
   float w = dot(normalize(vN), normalize(uL)) * 0.5 + 0.5;
-  vec3 c0 = mix(a * 0.42, uTint * 0.35, 0.3);
+  vec3 c0 = mix(a * uShade, uTint * 0.35, 0.3);
   vec3 c1 = mix(a * 0.68, uTint * 0.5, 0.12);
   vec3 c3 = mix(a * 1.15, uKey, 0.22);
   vec3 c = w < 0.36 ? c0 : (w < 0.58 ? c1 : (w < 0.9 ? a : c3));
@@ -87,13 +92,13 @@ const NORMAL_VERT = /* glsl */ `varying vec3 vNv; void main() { vNv = normalize(
 const NORMAL_FRAG = /* glsl */ `varying vec3 vNv; void main() { vec3 n = normalize(vNv); n = gl_FrontFacing ? n : -n; gl_FragColor = vec4(n * 0.5 + 0.5, 1.0); }`;
 
 const lin = (hex: string) => new Color(hex); // three Color: hex → linear
-function iconMat(color: string | Color, map: Texture | null, unlit: boolean, L: Vector3): ShaderMaterial {
+function iconMat(color: string | Color, map: Texture | null, unlit: boolean, L: Vector3, gain = 1, shade = 0.42): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
     defines: map ? { USE_ICON_MAP: 1 } : {},
     uniforms: {
       uColor: { value: typeof color === 'string' ? lin(color) : color.clone() }, uUnlit: { value: unlit ? 1 : 0 }, uL: { value: L },
-      uTint: { value: lin(SHADOW_TINT) }, uKey: { value: lin(KEY) }, uMap: { value: map },
+      uTint: { value: lin(SHADOW_TINT) }, uKey: { value: lin(KEY) }, uMap: { value: map }, uGain: { value: gain }, uShade: { value: shade },
     },
   });
 }
@@ -134,7 +139,7 @@ async function buildModel(spec: IconSpec, L: Vector3): Promise<Object3D> {
     const m = o as Mesh;
     if (!m.isMesh) return;
     const src = (Array.isArray(m.material) ? m.material[0] : m.material) as MeshStandardMaterial;
-    m.material = iconMat(src.color ?? new Color(1, 1, 1), src.map ?? null, false, L);
+    m.material = iconMat(src.color ?? new Color(1, 1, 1), src.map ?? null, false, L, spec.gain ?? 1, spec.shade ?? 0.42);
   });
   g.add(gltf.scene);
   return g;

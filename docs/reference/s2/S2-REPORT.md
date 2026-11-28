@@ -1,5 +1,21 @@
 # S2 report: character kit + IslaMaterial (Artisan, 2026-11-27)
 
+## v3 (2026-11-28): player readability, speed-driven gait, brighter wheelbarrow
+**Readability.** The player (def `halo: true`) gets a flat cream hull (#fbefc8, 1.9x the ink width, 4 cm behind it) outside the ink hull, built in `ChibiActor` from the ink material via `createInkHalo` (materials/IslaMaterial.ts). No new draw for NPCs; the player costs +1 draw (3). Coat tokens unchanged (hub-grass gate holds). Lab: `view=read` (player on 5 grounds), `halo=0` shows v2. Numbers: `python3 -I docs/reference/s2/measure_read.py` on `s2-read-*.png`, hub day, zoom 12, WCAG vs the rendered ground:
+
+| Ground (rendered) | v2 edge (ink only) | v3 edge (best of ink / halo) | body median v2 -> v3 |
+|---|---|---|---|
+| grass #8eba5b | 6.15 | 6.15 (6.15 / 1.96) | 4.34 -> 3.97 |
+| tilled soil #895d3d | **2.94** | **4.95** (2.94 / 4.95) | 1.72 -> 1.72 |
+| snow #ffffe4 | 15.90 | 15.90 (15.90 / 1.13) | 9.57 -> 7.73 |
+| red roof #d76040 | 4.33 | 4.33 (4.33 / 3.24) | 2.62 -> 2.52 |
+| grey stone #9ea698 | 6.43 | 6.43 (6.43 / 2.19) | 3.81 -> 2.94 |
+Reading: the dark ink carries grass, snow, roof and stone; the cream halo carries tilled soil (2.94 -> 4.95, the v2 failure) and gives a second edge on dark roofs. Every ground now has an edge >= 4.3:1. The coat body itself stays 1.7:1 on soil; the edge, cream scarf and halo do the finding. Halo width follows `uInkPx` (so DPR). If it reads too sticker-like, lower `widthMul` in `createInkHalo`.
+
+**Gait (`timings.ts`).** `walkCycleHz(mps)` = clamp(1.4 + 0.34 v, 1.6, 2.9): 1.91 Hz at 1.5 m/s, 2.59 Hz at 3.5. `gaitLift(mps)` ramps 0 -> 1 over 1.6 -> 3.5 m/s and adds a 5 cm hop, 7 deg lean, +80% leg and +50% arm swing (the legs are 0.19 m, so planted feet at 3.5 m/s would need ~7 Hz). `ChibiActor.setSpeed(mps)` sets it; without a call the actor estimates speed from its root's movement (70 ms smoothing, teleports ignored), so `characterActors.ts` needs no change (calling `setSpeed(hypot(vx, vz))` is better when the sim speed is known). Poses stay on twos: while walking, 6 poses per stride cycle (15.6 Hz at 3.5 m/s), so contacts and passes stay even. Stance-phase foot slip (`view=gait`, `s2-gait-z9.png`): 39% at 1.5 m/s, 42% at 2.5, 46% at 3.5 (v2 gait at 3.5 would be ~100%+), with the boots lifting 11 cm; it reads as a trot, not a skate. Not a phone number; judge on device.
+
+**Icons.** Manifest fields `gain` / `shade` (iconPage.ts) brighten the albedo before the 4 bands; wheelbarrow uses gain 2.8, shade 0.7 (steel tub now reads grey-blue instead of near-black). Sheet regenerated; the other 25 icons are byte-identical. v2 stills kept as `*-v2.png` (and `icons-sheet-v2.png`).
+
 ## v2: silhouette-first kit, ramp materials, ink, motion craft, pack icons (D-037…D-040)
 Method source: Sensei's `pixel-explainer-reels` skill (The look 3–5, Construction, Motion rules, `shapes.js`, `pixelkit.js`), adapted. The world stays smooth-rendered. Ramps derive from ART_DIRECTION tokens, not from the skill's palette. No branding is copied.
 

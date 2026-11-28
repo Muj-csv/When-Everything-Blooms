@@ -48,7 +48,9 @@
    "pack": "construction",
    "model": "wheel-barrow",
    "yaw": 40,
-   "pitch": 28
+   "pitch": 28,
+   "gain": 2.8,
+   "shade": 0.7
   },
   {
    "id": "fishing-rod",

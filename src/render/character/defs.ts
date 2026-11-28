@@ -45,6 +45,8 @@ export interface CharacterDef {
   beard?: boolean;
   scarf?: boolean;
   satchel?: boolean;
+  /** Light halo hull behind the ink (readability on dark/busy grounds). Needs an ink material. */
+  halo?: boolean;
   cheeks?: boolean;
   palette: Palette;
   /** Idle posture offset (lever 5), layered under every animation. */
@@ -56,7 +58,7 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     id: 'player', name: 'Player',
     legScale: 1, torsoScale: 1, girth: 1, head: [0.25, 0.235, 0.235],
     outfit: 'coat', hair: 'mop', hat: 'none', prop: 'hoe', propOnlyInAction: true,
-    scarf: true, satchel: true, cheeks: true,
+    scarf: true, satchel: true, cheeks: true, halo: true,
     palette: {
       skin: '#d9a37f', hair: '#4e3529', main: '#86352c', second: '#f1e4c8', accent: '#b07a48',
       legs: '#4f4256', shoe: '#3f302c', propA: '#a8754a', propB: '#8d9493',

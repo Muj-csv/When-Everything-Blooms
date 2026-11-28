@@ -7,16 +7,17 @@
  *   &ink=0|1 (v2 ink hull) &twos=0|1 (poses on twos) &who=<character id for swing/letgo/turn strips>
  */
 import {
-  Box3, CanvasTexture, Group, type Mesh, type MeshStandardMaterial, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Timer,
+  Box3, CanvasTexture, Group, Mesh, type MeshStandardMaterial, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, Timer,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   ANIM, ChibiActor, CHARACTERS, CLIP_NAMES, type ClipName, EYES, type EyeState, faceTriangleShare, hiddenEyeTriangles,
-  LETGO_TICKS, letGoReleaseMs, LINEUP, POSE_KEYS, POSTURE_NAMES, type Posture, SECONDARY, SWING_TICKS, swingImpactMs,
+  LETGO_TICKS, letGoReleaseMs, LINEUP, POSE_KEYS, POSTURE_NAMES, type Posture, SECONDARY, SWING_TICKS, swingImpactMs, walkCycleHz,
 } from './render/character';
 import { contrast, rgbToHex } from './render/materials/ramps';
+import { paintStatic, rbox } from './render/character/geo';
 import {
   buildBees, buildBlobs, buildDiorama, buildHive, buildSea, Rain, setBlob, updateBees,
 } from './render/character/lab/diorama';
@@ -24,8 +25,8 @@ import {
   applyGrade, createIslaMaterial, createIslaShared, createRampAtlas, GRADES, type IslaGrade, updateIslaFrame,
 } from './render/materials/IslaMaterial';
 
-type View = 'lineup' | 'expressions' | 'postures' | 'actions' | 'moment' | 'swing' | 'letgo' | 'turn';
-const VIEWS: View[] = ['lineup', 'expressions', 'postures', 'actions', 'moment', 'swing', 'letgo', 'turn'];
+type View = 'gait' | 'read' | 'lineup' | 'expressions' | 'postures' | 'actions' | 'moment' | 'swing' | 'letgo' | 'turn';
+const VIEWS: View[] = ['gait', 'read', 'lineup', 'expressions', 'postures', 'actions', 'moment', 'swing', 'letgo', 'turn'];
 const ZOOMS = [9, 12, 16];
 const PITCH = (40 * Math.PI) / 180;
 const YAW = (45 * Math.PI) / 180;
@@ -48,6 +49,12 @@ const state = {
   moment: pick('moment', ['a', 'b'] as const, 'b'),
   ink: q.get('ink') !== '0',
   twos: q.get('twos') !== '0',
+  /** Light halo hull on the player (def.halo). halo=0 shows the v2 look. */
+  halo: q.get('halo') !== '0',
+  /** read view: noactor=1 renders the ground tiles alone (for diffing in tools). */
+  noactor: q.get('noactor') === '1',
+  /** gait view: ground speed in m/s (tiles/s). */
+  speed: Number(q.get('speed') ?? 3.5),
   who: (q.get('who') && CHARACTERS[q.get('who')!]) ? q.get('who')! : 'player',
 };
 
@@ -133,7 +140,8 @@ labelLayer.className = 'labels';
 document.body.appendChild(labelLayer);
 
 function addActor(id: string, pos: Vector3, label: string, yaw = facingCamera, seed = placed.length): ChibiActor {
-  const a = new ChibiActor(CHARACTERS[id]!, actorMats, seed);
+  const base = CHARACTERS[id]!;
+  const a = new ChibiActor(state.halo ? base : { ...base, halo: false }, actorMats, seed);
   if (!state.twos) a.poseHz = 0;
   a.root.position.copy(pos).setY(0);
   a.root.rotation.y = yaw;
@@ -182,6 +190,38 @@ function buildView(): void {
     ids.map((id, i) => addActor(id, R.clone().multiplyScalar((i - (ids.length - 1) / 2) * spacing).addScaledVector(D, depth), labels[i] ?? ''));
 
   switch (state.view) {
+    case 'gait': {
+      // One stride cycle in 3/4 profile at state.speed m/s, six poses per cycle (the poses the on-twos walk shows).
+      const side = yawToward(new Vector3(Math.sin(YAW), 0, Math.cos(YAW)).addScaledVector(R, 1.5).normalize());
+      const n = 6;
+      const actors = row(Array(n).fill('player'), 0.9, 0, Array.from({ length: n }, (_, i) => `${i * 60}°`));
+      actors.forEach((a, i) => {
+        a.root.rotation.y = side;
+        a.play('walk', 0);
+        a.setSpeed(state.speed);
+        placed[placed.length - n + i]!.t = (i / n) * (ANIM.walk.durationMs / 1000);
+      });
+      lab.stats.gait = gaitSlip();
+      break;
+    }
+    case 'read': {
+      // Player readability: the player on each ground it must stand out from (hub grass, tilled soil, snow, red roof, grey stone).
+      const grounds: [string, string][] = [['grass', '#7fae5c'], ['tilled soil', '#7a5236'], ['snow', '#eef1f4'], ['red roof', '#c4553a'], ['grey stone', '#8e9aa0']];
+      grounds.forEach(([, hex], i) => {
+        const tile = new Mesh(paintStatic(rbox(2.5, 0.02, 4.4, 0.01, { pos: [0, 0.011, 0] }), hex, 0), setMat);
+        tile.position.copy(R).multiplyScalar((i - 2) * 2.6);
+        tile.rotation.y = YAW; // screen-aligned strips
+        stage.add(tile);
+      });
+      if (!state.noactor) {
+        const actors = row(Array(grounds.length).fill('player'), 2.6, 0, grounds.map((g) => g[0]));
+        for (const a of actors) {
+          a.play(state.anim, 0);
+          a.root.position.y = 0.02;
+        }
+      }
+      break;
+    }
     case 'lineup': {
       const actors = row([...LINEUP], 1.3, 0, LINEUP.map((id) => CHARACTERS[id]!.name));
       for (const a of actors) {
@@ -357,6 +397,54 @@ function panel(): void {
 }
 
 // ── stats + 8-actor CPU bench (mixer + expression layer + bone matrices) ──
+/**
+ * Foot slide of the player's walk at 1.5 / 2.5 / 3.5 m/s: the forward position of each boot sampled over a
+ * cycle; while a boot travels backward relative to the body (the stance half) its ground speed = body speed + d(forward)/dt.
+ * slipMps = mean |that|; slipPct = slipMps / body speed. Gait lift raises the boots, so a lifted boot is not "sliding".
+ */
+function gaitSlip(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const a = new ChibiActor(CHARACTERS.player!, actorMats, 99);
+  a.root.rotation.y = 0; // forward = +z
+  a.root.updateMatrixWorld(true);
+  const inv = a.mesh.skeleton.boneInverses;
+  for (const v of [1.5, 2.5, 3.5]) {
+    a.play('walk', 0);
+    a.setSpeed(v);
+    const hz = walkCycleHz(v);
+    const N = 48;
+    const feet = ['legL', 'legR'].map((n) => {
+      const i = a.bones.findIndex((b) => b.name === n);
+      const rest = new Vector3(n === 'legL' ? 0.09 : -0.09, 0.01, 0.06);
+      const pts: Vector3[] = [];
+      for (let k = 0; k < N; k++) {
+        a.pose((k / N) * (ANIM.walk.durationMs / 1000));
+        a.root.updateMatrixWorld(true);
+        pts.push(rest.clone().applyMatrix4(inv[i]!.clone().premultiply(a.bones[i]!.matrixWorld)));
+      }
+      return pts;
+    });
+    const dt = 1 / (hz * N);
+    let sum = 0;
+    let cnt = 0;
+    let lift = 0;
+    for (const pts of feet) {
+      const ys = pts.map((p) => p.y);
+      const lo = Math.min(...ys);
+      const hi = Math.max(...ys);
+      lift = Math.max(lift, hi - lo);
+      for (let k = 0; k < N; k++) {
+        const dz = (pts[(k + 1) % N]!.z - pts[(k + N - 1) % N]!.z) / (2 * dt);
+        if (dz >= 0) continue; // swing phase (boot moving forward)
+        sum += Math.abs(v + dz);
+        cnt++;
+      }
+    }
+    out[`${v}`] = { cycleHz: +hz.toFixed(2), slipMps: +(sum / cnt).toFixed(2), slipPct: Math.round((100 * sum) / cnt / v), bootLiftM: +lift.toFixed(3) };
+  }
+  return out;
+}
+
 function bench8(frames = 300): number {
   const ids = ['player', 'wyn', 'corwin', 'pell', 'fen', 'oswin', 'player', 'pell'];
   const actors = ids.map((id, i) => new ChibiActor(CHARACTERS[id]!, actorMats, i));
@@ -424,7 +512,7 @@ function measure(): Record<string, unknown> | null {
   };
 }
 
-const lab = { ready: false, stats: { perChar, bench8Ms: 0, draws: 0, triangles: 0, view: state.view, zoom: state.zoom, measure: null as Record<string, unknown> | null } };
+const lab = { ready: false, stats: { gait: null as unknown, perChar, bench8Ms: 0, draws: 0, triangles: 0, view: state.view, zoom: state.zoom, measure: null as Record<string, unknown> | null } };
 (window as unknown as { __lab: typeof lab }).__lab = lab;
 
 // ── loop ──

@@ -19,6 +19,13 @@ DIST = "/tmp/isla-s2-dist"  # private build dir so captures never race another a
 W, H = 1280, 720
 
 SHOTS = [
+    # v3 (readability): the player on grass / tilled soil / snow / red roof / grey stone. nohalo = the v2 look.
+    ("s2-read-z12.png", "view=read&zoom=12&t=0.6"),
+    ("s2-read-nohalo-z12.png", "view=read&zoom=12&t=0.6&halo=0"),
+    ("s2-read-ground-z12.png", "view=read&zoom=12&t=0.6&labels=0&noactor=1"),
+    ("s2-read-z16.png", "view=read&zoom=16&t=0.6&labels=0"),
+    ("s2-gait-z9.png", "view=gait&zoom=9&t=0&speed=3.5"),
+    ("s2-read-walk-z12.png", "view=read&zoom=12&anim=walk&t=0.25&labels=0"),
     # (file, query). v1 stills are kept as *-v1.png.
     ("s2-lineup-z12.png", "view=lineup&zoom=12&t=0.6"),
     ("s2-lineup-noink-z12.png", "view=lineup&zoom=12&t=0.6&ink=0&labels=0"),
@@ -92,6 +99,8 @@ def main():
                 print("contrast", k, json.dumps(v))
             with open(os.path.join(OUT, "s2-stats.json"), "w") as f:
                 json.dump({"perChar": stats["perChar"], "bench8Ms": stats["bench8Ms"], "contrast": measures}, f, indent=1)
+            if stats.get("gait"):
+                print("gait", json.dumps(stats["gait"]))
             print("8-actor CPU ms/frame (SwiftShader host):", round(stats["bench8Ms"], 3))
             for line in logs:
                 if "error" in line.lower() or "warn" in line.lower():

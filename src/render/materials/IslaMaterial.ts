@@ -220,6 +220,7 @@ varying vec4 vPart;
 #ifdef ISLA_INK
 attribute vec3 aSmoothN;
 uniform float uInkPx;
+uniform float uInkMul;
 uniform float uInkPush;
 uniform vec2 uResolution;
 #endif
@@ -260,7 +261,7 @@ void main() {
   vec2 np = (projectionMatrix * viewMatrix * vec4(vNormalW, 0.0)).xy * uResolution;
   float ln = length(np);
   vec2 dir = ln > 1e-6 ? np / ln : vec2(0.0);
-  gl_Position.xy += dir * (uInkPx * 2.0 / uResolution) * gl_Position.w * aPart.w;
+  gl_Position.xy += dir * (uInkPx * uInkMul * 2.0 / uResolution) * gl_Position.w * aPart.w;
   if (aPart.w < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // decals carry no hull
 #endif
 }
@@ -286,6 +287,9 @@ varying vec4 vCol; varying vec3 vPosW; varying vec3 vNormalW; varying vec3 vObjP
 #ifdef ISLA_RAMP
 uniform sampler2D uRamp; uniform float uRampRows; uniform vec3 uBands; uniform float uRimBand;
 uniform vec3 uInkColor; uniform float uInkDarken;
+#ifdef ISLA_INK_FLAT
+uniform vec3 uInkFlat;
+#endif
 varying vec4 vPart;
 vec3 rampCol(float band) { return texture2D(uRamp, vec2((band + 0.5) / 4.0, (floor(vPart.x + 0.5) + 0.5) / uRampRows)).rgb; }
 #endif
@@ -311,7 +315,11 @@ void main() {
   vec3 bc = islaFog(uShadowTint * uBase);
   gl_FragColor = vec4(bc, a);
 #elif defined(ISLA_INK)
+#ifdef ISLA_INK_FLAT
+  vec3 col = uInkFlat;
+#else
   vec3 col = mix(rampCol(0.0) * uInkDarken, uInkColor, 0.5);
+#endif
   col = islaFog(col);
   gl_FragColor = vec4(col, 1.0);
 #elif defined(ISLA_RAMP)
@@ -421,12 +429,39 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
       uAtlas: { value: opts.atlas ?? null },
       uRamp: { value: opts.ramps?.texture ?? null },
       uRampRows: { value: RampAtlas.MAX_ROWS },
+      uInkMul: { value: 1 },
     },
     side,
     transparent: !!opts.blob || (opts.opacity ?? 1) < 1,
     depthWrite: !opts.blob,
   });
   cache.set(key, mat);
+  return mat;
+}
+
+/**
+ * A flat-colour, wider hull drawn behind the ink hull: a light halo that keeps a dark-on-dark actor
+ * (the player on tilled soil, red roofs, grey stone) findable. Built from the ink material, sharing all
+ * its uniforms (so grade, DPR and fog follow), with its own width multiplier, colour and depth push.
+ */
+const haloCache = new WeakMap<ShaderMaterial, ShaderMaterial>();
+export function createInkHalo(ink: ShaderMaterial, opts: { widthMul?: number; color?: string; push?: number } = {}): ShaderMaterial {
+  const hit = haloCache.get(ink);
+  if (hit) return hit;
+  const mat = new ShaderMaterial({
+    name: `${ink.name}:halo`,
+    vertexShader: ink.vertexShader,
+    fragmentShader: ink.fragmentShader,
+    defines: { ...ink.defines, ISLA_INK_FLAT: 1 },
+    uniforms: {
+      ...ink.uniforms,
+      uInkMul: { value: opts.widthMul ?? 1.9 },
+      uInkPush: { value: opts.push ?? 0.04 },
+      uInkFlat: { value: new Color(opts.color ?? '#fbefc8') },
+    },
+    side: ink.side,
+  });
+  haloCache.set(ink, mat);
   return mat;
 }
 

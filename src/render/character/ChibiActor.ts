@@ -12,8 +12,9 @@
  */
 import {
   AnimationMixer, type AnimationAction, Bone, Euler, Group, LoopOnce, LoopRepeat, type Material, Object3D, Quaternion,
-  Skeleton, SkinnedMesh, Vector3,
+  type ShaderMaterial, Skeleton, SkinnedMesh, Vector3,
 } from 'three';
+import { createInkHalo } from '../materials/IslaMaterial';
 import type { RampAtlas } from '../materials/ramps';
 import { type ClipName, getClips } from './clips';
 import type { CharacterDef } from './defs';
@@ -21,7 +22,7 @@ import {
   B, BONES, type BoneName, EYE_BONES, FACE_CAMERA, type EyeState, POSTURE_NAMES, POSTURES, type PoseOffset, type Posture, TILT_MAX,
 } from './expressions';
 import { buildCharacter, type BuiltCharacter } from './kit';
-import { ANIM, letGoReleaseMs, POSE_KEYS, SECONDARY, type SecondarySpec, swingImpactMs, swingTotalMs, letGoTotalMs } from './timings';
+import { ANIM, gaitLift, letGoReleaseMs, walkCycleHz, POSE_KEYS, SECONDARY, type SecondarySpec, swingImpactMs, swingTotalMs, letGoTotalMs } from './timings';
 
 const D2R = Math.PI / 180;
 const HIDDEN = 1e-4;
@@ -34,6 +35,8 @@ export class ChibiActor {
   readonly root = new Group();
   readonly mesh: SkinnedMesh;
   readonly ink: SkinnedMesh | null;
+  /** Light halo hull behind the ink (def.halo and an ink material); null otherwise. */
+  readonly halo: SkinnedMesh | null;
   readonly bones: Bone[];
   readonly built: BuiltCharacter;
   readonly mixer: AnimationMixer;
@@ -57,6 +60,14 @@ export class ChibiActor {
   /** Squash and sway kicks: start time (posed clock) and amplitude. */
   private squashKick = { at: -1e9, amp: 0 };
   private swayKick = { at: -1e9, amp: 0 };
+  /**
+   * Ground speed (m/s) driving the walk cadence, stride lift and pose rate. Estimated from the root's
+   * movement between updates; setSpeed() overrides it (the sim's own velocity is better when known).
+   */
+  private speed = 0;
+  private speedSet = false;
+  private lastPos = new Vector3();
+  private havePos = false;
   /** Freeze mode: no blinking, deterministic poses (screenshots). */
   frozen = false;
   /** Poses per second for bones (0 = smooth). Defaults to the table's on-twos rate. */
@@ -90,12 +101,20 @@ export class ChibiActor {
     const skeleton = new Skeleton(this.bones);
     this.mesh.bind(skeleton);
     this.root.add(this.mesh);
+    this.halo = null;
     if (mats.ink) {
       this.ink = new SkinnedMesh(this.built.geometry, mats.ink);
       this.ink.name = `chibi-ink:${def.id}`;
       this.ink.frustumCulled = false;
       this.ink.bind(skeleton, this.mesh.bindMatrix);
       this.root.add(this.ink);
+      if (def.halo) {
+        this.halo = new SkinnedMesh(this.built.geometry, createInkHalo(mats.ink as ShaderMaterial));
+        this.halo.name = `chibi-halo:${def.id}`;
+        this.halo.frustumCulled = false;
+        this.halo.bind(skeleton, this.mesh.bindMatrix);
+        this.root.add(this.halo);
+      }
     } else this.ink = null;
     this.mixer = new AnimationMixer(this.root);
     const clips = getClips();
@@ -132,6 +151,13 @@ export class ChibiActor {
   }
 
   get clip(): ClipName | null { return this.current; }
+
+  /** Ground speed in m/s (tiles/s). Sets the walk cadence, stride lift and pose rate (timings.ts walkCycleHz). */
+  setSpeed(mps: number): void {
+    this.speed = Math.max(0, mps);
+    this.speedSet = true;
+  }
+  get groundSpeed(): number { return this.speed; }
 
   /** A landing (step down, hop, arrival): small squash + secondary kick. strength 1 = ANIM.squash.land. */
   land(strength = 1): void {
@@ -190,6 +216,16 @@ export class ChibiActor {
 
   /** Advance real time; bones re-pose only on the twos grid (and on action keys). */
   update(dt: number): void {
+    if (dt > 0) {
+      const p = this.root.position;
+      if (this.havePos && !this.speedSet) {
+        const v = Math.hypot(p.x - this.lastPos.x, p.z - this.lastPos.z) / dt;
+        if (v < 12) this.speed += (v - this.speed) * (1 - Math.exp(-dt * 14)); // ignore teleports; ~70 ms smoothing
+      }
+      this.lastPos.copy(p);
+      this.havePos = true;
+      this.speedSet = false;
+    }
     if (this.poseHz <= 0 || dt === 0) {
       this.applyKeyEvents(this.actionT, this.actionT + dt);
       this.actionT += dt;
@@ -198,7 +234,8 @@ export class ChibiActor {
       return;
     }
     this.actionT += dt;
-    const step = 1 / this.poseHz;
+    // walking: six poses per stride cycle at the speed-mapped cadence (contacts, passes and lifts stay even)
+    const step = this.current === 'walk' ? 1 / Math.max(this.poseHz, 6 * walkCycleHz(this.speed)) : 1 / this.poseHz;
     const keys = (POSE_KEYS[this.current ?? ''] ?? []).map((k) => k / 1000);
     for (let guard = 0; guard < 8; guard++) {
       let next = this.shownT + step;
@@ -236,6 +273,8 @@ export class ChibiActor {
       b.quaternion.copy(this.animQ[i]!);
       b.position.copy(this.animP[i]!);
     }
+    const walkAct = this.actions.get('walk')!;
+    walkAct.timeScale = walkCycleHz(this.speed) * (ANIM.walk.durationMs / 1000);
     this.mixer.update(dt);
     for (let i = 0; i < ANIMATED; i++) {
       this.animQ[i]!.copy(this.bones[i]!.quaternion);
@@ -269,6 +308,21 @@ export class ChibiActor {
     this.applyOffset(this.def.stance, 1);
     for (const p of POSTURE_NAMES) if (this.postureW[p] > 1e-3) this.applyOffset(POSTURES[p] as PoseOffset, this.postureW[p]);
     if (Math.abs(this.tilt) > 1e-3) this.applyOffset({ head: { rot: [0, 0, this.tilt] } }, 1);
+
+    // gait lift: above walking pace the stride gains a hop and a lean, so feet read as running, not sliding
+    const gw = this.actions.get('walk')!;
+    const gl = gw.isRunning() ? gw.getEffectiveWeight() * gaitLift(this.speed) : 0;
+    if (gl > 1e-3) {
+      const gp = (gw.time / (ANIM.walk.durationMs / 1000)) * Math.PI * 2;
+      this.bones[B.root]!.position.y += gl * ANIM.walk.hop * (0.5 + 0.5 * Math.cos(2 * gp));
+      const sp = Math.sin(gp);
+      const dl = gl * ANIM.walk.strideBoost * ANIM.walk.strideDeg * sp;
+      const da = gl * ANIM.walk.armBoost * ANIM.walk.armSwingDeg * sp;
+      this.applyOffset({
+        spine: { rot: [gl * ANIM.walk.lean, 0, 0] },
+        legL: { rot: [-dl, 0, 0] }, legR: { rot: [dl, 0, 0] }, armL: { rot: [da, 0, 0] }, armR: { rot: [-da, 0, 0] },
+      }, 1);
+    }
 
     // motion layer: squash (root scale) and the secondary piece (sway bone)
     const walk = this.actions.get('walk')!;
