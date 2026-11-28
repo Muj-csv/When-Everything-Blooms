@@ -3,9 +3,9 @@
 // shared geometry per model id plus one material per pack atlas. The material is a MeshStandardMaterial built
 // on the pack's own atlas and patched with the S1 region tint (IslaMaterial v0 does not consume the region map
 // or uSeason rows yet, see src/render/materials/IslaMaterial.ts header, so it is not used here).
-import { type BufferGeometry, type Material, type Mesh, MeshStandardMaterial, type Texture } from 'three';
+import { type BufferGeometry, type Material, type Mesh, MeshStandardMaterial, type Texture, TextureLoader } from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type AssetManifest, checkManifest } from '../data/assetManifest';
 import { patchWithRegionTint, type WorldUniforms } from './regionTint';
 
@@ -38,7 +38,7 @@ export async function loadAssetLibrary(manifest: AssetManifest, uniforms: WorldU
   const timings: Record<string, number> = {};
   await Promise.all(packs.map(async (pack) => {
     const t0 = now();
-    const gltf = await loader.loadAsync(`${base}${manifest.packs[pack]!.bundle}`);
+    const gltf = await loadBundle(loader, `${base}${manifest.packs[pack]!.bundle}`, base);
     timings[pack] = Math.round((now() - t0) * 10) / 10;
     const mats = new Map<Material, Material>();
     const materialFor = (src: Material): Material => {
@@ -80,4 +80,26 @@ function wasmAllowed(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Hosts that refuse to serve .glb (the claude.ai artifact host) get each bundle as `<pack>.glb.json`:
+ * `{ format: 'glb-base64', glb: '<base64 of the exact GLB bytes>' }` (tools/publish/artifact_bundle.py).
+ * The bytes are decoded in memory and parsed, so no data: or blob: fetch is needed: those hosts' CSP blocks
+ * fetch() on both. Embedded textures are then read through <img> (TextureLoader) instead of fetch().
+ */
+async function loadBundle(loader: GLTFLoader, url: string, base: string): Promise<GLTF> {
+  if (!url.endsWith('.glb.json')) return loader.loadAsync(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const wrapped = (await res.json()) as { format?: string; glb?: string };
+  if (wrapped.format !== 'glb-base64' || typeof wrapped.glb !== 'string') throw new Error(`${url}: not a glb-base64 bundle`);
+  const bin = atob(wrapped.glb);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  loader.register((parser) => {
+    parser.textureLoader = new TextureLoader(parser.options.manager);
+    return { name: 'isla_img_textures' };
+  });
+  return loader.parseAsync(bytes.buffer, base);
 }
