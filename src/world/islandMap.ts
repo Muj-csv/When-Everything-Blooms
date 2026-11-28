@@ -8,6 +8,11 @@ export type Terrain = (typeof Terrain)[keyof typeof Terrain];
 export const WATER_Y = -0.15;   // sea surface; sea tiles sit at height -1
 export const CHUNK = 16;
 
+/** Per-tile state bits (ARCHITECTURE §6). Planted marks a tile holding a crop until the crop store lands (0.3). */
+export const TileFlag = { Tilled: 1, Watered: 2, Blocked: 4, NoBuild: 8, Planted: 16 } as const;
+/** Tilled soil sits this far above its tile (ARCHITECTURE §7: protects depth on the 0.04 m soil lift). */
+export const TILLED_LIFT = 0.04;
+
 export interface TileMap {
   readonly width: number;
   readonly depth: number;
@@ -17,6 +22,8 @@ export interface TileMap {
   readonly region: Uint8Array;
   /** Occupying object index + 1 (0 = empty). Filled by props placement. */
   readonly occ: Uint16Array;
+  /** TileFlag bits; the sim owns every write. */
+  readonly flags: Uint8Array;
   /** Authoring char per tile (S1 only; lets placement read the layout legend). */
   readonly glyph: Uint8Array;
 }
@@ -26,7 +33,7 @@ export function createTileMap(width: number, depth: number): TileMap {
   return {
     width, depth,
     terrain: new Uint8Array(n), height: new Int8Array(n), region: new Uint8Array(n),
-    occ: new Uint16Array(n), glyph: new Uint8Array(n),
+    occ: new Uint16Array(n), flags: new Uint8Array(n), glyph: new Uint8Array(n),
   };
 }
 

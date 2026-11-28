@@ -1,7 +1,7 @@
 // Terrain chunk mesher (ARCHITECTURE §6): one 16×16-tile chunk → top faces + cliff skirts as plain typed arrays.
 // Pure (no three.js) so it runs in Node tests; render/terrain.ts wraps the arrays in a BufferGeometry.
 // Kept code (not throwaway): a tile edit calls meshChunk() for one chunk only.
-import { CHUNK, Terrain, type TileMap, tileIndex } from './islandMap';
+import { CHUNK, Terrain, TILLED_LIFT, TileFlag, type TileMap, tileIndex } from './islandMap';
 
 export interface ChunkMeshData {
   positions: Float32Array;
@@ -23,6 +23,11 @@ const PALETTE: Record<number, RGB> = {
   [Terrain.Ice]: [0.78, 0.88, 0.94],
 };
 const CLIFF_SIDE: RGB = [0.52, 0.47, 0.42];
+/** Tilled soil: darker, wetter-looking brown in three furrow strips (ridge, trough, ridge) along x. */
+const TILLED_RIDGE: RGB = [0.45, 0.31, 0.22];
+const TILLED_TROUGH: RGB = [0.33, 0.22, 0.16];
+const TILLED_SIDE: RGB = [0.30, 0.20, 0.14];
+const FURROWS = 3;
 
 /** Small per-tile hash so the grid reads without a wireframe (±4% value). */
 function jitter(x: number, z: number): number {
@@ -40,10 +45,15 @@ export function meshChunk(m: TileMap, cx: number, cz: number): ChunkMeshData {
   const x1 = Math.min(x0 + CHUNK, m.width), z1 = Math.min(z0 + CHUNK, m.depth);
   // Count first so the arrays are allocated exactly once.
   let quads = 0, skirts = 0;
-  const hAt = (x: number, z: number): number =>
-    x < 0 || z < 0 || x >= m.width || z >= m.depth ? OUTSIDE_FLOOR : (m.height[tileIndex(m, x, z)] ?? OUTSIDE_FLOOR);
+  const tilled = (x: number, z: number): boolean => ((m.flags[tileIndex(m, x, z)] ?? 0) & TileFlag.Tilled) !== 0;
+  /** Rendered top: the integer level, plus the soil lift on tilled tiles. */
+  const hAt = (x: number, z: number): number => {
+    if (x < 0 || z < 0 || x >= m.width || z >= m.depth) return OUTSIDE_FLOOR;
+    const h = m.height[tileIndex(m, x, z)] ?? OUTSIDE_FLOOR;
+    return tilled(x, z) ? h + TILLED_LIFT : h;
+  };
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) {
-    quads++;
+    quads += tilled(x, z) ? FURROWS : 1;
     const h = hAt(x, z);
     for (const d of DIRS) if (hAt(x + d.dx, z + d.dz) < h) skirts++;
   }
@@ -66,18 +76,25 @@ export function meshChunk(m: TileMap, cx: number, cz: number): ChunkMeshData {
   };
   for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) {
     const i = tileIndex(m, x, z);
-    const h = m.height[i]!;
+    const isTilled = tilled(x, z);
+    const h = hAt(x, z);
     const col = PALETTE[m.terrain[i]!] ?? PALETTE[Terrain.Grass]!;
     const k = jitter(x, z);
-    // Top face, CCW seen from +y.
-    vert(x, h, z, 0, 1, 0, col, k); vert(x, h, z + 1, 0, 1, 0, col, k);
-    vert(x + 1, h, z + 1, 0, 1, 0, col, k); vert(x + 1, h, z, 0, 1, 0, col, k);
-    quad();
+    // Top face(s), CCW seen from +y. Tilled tiles get furrow strips along x.
+    const strips = isTilled ? FURROWS : 1;
+    for (let s = 0; s < strips; s++) {
+      const za = z + s / strips, zb = z + (s + 1) / strips;
+      const c = isTilled ? (s % 2 === 0 ? TILLED_RIDGE : TILLED_TROUGH) : col;
+      vert(x, h, za, 0, 1, 0, c, k); vert(x, h, zb, 0, 1, 0, c, k);
+      vert(x + 1, h, zb, 0, 1, 0, c, k); vert(x + 1, h, za, 0, 1, 0, c, k);
+      quad();
+    }
     for (const d of DIRS) {
       const nh = hAt(x + d.dx, z + d.dz);
       if (nh >= h) continue;
       // Skirt quad on the shared edge, from h down to the neighbour's level; the base is darkened (cliff-base cavity AO).
-      const side = m.terrain[i] === Terrain.Sand || m.terrain[i] === Terrain.Snow ? col : CLIFF_SIDE;
+      const side = isTilled && h - nh < 0.5 ? TILLED_SIDE
+        : m.terrain[i] === Terrain.Sand || m.terrain[i] === Terrain.Snow ? col : CLIFF_SIDE;
       const top = 0.95, base = nh <= -1 ? 0.55 : 0.62;
       let ax: number, az: number, bx: number, bz: number;
       if (d.dx === 1) { ax = x + 1; az = z + 1; bx = x + 1; bz = z; }

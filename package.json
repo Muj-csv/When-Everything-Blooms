@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint src",
+    "lint": "eslint src content",
     "typecheck": "tsc --noEmit",
     "assets:scan": "node tools/pipeline/scan.mjs",
     "assets:build": "node tools/pipeline/build.mjs",
