@@ -1,0 +1,38 @@
+{
+ "viewport": [
+  1280,
+  720
+ ],
+ "touch": false,
+ "checks": {
+  "wasdWalk": {
+   "start": [
+    33.5,
+    39.5
+   ],
+   "afterW": [
+    32.55719095841789,
+    38.55719095841789
+   ],
+   "afterD": [
+    33.26429773960447,
+    37.85008417723131
+   ],
+   "ok": true
+  },
+  "clickTill": {
+   "tile": [
+    33,
+    37
+   ],
+   "ok": true
+  },
+  "holdE": {
+   "tilledBefore": 1,
+   "tilledAfter": 2,
+   "ok": true
+  }
+ },
+ "buildTag": "0.2 \u00b7 92b9aad",
+ "consoleErrors": []
+}

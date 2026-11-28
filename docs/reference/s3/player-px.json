@@ -1,0 +1,42 @@
+{
+ "390x844 default": {
+  "zoomIndex": 0,
+  "heightCssPx": 43.3,
+  "widthCssPx": 27.7
+ },
+ "390x844 0": {
+  "zoomIndex": 0,
+  "heightCssPx": 43.3,
+  "widthCssPx": 27.7
+ },
+ "390x844 1": {
+  "zoomIndex": 1,
+  "heightCssPx": 33.0,
+  "widthCssPx": 21.7
+ },
+ "390x844 2": {
+  "zoomIndex": 2,
+  "heightCssPx": 25.3,
+  "widthCssPx": 17.0
+ },
+ "844x390 default": {
+  "zoomIndex": 1,
+  "heightCssPx": 33.3,
+  "widthCssPx": 21.7
+ },
+ "844x390 0": {
+  "zoomIndex": 0,
+  "heightCssPx": 43.7,
+  "widthCssPx": 27.7
+ },
+ "844x390 1": {
+  "zoomIndex": 1,
+  "heightCssPx": 33.3,
+  "widthCssPx": 21.7
+ },
+ "844x390 2": {
+  "zoomIndex": 2,
+  "heightCssPx": 25.3,
+  "widthCssPx": 17.3
+ }
+}

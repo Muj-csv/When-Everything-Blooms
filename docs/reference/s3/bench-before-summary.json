@@ -1,0 +1,155 @@
+{
+ "phone-844x390": {
+  "steady": {
+   "callsMedian": 45,
+   "callsMax": 95,
+   "trisMedian": 65585,
+   "trisMax": 90923
+  },
+  "shadowRefitFrame": {
+   "calls": 77,
+   "tris": 78217
+  },
+  "plain": {
+   "calls": 46,
+   "tris": 73039
+  },
+  "buckets": {
+   "terrain": {
+    "calls": 10,
+    "tris": 5800
+   },
+   "props-static": {
+    "calls": 20,
+    "tris": 37297
+   },
+   "grass+crops": {
+    "calls": 9,
+    "tris": 21124
+   },
+   "water+sky": {
+    "calls": 1,
+    "tris": 2
+   },
+   "actors+silhouette": {
+    "calls": 6,
+    "tris": 8816
+   },
+   "ambient (jar emitter)": {
+    "calls": 0,
+    "tris": 0
+   },
+   "ring": {
+    "calls": 0,
+    "tris": 0
+   },
+   "shadow-pass (refit frames only)": {
+    "calls": 31,
+    "tris": 5178
+   }
+  },
+  "zoom": 12
+ },
+ "phone-390x844": {
+  "steady": {
+   "callsMedian": 49,
+   "callsMax": 92,
+   "trisMedian": 87088,
+   "trisMax": 112032
+  },
+  "shadowRefitFrame": {
+   "calls": 69,
+   "tris": 105977
+  },
+  "plain": {
+   "calls": 40,
+   "tris": 102292
+  },
+  "buckets": {
+   "terrain": {
+    "calls": 9,
+    "tris": 5180
+   },
+   "props-static": {
+    "calls": 16,
+    "tris": 67284
+   },
+   "grass+crops": {
+    "calls": 8,
+    "tris": 21010
+   },
+   "water+sky": {
+    "calls": 1,
+    "tris": 2
+   },
+   "actors+silhouette": {
+    "calls": 6,
+    "tris": 8816
+   },
+   "ambient (jar emitter)": {
+    "calls": 0,
+    "tris": 0
+   },
+   "ring": {
+    "calls": 0,
+    "tris": 0
+   },
+   "shadow-pass (refit frames only)": {
+    "calls": 29,
+    "tris": 3685
+   }
+  },
+  "zoom": 12
+ },
+ "desktop-1280x720": {
+  "steady": {
+   "callsMedian": 79,
+   "callsMax": 127,
+   "trisMedian": 130835,
+   "trisMax": 163515
+  },
+  "shadowRefitFrame": {
+   "calls": 95,
+   "tris": 120813
+  },
+  "plain": {
+   "calls": 58,
+   "tris": 114267
+  },
+  "buckets": {
+   "terrain": {
+    "calls": 14,
+    "tris": 8176
+   },
+   "props-static": {
+    "calls": 24,
+    "tris": 57521
+   },
+   "grass+crops": {
+    "calls": 9,
+    "tris": 33912
+   },
+   "water+sky": {
+    "calls": 1,
+    "tris": 2
+   },
+   "actors+silhouette": {
+    "calls": 10,
+    "tris": 14656
+   },
+   "ambient (jar emitter)": {
+    "calls": 0,
+    "tris": 0
+   },
+   "ring": {
+    "calls": 0,
+    "tris": 0
+   },
+   "shadow-pass (refit frames only)": {
+    "calls": 37,
+    "tris": 6546
+   }
+  },
+  "zoom": 20
+ }
+}

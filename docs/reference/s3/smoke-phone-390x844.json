@@ -1,0 +1,86 @@
+{
+ "viewport": [
+  390,
+  844
+ ],
+ "touch": true,
+ "dpr": 3,
+ "checks": {
+  "tapToMove": {
+   "from": [
+    33.5,
+    39.5
+   ],
+   "goal": [
+    32,
+    32
+   ],
+   "end": [
+    32.5,
+    32.5
+   ],
+   "tile": [
+    32,
+    32
+   ],
+   "ok": true
+  },
+  "oneCommandPerTap": {
+   "sent": 1,
+   "ok": true
+  },
+  "tapToTill": {
+   "tile": [
+    32,
+    34
+   ],
+   "tilled": true,
+   "playerTile": [
+    32,
+    33
+   ],
+   "ok": true
+  },
+  "holdDragTill": {
+   "row": [
+    [
+     31,
+     36
+    ],
+    [
+     32,
+     36
+    ],
+    [
+     33,
+     36
+    ],
+    [
+     34,
+     36
+    ]
+   ],
+   "tilled": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "ok": true
+  },
+  "pinchZoom": {
+   "zoomIndex": [
+    0,
+    2
+   ],
+   "commandsSent": 0,
+   "moved": [
+    2833,
+    2833
+   ],
+   "ok": true
+  }
+ },
+ "zoomIndexDefault": 0,
+ "consoleErrors": []
+}
