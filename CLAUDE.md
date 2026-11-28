@@ -31,3 +31,7 @@ Raw assets live in `/home/claude/assets/` (read-only). Briefs live in `docs/brie
 
 ## Conventions (to apply from Phase 2)
 TypeScript strict, ES modules, Vite. `src/` organised by system (`core/`, `world/`, `systems/`, `ui/`, `data/`). Game data in typed JSON or TS tables, not hard-coded in logic. 1 world unit = 1 m = 1 tile.
+
+## Commits (owner rule, 2026-11-28)
+- Commit with the repo's configured git identity (Ian Flores). Never add Co-Authored-By, Claude-Session or any AI-attribution line to commit messages.
+- Agents commit locally only; the Chief Architect verifies and pushes to GitHub (`main` deploys to Vercel production; other branches get preview URLs).
