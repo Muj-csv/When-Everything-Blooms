@@ -24,8 +24,8 @@ const PALETTE: Record<number, RGB> = {
 };
 const CLIFF_SIDE: RGB = [0.52, 0.47, 0.42];
 /** Tilled soil: darker, wetter-looking brown in three furrow strips (ridge, trough, ridge) along x. */
-const TILLED_RIDGE: RGB = [0.45, 0.31, 0.22];
-const TILLED_TROUGH: RGB = [0.33, 0.22, 0.16];
+const TILLED_RIDGE: RGB = [0.42, 0.27, 0.17];
+const TILLED_TROUGH: RGB = [0.28, 0.17, 0.10];
 const TILLED_SIDE: RGB = [0.30, 0.20, 0.14];
 const FURROWS = 3;
 

@@ -1,4 +1,5 @@
-// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench, ?grey and ?label.
+// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench, ?grey, ?fx and ?label.
+// ?fx=1 runs the jar-fx demo (off by default since 0.2; review F5).
 // ?grey=1 swaps the pack models for the greybox stand-ins (same placement), for comparison and as a fallback.
 export interface Flags {
   bench: boolean; benchSeconds: number; taptest: boolean; release: boolean; grey: boolean;
@@ -18,12 +19,11 @@ export function parseFlags(search: string, dev: boolean): Flags {
   const f: Flags = {
     bench: on('bench'), benchSeconds: num(q.get('bench'), 5, 120) ?? 20,
     taptest: false, release: false, grey: on('grey'), fov: 22, pitch: 40, zoom: null, occ: 'both', dpr: null,
-    focus: null, label: q.get('label')?.slice(0, 80) ?? 'unlabelled-device', nohud: false, fx: true,
+    focus: null, label: q.get('label')?.slice(0, 80) ?? 'unlabelled-device', nohud: false, fx: on('fx'),
   };
   if (q.get('bench') === '1' || q.get('bench') === '') f.benchSeconds = 20;
   if (!dev) return f;
   f.taptest = on('taptest'); f.release = on('release'); f.nohud = on('nohud');
-  f.fx = q.get('fx') !== '0';
   f.fov = num(q.get('fov'), 10, 60) ?? 22;
   f.pitch = num(q.get('pitch'), 20, 70) ?? 40;
   f.zoom = num(q.get('zoom'), 0, 2);

@@ -1,4 +1,4 @@
-// Boot entry. Phase 2: S1 render/perf spike (ARCHITECTURE §22). Capability check → S1 app → debug hooks.
+// Boot entry, build 0.2 "walking skeleton": capability check → island view + sim → build tag → test hooks.
 import { parseFlags } from './render/flags';
 
 const DEV = import.meta.env.MODE !== 'production';
@@ -7,6 +7,17 @@ function stamp(text: string): void {
   const el = document.createElement('div');
   el.textContent = text;
   el.style.cssText = 'position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#334;opacity:.7;pointer-events:none';
+  document.body.appendChild(el);
+}
+
+/** Small build tag (ARCHITECTURE §18): "0.2 · <sha>", or the build time when there is no sha. */
+function buildTag(): void {
+  const el = document.createElement('div');
+  const [maj, min] = __VERSION__.split('.');
+  el.textContent = `${maj}.${min} · ${__SHA__ || __BUILD__.slice(0, 16).replace('T', ' ')}`;
+  el.title = `When Everything Blooms ${__VERSION__} · ${__SHA__ || 'no sha'} · built ${__BUILD__}`;
+  el.dataset.buildTag = '1';
+  el.style.cssText = 'position:fixed;left:calc(6px + env(safe-area-inset-left));bottom:calc(4px + env(safe-area-inset-bottom));font:10px/1 system-ui;color:#2a2a33;opacity:.45;pointer-events:none;user-select:none';
   document.body.appendChild(el);
 }
 
@@ -28,7 +39,7 @@ async function boot(): Promise<void> {
     stamp(`The island could not load (${err instanceof Error ? err.message : String(err)}). Try again, or add #grey=1.`);
     return;
   }
-  if (!flags.nohud) stamp(`When Everything Blooms · private test · ${app.mode === 'grey' ? 'greybox' : 'pack models'} · ${import.meta.env.MODE} · ${__BUILD__}`);
+  if (!flags.nohud) buildTag();
 
   const label = flags.label;
   const config = {
@@ -62,6 +73,20 @@ async function boot(): Promise<void> {
       stats: () => app.stats(), renderOnce: () => app.renderOnce(false),
       ring: (x: number, z: number) => app.ringAt(x, z),
       fx: (op: 'start' | 'expire') => { if (op === 'start') app.fx.start(31, 38, 2); else app.fx.expire(); return app.fx.events.at(-1); },
+      // Sim hooks (ARCHITECTURE §19): Commands, state, events are observable for smoke tests.
+      dispatch: (cmd: Parameters<typeof app.sim.dispatch>[0]) => app.sim.dispatch(cmd),
+      state: () => {
+        const p = app.sim.state.player;
+        return { tick: app.sim.state.tick, x: p.x, z: p.z, facing: p.facing, tile: app.sim.playerTile(), idle: app.sim.idle, action: p.action, jobs: p.jobs.length, path: p.path.slice(p.pathI) };
+      },
+      hash: () => app.sim.hash(),
+      tileFlags: (i: number) => app.map.flags[i],
+      verbAt: (i: number) => app.sim.verbAt(i),
+      tileToScreen: (x: number, z: number) => app.tileToScreen(x, z),
+      playerVisible: (v: boolean) => { app.setPlayerVisible(v); app.renderOnce(false); },
+      zoomIndex: () => app.rig.cfg.zoomIndex,
+      sent: () => app.controls.sent,
+      log: () => app.sim.log.slice(-50),
     };
   }
   if (!flags.nohud) testMenu();
@@ -91,7 +116,7 @@ function testMenu(): void {
   const items: [string, string][] = [
     ['Run benchmark (25 s, don\'t touch)', 'bench'], ['Run tap test', 'taptest=1'], ['Play the Exhale (release)', 'release=1'],
     ['Camera FOV 20°', 'fov=20'], ['Camera FOV 22° (default)', 'fov=22'], ['Camera FOV 25°', 'fov=25'], ['Camera FOV 30°', 'fov=30'],
-    ['Pitch 35°', 'pitch=35'], ['Greybox props (compare)', 'grey=1'], ['Greybox benchmark', 'grey=1&bench'], ['Reset', ''],
+    ['Pitch 35°', 'pitch=35'], ['Jar FX demo', 'fx=1'], ['Greybox props (compare)', 'grey=1'], ['Greybox benchmark', 'grey=1&bench'], ['Reset', ''],
   ];
   for (const [text, flags] of items) {
     const b = document.createElement('button');

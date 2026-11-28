@@ -212,6 +212,14 @@ export class Sim {
   private emit(e: GameEvent): void { this.events.push(e); }
   private reject(seq: number, reason: RejectReason): void { this.emit({ e: 'commandRejected', seq, reason }); }
 
+  /** Test hook (the `dbg` seam, dev/test builds only): put the player at (x, z) and drop what it was doing. */
+  teleport(x: number, z: number): void {
+    const p = this.state.player;
+    p.x = p.px = x; p.z = p.pz = z;
+    p.dir = null; p.action = null;
+    this.clearPath(); this.dropJobs();
+  }
+
   // ── Selectors (read-only views for render, input and ui) ────────────────────────────────────────────────
   playerTile(): number { const p = this.state.player; return tileIndex(this.state.map, Math.floor(p.x), Math.floor(p.z)); }
   verbAt(i: number): Verb | null { return resolveVerb(this.state.map, i); }

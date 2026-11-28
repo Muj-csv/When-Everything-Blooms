@@ -1,11 +1,17 @@
-// S1 spike composition (ARCHITECTURE §22): island terrain, real pack props (D-037; `?grey=1` = greybox
-// stand-ins), camera rig, region tint, occlusion, picking, jar fx, actors, bench and tap-test hooks.
-// Throwaway glue; the rig, terrain, chunk code, asset library and pack prop view it uses are kept.
+// Island view (ARCHITECTURE §3, §22): island terrain, real pack props (D-037; `?grey=1` = greybox stand-ins),
+// camera rig, region tint, occlusion, picking, actors, bench and tap-test hooks, driven by the sim (0.2): input
+// sends Commands, the sim steps at a fixed 60 Hz, and this view reads its state (interpolated) and its Events.
+// The jar-fx demo and the release tween stay behind the Test menu / `?fx=1` / `?release=1`.
 import {
   Color, DirectionalLight, Fog, HemisphereLight, MeshStandardMaterial, type Object3D, PCFShadowMap, Raycaster,
   Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { buildIslandMap, tileIndex, type TileMap } from '../world/islandMap';
+import { buildIslandMap, TILLED_LIFT, TileFlag, tileIndex, type TileMap, CHUNK } from '../world/islandMap';
+import { createGameState, Sim } from '../core/sim';
+import { FixedStep } from '../core/loop';
+import { PLAYER_SPAWN } from '../data/movement';
+import { walkBounds } from '../world/walk';
+import { Controls } from '../input/controls';
 import { placePropsReport, type Prop } from '../world/props';
 import { type AssetManifest, lookupFromManifest } from '../data/assetManifest';
 import { REGION_INDEX } from '../world/regions';
@@ -23,8 +29,14 @@ import { type ActorLayer, ActorsView } from './actors';
 import { CharacterActorsView } from './characterActors';
 import { NPC_SPOTS } from '../../content/maps/island-s1';
 import { clientToNdc, pickNdc } from './picking';
+import { makeTargetRing } from './actors';
 import type { Flags } from './flags';
 import type { FrameSample } from '../debug/bench';
+import type { GameEvent } from '../core/commands';
+
+/** Default zoom steps (index into the phone/desktop ZOOM_STEPS); portrait phones start one step closer. */
+const DEFAULT_ZOOM_INDEX = 1;
+const PORTRAIT_ZOOM_INDEX = 0;
 
 const now = (): number => performance.now();
 const SUN = new Vector3(-0.45, 1, 0.35).normalize();
@@ -34,9 +46,13 @@ export interface S1App {
   map: TileMap; props: Prop[]; rig: IsoCameraRig; renderer: WebGLRenderer; scene: Scene;
   uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorLayer; fx: FxLayer;
   manifest: AssetManifest; mode: 'packs' | 'grey';
-  occlusion: Occlusion; release: ReleaseTween;
+  occlusion: Occlusion; release: ReleaseTween; sim: Sim; controls: Controls;
   tapAt(clientX: number, clientY: number): PickResult | null;
   setFocus(x: number, z: number): void;
+  /** Hide/show the player (screen measurements diff a frame with and without it). */
+  setPlayerVisible(v: boolean): void;
+  /** Client (CSS px) position of a tile's top centre: scripted taps. */
+  tileToScreen(x: number, z: number): { x: number; y: number };
   ringAt(x: number, z: number): void;
   setPath(fn: ((t: number) => { x: number; z: number }) | null): void;
   onFrame(fn: (s: FrameSample) => void): () => void;
@@ -52,9 +68,13 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const manifest = await fetchManifest();
   const tManifest = now();
   const map = buildIslandMap();
-  const placed = placePropsReport(map, lookupFromManifest(manifest), 7);
+  const lookup = lookupFromManifest(manifest);
+  const placed = placePropsReport(map, lookup, 7);
   const props = placed.props;
   if (placed.unknownIds.length || placed.skippedPlaced.length) console.warn('[isla] placement:', placed);
+  // The sim owns the player and every tile change from here on (ADR-002).
+  const sim = new Sim(createGameState(map, props, lookup, flags.focus ? { x: flags.focus.x + 0.5, z: flags.focus.z + 0.5 } : PLAYER_SPAWN));
+  const stepper = new FixedStep();
   const tWorld = now();
 
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -116,22 +136,33 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   scene.add(fx.emitter);
   const release = new ReleaseTween(uniforms, 52.5, 26.5, farthestFrom(map, 52.5, 26.5, [REGION_INDEX.winter, REGION_INDEX.winterPocket]));
 
-  const rig = new IsoCameraRig(defaultCameraConfig(touch, { minX: 4, minZ: 4, maxX: map.width - 4, maxZ: map.depth - 6 }));
+  // Camera bounds: the walkable land, pulled in 1.5 tiles so the edge of the island frames the view.
+  const wb = walkBounds(map, sim.state.walk);
+  const rig = new IsoCameraRig(defaultCameraConfig(touch, { minX: wb.minX + 1.5, minZ: wb.minZ + 1.5, maxX: wb.maxX - 1.5, maxZ: wb.maxZ - 1.5 }));
   rig.cfg.fovDeg = flags.fov; rig.cfg.pitchDeg = flags.pitch;
-  if (flags.zoom !== null) rig.setZoomIndex(Math.round(flags.zoom));
+  // Default zoom step per orientation (S3 measurement: the player must be >= 28 CSS px tall on phones).
+  let userZoomed = flags.zoom !== null;
+  const defaultZoom = (): void => {
+    if (userZoomed) return;
+    rig.setZoomIndex(touch && window.innerHeight > window.innerWidth ? PORTRAIT_ZOOM_INDEX : DEFAULT_ZOOM_INDEX);
+  };
+  if (flags.zoom !== null) rig.setZoomIndex(Math.round(flags.zoom)); else defaultZoom();
   rig.setViewport(window.innerWidth, window.innerHeight);
 
-  // Player + clones.
-  const player = { x: 33.5, z: 39.5, tx: 33.5, tz: 39.5 };
-  if (flags.focus) { player.x = player.tx = flags.focus.x + 0.5; player.z = player.tz = flags.focus.z + 0.5; }
+  // Player (displayed position = the sim's, interpolated between steps) + NPCs.
+  const P = sim.state.player;
+  const player = { x: P.x, z: P.z, y: 0 };
   const heightAt = (x: number, z: number): number => {
     const ix = Math.floor(x), iz = Math.floor(z);
     if (ix < 0 || iz < 0 || ix >= map.width || iz >= map.depth) return 0;
-    return Math.max(0, map.height[tileIndex(map, ix, iz)] ?? 0);
+    const i = tileIndex(map, ix, iz);
+    return Math.max(0, map.height[i] ?? 0) + ((map.flags[i]! & TileFlag.Tilled) ? TILLED_LIFT : 0);
   };
   actors.placeClones(NPC_SPOTS.map((n) => ({ id: n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, yaw: n.yawDeg === undefined ? undefined : (n.yawDeg * Math.PI) / 180 })));
-  actors.player.position.set(player.x, heightAt(player.x, player.z), player.z);
-  rig.snapTo(player.x, actors.player.position.y, player.z);
+  player.y = heightAt(player.x, player.z);
+  actors.player.position.set(player.x, player.y, player.z);
+  actors.player.rotation.y = P.facing;
+  rig.snapTo(player.x, player.y, player.z);
 
   // Shadow refit (S1 finding 2 ruling): a square ortho box around the focus covering the visible ground plus
   // SHADOW_PAD metres, refit when the focus has moved REFIT_MOVE m or the zoom changed, and never faster than
@@ -198,40 +229,54 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     pendingShadowCull = false;
   };
 
-  // Input: tap/click → tile → ring + walk; WASD; wheel / +- / buttons for zoom.
+  // Input → Commands (src/input). Picking stays the grid pick (S1: 0 mis-picks); the target ring marks where the
+  // player is going or what it will act on, the hover ring highlights an actionable tile before commit.
   const tapAt = (clientX: number, clientY: number): PickResult | null => {
     const n = clientToNdc(renderer.domElement, clientX, clientY);
     return pickNdc(map, rig.camera, n.x, n.y);
   };
-  const ringTo = (p: PickResult): void => {
-    const top = map.height[p.i]! < 0 ? -0.15 : map.height[p.i]!;
-    actors.ring.position.set(p.x + 0.5, top + 0.03, p.z + 0.5);
-    actors.ring.visible = true;
+  const ringTile = (ring: { position: Vector3; visible: boolean }, i: number): void => {
+    const top = map.height[i]! < 0 ? -0.15 : map.height[i]! + ((map.flags[i]! & TileFlag.Tilled) ? TILLED_LIFT : 0);
+    ring.position.set((i % map.width) + 0.5, top + 0.03, Math.floor(i / map.width) + 0.5);
+    ring.visible = true;
   };
-  let down: { x: number; y: number; t: number } | null = null;
-  const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: now() }; });
-  el.addEventListener('pointerup', (e) => {
-    if (!down) return;
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), held = now() - down.t;
-    down = null;
-    if (moved > 12 || held > 600) return;
-    const p = tapAt(e.clientX, e.clientY);
-    if (!p) return;
-    ringTo(p);
-    if ((map.height[p.i] ?? -1) >= 0) { player.tx = p.x + 0.5; player.tz = p.z + 0.5; }
+  const ringTo = (p: PickResult): void => ringTile(actors.ring, p.i);
+  const hoverRing = makeTargetRing(0.55);
+  hoverRing.name = 'hover-ring';
+  scene.add(hoverRing);
+  const groundAt = new Vector3();
+  let ringShake = -1, ringIdle = 0;
+  const controls = new Controls({
+    el: renderer.domElement,
+    pick: (cx, cy) => tapAt(cx, cy)?.i ?? null,
+    ground: (cx, cy) => {
+      const p = tapAt(cx, cy);
+      if (!p) return null;
+      // The point on that tile's top plane under the pointer (drag-follow aims at it).
+      const n = clientToNdc(renderer.domElement, cx, cy);
+      ray.setFromCamera(nd.set(n.x, n.y), rig.camera);
+      const top = Math.max(0, map.height[p.i] ?? 0), d = ray.ray.direction, o = ray.ray.origin;
+      if (d.y > -1e-4) return { x: p.x + 0.5, z: p.z + 0.5 };
+      groundAt.copy(o).addScaledVector(d, (o.y - top) / -d.y);
+      return { x: groundAt.x, z: groundAt.z };
+    },
+    canAct: (i) => sim.verbAt(i) !== null,
+    player: () => P,
+    idle: () => sim.idle,
+    autoTarget: () => sim.autoTarget(),
+    send: (cmd) => {
+      sim.dispatch(cmd);
+      if (cmd.t === 'act' || cmd.t === 'moveTo') { ringTile(actors.ring, cmd.tile.i); ringShake = -1; ringIdle = 0; }
+    },
+    zoomBy: (step) => { userZoomed = true; rig.zoomBy(step); },
+    highlight: (i) => { if (i === null) hoverRing.visible = false; else ringTile(hoverRing, i); },
+    holdCamera: (on) => { rig.hold = on; },
+    yawDeg: rig.cfg.yawDeg,
   });
-  el.addEventListener('wheel', (e) => { rig.zoomBy(e.deltaY > 0 ? 1 : -1); e.preventDefault(); }, { passive: false });
-  const keys = new Set<string>();
-  window.addEventListener('keydown', (e) => {
-    keys.add(e.key.toLowerCase());
-    if (e.key === '-' ) rig.zoomBy(1);
-    if (e.key === '=' || e.key === '+') rig.zoomBy(-1);
-  });
-  window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
-  if (!flags.nohud) addZoomButtons(rig);
+  if (!flags.nohud) addZoomButtons((step) => { userZoomed = true; rig.zoomBy(step); });
 
   window.addEventListener('resize', () => {
+    defaultZoom();
     renderer.setSize(window.innerWidth, window.innerHeight);
     rig.setViewport(window.innerWidth, window.innerHeight);
     fitShadow();
@@ -250,6 +295,23 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const firstFrameMs = now() - tf0;
   console.log(`[isla] boot (${mode}): manifest ${(tManifest - tBoot).toFixed(1)} ms, packs ${tLoad.toFixed(1)} ms, world ${(tWorld - tManifest).toFixed(1)} ms, terrain ${(tTerrain - tWorld).toFixed(1)} ms (${terrain.builds} chunks), compileAsync ${tCompile.toFixed(1)} ms, first frame ${firstFrameMs.toFixed(1)} ms`);
 
+  // Sim Events → view. tileChanged rebuilds one terrain chunk; actionStarted plays the clip (the sim already
+  // decided when the tile changes); a partial path shakes the target ring (GAME_DESIGN §14).
+  let ringBase = 0;
+  const onEvent = (ev: GameEvent): void => {
+    switch (ev.e) {
+      case 'tileChanged': {
+        const x = ev.tile.i % map.width, z = Math.floor(ev.tile.i / map.width);
+        terrain.rebuild(Math.floor(x / CHUNK), Math.floor(z / CHUNK), now);
+        if (hoverRing.visible) hoverRing.visible = sim.verbAt(ev.tile.i) !== null;
+        break;
+      }
+      case 'actionStarted': actors.playAction(ev.verb); ringTile(actors.ring, ev.tile.i); ringIdle = 0; break;
+      case 'pathPlanned': if (ev.partial) { ringTile(actors.ring, ev.goal.i); ringBase = actors.ring.position.x; ringShake = 0; } break;
+      case 'commandRejected': break;
+    }
+  };
+
   const hooks = new Set<(s: FrameSample) => void>();
   let path: ((t: number) => { x: number; z: number }) | null = null;
   let pathT0 = 0;
@@ -267,32 +329,41 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     last = ts;
     const dt = dtMs / 1000;
     tSec += dt;
-    // Movement.
+    // Sim: input → Commands, whole 1/60 s steps, then this frame's Events (ARCHITECTURE §3 frame order).
+    let vx = 0, vz = 0, facing = P.facing;
     if (path) {
-      const p = path(tSec - pathT0); player.tx = p.x; player.tz = p.z;
+      // Bench camera path: drives the view directly (no sim), as in S1.
+      const p = path(tSec - pathT0);
+      vx = dt > 0 ? (p.x - player.x) / dt : 0; vz = dt > 0 ? (p.z - player.z) / dt : 0;
+      if (Math.hypot(vx, vz) > 0.1) facing = Math.atan2(vx, vz);
       player.x = p.x; player.z = p.z;
     } else {
-      let mx = 0, mz = 0;
-      if (keys.has('w') || keys.has('arrowup')) { mx -= 1; mz -= 1; }
-      if (keys.has('s') || keys.has('arrowdown')) { mx += 1; mz += 1; }
-      if (keys.has('a') || keys.has('arrowleft')) { mx -= 1; mz += 1; }
-      if (keys.has('d') || keys.has('arrowright')) { mx += 1; mz -= 1; }
-      if (mx !== 0 || mz !== 0) {
-        const l = Math.hypot(mx, mz); player.tx = player.x + (mx / l) * 0.5; player.tz = player.z + (mz / l) * 0.5;
+      controls.tick(ts);
+      const n = stepper.advance(rawMs);
+      for (let k = 0; k < n; k++) sim.step();
+      for (const ev of sim.drainEvents()) onEvent(ev);
+      const a = stepper.alpha;
+      player.x = P.px + (P.x - P.px) * a; player.z = P.pz + (P.z - P.pz) * a;
+      vx = (P.x - P.px) * 60; vz = (P.z - P.pz) * 60;
+      // The target ring stays until the player has arrived and is idle, then fades out with the next action.
+      if (actors.ring.visible && sim.idle) { ringIdle += dt; if (ringIdle > 0.35) actors.ring.visible = false; } else ringIdle = 0;
+      if (ringShake >= 0) {
+        ringShake += dt;
+        actors.ring.position.x = ringBase + Math.sin(ringShake * 40) * 0.08 * Math.max(0, 1 - ringShake / 0.4);
+        if (ringShake > 0.4) { actors.ring.position.x = ringBase; ringShake = -1; }
       }
-      const ex = player.tx - player.x, ez = player.tz - player.z, el2 = Math.hypot(ex, ez);
-      const sp = 4 * dt;
-      if (el2 > 1e-4) { const k = Math.min(1, sp / el2); player.x += ex * k; player.z += ez * k; }
     }
-    const vx = dt > 0 ? (player.x - actors.player.position.x) / dt : 0, vz = dt > 0 ? (player.z - actors.player.position.z) / dt : 0;
-    actors.player.position.set(player.x, heightAt(player.x, player.z), player.z);
-    rig.update(dt, player.x, actors.player.position.y, player.z);
+    // Height: ease onto steps instead of popping a whole metre.
+    const hy = heightAt(player.x, player.z);
+    player.y = Math.abs(hy - player.y) > 1.5 ? hy : player.y + (hy - player.y) * (1 - Math.exp(-dt * 18));
+    actors.player.position.set(player.x, player.y, player.z);
+    rig.update(dt, player.x, player.y, player.z);
     occlusion.update(dt, player.x, player.z);
     actors.cull(rig.camera);
-    actors.update(tSec, dt, vx, vz);
+    actors.update(tSec, dt, vx, vz, facing);
     actors.frame(tSec, rig.focus, renderer.domElement.width, renderer.domElement.height);
     updateDitherCircle();
-    // Jar fx timer: start at 3 s, expire at 13 s, every 20 s.
+    // Jar fx demo (Test menu / ?fx=1 only): start at 3 s, expire at 13 s, every 20 s.
     if (flags.fx) {
       fxCycle.t += dt;
       if (fxCycle.phase === 0 && fxCycle.t >= 3) { fx.start(31, 38, 2); fxCycle.phase = 1; pendingFx = 'start'; }
@@ -313,17 +384,25 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     for (const h of hooks) h(s);
     requestAnimationFrame(step);
   };
-  document.addEventListener('visibilitychange', () => { last = now(); });
+  document.addEventListener('visibilitychange', () => { last = now(); stepper.reset(); });
   requestAnimationFrame((ts) => { last = ts; requestAnimationFrame(step); });
 
   const app: S1App = {
     map, props, rig, renderer, scene, uniforms, terrain, propsView, packView, actors, fx, occlusion, release, tapAt, firstFrameMs, fxHitches,
-    manifest, mode,
+    manifest, mode, sim, controls,
     setFocus(x, z) {
-      player.x = player.tx = x; player.z = player.tz = z;
-      actors.player.position.set(x, heightAt(x, z), z);
-      rig.snapTo(x, actors.player.position.y, z);
+      sim.teleport(x, z);
+      player.x = x; player.z = z; player.y = heightAt(x, z);
+      actors.player.position.set(x, player.y, z);
+      rig.snapTo(x, player.y, z);
       fitShadow();
+    },
+    setPlayerVisible(v) { actors.player.visible = v; },
+    tileToScreen(x, z) {
+      const i = tileIndex(map, x, z);
+      const v = new Vector3(x + 0.5, Math.max(0, map.height[i] ?? 0), z + 0.5).project(rig.camera);
+      const r = renderer.domElement.getBoundingClientRect();
+      return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
     },
     ringAt(x, z) { const i = tileIndex(map, x, z); ringTo({ x, z, i, face: 'top', t: 0 }); },
     setPath(fn) { path = fn; pathT0 = tSec; },
@@ -344,7 +423,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
         'water+sky': [terrain.water],
         'actors+silhouette': [actors.player, ...actors.clones],
         'ambient (jar emitter)': [fx.emitter],
-        ring: [actors.ring],
+        ring: [actors.ring, hoverRing],
       };
     },
     stats() {
@@ -377,7 +456,7 @@ function farthestFrom(m: TileMap, ox: number, oz: number, regions: number[]): nu
   return d;
 }
 
-function addZoomButtons(rig: IsoCameraRig): void {
+function addZoomButtons(zoomBy: (step: number) => void): void {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:5';
   for (const [label, step] of [['−', 1], ['+', -1]] as const) {
@@ -385,7 +464,7 @@ function addZoomButtons(rig: IsoCameraRig): void {
     b.textContent = label;
     b.setAttribute('aria-label', step > 0 ? 'Zoom out' : 'Zoom in');
     b.style.cssText = 'width:44px;height:44px;font:20px system-ui;border-radius:10px;border:1px solid #3a2a3f;background:#fff8ec;color:#3a2a3f';
-    b.onclick = () => rig.zoomBy(step);
+    b.onclick = () => zoomBy(step);
     box.appendChild(b);
   }
   document.body.appendChild(box);

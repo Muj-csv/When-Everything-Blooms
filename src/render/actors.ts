@@ -12,8 +12,10 @@ export interface ActorLayer {
   readonly ring: Mesh;
   /** Place NPCs (capsules ignore ids). */
   placeClones(spots: readonly { id?: string; x: number; y: number; z: number; yaw?: number }[]): void;
-  /** t = seconds since start; vx/vz = player velocity (m/s) this frame. */
-  update(t: number, dt: number, vx: number, vz: number): void;
+  /** t = seconds since start; vx/vz = player velocity (m/s) from the sim; facing = the sim's heading (rad). */
+  update(t: number, dt: number, vx: number, vz: number, facing: number): void;
+  /** The sim started an action (actionStarted): play its clip. Timing is the sim's, never the clip's. */
+  playAction(verb: 'till'): void;
   /** Hide off-screen actors (characters); capsules rely on three's own culling. */
   cull(camera: Camera): void;
   /** Per-frame shared-uniform upkeep (character materials); capsules do nothing. */
@@ -21,11 +23,11 @@ export interface ActorLayer {
   readonly kind: 'capsules' | 'characters';
 }
 
-export function makeTargetRing(): Mesh {
+export function makeTargetRing(opacity = 0.95): Mesh {
   const rg = new RingGeometry(0.36, 0.48, 32);
   rg.rotateX(-Math.PI / 2);
   // D-021: the target ring always draws on top, in every occlusion mode.
-  const ring = new Mesh(rg, new MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }));
+  const ring = new Mesh(rg, new MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity, depthTest: false, depthWrite: false }));
   ring.renderOrder = 1000;
   ring.name = 'target-ring';
   ring.visible = false;
@@ -75,7 +77,14 @@ export class ActorsView implements ActorLayer {
 
   cull(): void { /* three culls the capsules */ }
 
-  update(t: number): void {
+  private swingUntil = -1;
+  playAction(): void { this.swingUntil = -2; }
+
+  update(t: number, _dt: number, _vx: number, _vz: number, facing: number): void {
+    this.player.rotation.y = facing;
+    if (this.swingUntil === -2) this.swingUntil = t + 0.41;
+    // capsule stand-in for the hoe swing: a quick forward dip
+    this.player.rotation.x = t < this.swingUntil ? Math.sin(((this.swingUntil - t) / 0.41) * Math.PI) * 0.35 : 0;
     this.clones.forEach((c, i) => {
       const b = this.base[i];
       if (!b) return;

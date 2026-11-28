@@ -40,6 +40,8 @@ export class IsoCameraRig {
   private readonly goal = new Vector3();
   private readonly lastTarget = new Vector3();
   private readonly offset = new Vector3();
+  /** While true the follow goal stays put (a finger is painting tiles); the spring still settles. */
+  hold = false;
   /** Moves since the last shadow refit (world units); the renderer resets it. */
   movedSinceRefit = Infinity;
   private readonly lastRefit = new Vector3(1e9, 0, 1e9);
@@ -84,7 +86,7 @@ export class IsoCameraRig {
     const gx = tx + lx, gz = tz + lz;
     // Deadzone: the goal only moves once the target leaves a circle around it.
     const ex = gx - this.goal.x, ez = gz - this.goal.z, el = Math.hypot(ex, ez);
-    if (el > c.deadzone) { const k = (el - c.deadzone) / el; this.goal.x += ex * k; this.goal.z += ez * k; }
+    if (el > c.deadzone && !this.hold) { const k = (el - c.deadzone) / el; this.goal.x += ex * k; this.goal.z += ez * k; }
     this.goal.y = ty;
     this.goal.x = Math.min(c.bounds.maxX, Math.max(c.bounds.minX, this.goal.x));
     this.goal.z = Math.min(c.bounds.maxZ, Math.max(c.bounds.minZ, this.goal.z));

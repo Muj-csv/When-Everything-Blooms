@@ -111,12 +111,18 @@ export class CharacterActorsView implements ActorLayer {
     this.visibleActors = n;
   }
 
-  update(_t: number, dt: number, vx: number, vz: number): void {
+  playAction(verb: 'till'): void {
+    if (verb === 'till') this.playerActor.play('swing');
+  }
+
+  update(_t: number, dt: number, vx: number, vz: number, facing: number): void {
     const speed = Math.hypot(vx, vz);
-    if (speed > WALK_SPEED) {
-      this.playerActor.play('walk');
-      this.player.rotation.y = Math.atan2(vx, vz);
-    } else if (this.playerActor.clip === 'walk') this.playerActor.play('idle');
+    // Ground speed from the sim drives the walk cadence (kit API).
+    this.playerActor.setSpeed(speed);
+    const acting = this.playerActor.clip === 'swing';
+    if (speed > WALK_SPEED && !acting) this.playerActor.play('walk');
+    else if (this.playerActor.clip === 'walk') this.playerActor.play('idle');
+    this.player.rotation.y = facing;
     for (const a of this.actors) if (a.mesh.visible) a.update(dt); // off-screen NPCs hold their pose
   }
 
