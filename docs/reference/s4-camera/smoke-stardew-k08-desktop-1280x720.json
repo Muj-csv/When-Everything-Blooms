@@ -1,0 +1,75 @@
+{
+ "variant": "stardew-k08",
+ "viewport": [
+  1280,
+  720
+ ],
+ "touch": false,
+ "checks": {
+  "wasdWalk": {
+   "start": [
+    33.5,
+    39.5
+   ],
+   "afterW": [
+    33.5,
+    37.4999999999999
+   ],
+   "afterD": [
+    35.5000000000001,
+    37.4999999999999
+   ],
+   "ok": true
+  },
+  "clickMove": {
+   "goal": [
+    39,
+    39
+   ],
+   "tile": [
+    39,
+    39
+   ],
+   "ok": true
+  },
+  "clickTill": {
+   "tile": [
+    37,
+    39
+   ],
+   "ok": true
+  },
+  "holdE": {
+   "tilledBefore": 1,
+   "tilledAfter": 2,
+   "ok": true
+  }
+ },
+ "camera": {
+  "cam": "stardew",
+  "k": 0.8,
+  "pitchDeg": 51.34,
+  "yawDeg": 0,
+  "zoomClass": "desktop",
+  "zoomTiles": 20,
+  "zoomAxis": "width",
+  "zoomSteps": [
+   15,
+   20,
+   26
+  ],
+  "zoomIndex": 1,
+  "zoomVisibleTiles": 20,
+  "focus": [
+   33.5,
+   0,
+   38.3
+  ],
+  "viewport": [
+   1280,
+   720
+  ]
+ },
+ "buildTag": "0.2 \u00b7 888e1db",
+ "consoleErrors": []
+}

@@ -1,0 +1,65 @@
+{
+ "note": "Worst frame = max over the 20 s ?bench path and the forced shadow-refit frame. SwiftShader (software GL) on a cloud box: draw and triangle counts are valid, frame times are not phone numbers.",
+ "viewports": {
+  "phone-844x390": {
+   "s3-0.2-iso (committed, tools/s3_capture.py)": {
+    "draws": 52,
+    "tris": 97700,
+    "medianDraws": 37,
+    "medianTris": 64883
+   },
+   "iso (this build, ?cam=iso)": {
+    "draws": 52,
+    "tris": 95199,
+    "medianDraws": 37,
+    "medianTris": 64349
+   },
+   "stardew-k1 (this build, default)": {
+    "draws": 30,
+    "tris": 52081,
+    "medianDraws": 20,
+    "medianTris": 30085
+   }
+  },
+  "phone-390x844": {
+   "s3-0.2-iso (committed, tools/s3_capture.py)": {
+    "draws": 46,
+    "tris": 85463,
+    "medianDraws": 32,
+    "medianTris": 58466
+   },
+   "iso (this build, ?cam=iso)": {
+    "draws": 45,
+    "tris": 95243,
+    "medianDraws": 32,
+    "medianTris": 59968
+   },
+   "stardew-k1 (this build, default)": {
+    "draws": 34,
+    "tris": 64439,
+    "medianDraws": 24,
+    "medianTris": 32322
+   }
+  },
+  "desktop-1280x720": {
+   "s3-0.2-iso (committed, tools/s3_capture.py)": {
+    "draws": 77,
+    "tris": 164833,
+    "medianDraws": 64,
+    "medianTris": 127288
+   },
+   "iso (this build, ?cam=iso)": {
+    "draws": 77,
+    "tris": 162332,
+    "medianDraws": 64,
+    "medianTris": 125072
+   },
+   "stardew-k1 (this build, default)": {
+    "draws": 32,
+    "tris": 59327,
+    "medianDraws": 26,
+    "medianTris": 38473
+   }
+  }
+ }
+}

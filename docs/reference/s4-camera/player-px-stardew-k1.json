@@ -1,0 +1,74 @@
+{
+ "phone-844x390 default": {
+  "zoomIndex": 1,
+  "tilesVisible": 15,
+  "heightCssPx": 78.0,
+  "widthCssPx": 34.3
+ },
+ "phone-844x390 0": {
+  "zoomIndex": 0,
+  "tilesVisible": 11,
+  "heightCssPx": 105.7,
+  "widthCssPx": 45.7
+ },
+ "phone-844x390 1": {
+  "zoomIndex": 1,
+  "tilesVisible": 15,
+  "heightCssPx": 78.0,
+  "widthCssPx": 34.3
+ },
+ "phone-844x390 2": {
+  "zoomIndex": 2,
+  "tilesVisible": 20,
+  "heightCssPx": 59.3,
+  "widthCssPx": 26.7
+ },
+ "phone-390x844 default": {
+  "zoomIndex": 1,
+  "tilesVisible": 9,
+  "heightCssPx": 60.7,
+  "widthCssPx": 27.3
+ },
+ "phone-390x844 0": {
+  "zoomIndex": 0,
+  "tilesVisible": 7,
+  "heightCssPx": 77.0,
+  "widthCssPx": 34.3
+ },
+ "phone-390x844 1": {
+  "zoomIndex": 1,
+  "tilesVisible": 9,
+  "heightCssPx": 60.7,
+  "widthCssPx": 27.3
+ },
+ "phone-390x844 2": {
+  "zoomIndex": 2,
+  "tilesVisible": 12,
+  "heightCssPx": 46.0,
+  "widthCssPx": 21.3
+ },
+ "desktop-1280x720 default": {
+  "zoomIndex": 1,
+  "tilesVisible": 20,
+  "heightCssPx": 89.0,
+  "widthCssPx": 40.0
+ },
+ "desktop-1280x720 0": {
+  "zoomIndex": 0,
+  "tilesVisible": 15,
+  "heightCssPx": 118.0,
+  "widthCssPx": 52.0
+ },
+ "desktop-1280x720 1": {
+  "zoomIndex": 1,
+  "tilesVisible": 20,
+  "heightCssPx": 89.0,
+  "widthCssPx": 40.0
+ },
+ "desktop-1280x720 2": {
+  "zoomIndex": 2,
+  "tilesVisible": 26,
+  "heightCssPx": 69.0,
+  "widthCssPx": 32.0
+ }
+}

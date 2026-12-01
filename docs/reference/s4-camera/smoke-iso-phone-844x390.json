@@ -1,0 +1,106 @@
+{
+ "variant": "iso",
+ "viewport": [
+  844,
+  390
+ ],
+ "touch": true,
+ "dpr": 3,
+ "checks": {
+  "tapToMove": {
+   "from": [
+    33.5,
+    39.5
+   ],
+   "goal": [
+    32,
+    32
+   ],
+   "end": [
+    32.5,
+    32.5
+   ],
+   "tile": [
+    32,
+    32
+   ],
+   "ok": true
+  },
+  "oneCommandPerTap": {
+   "sent": 1,
+   "ok": true
+  },
+  "tapToTill": {
+   "tile": [
+    32,
+    34
+   ],
+   "tilled": true,
+   "playerTile": [
+    32,
+    33
+   ],
+   "ok": true
+  },
+  "holdDragTill": {
+   "row": [
+    [
+     26,
+     35
+    ],
+    [
+     27,
+     35
+    ],
+    [
+     31,
+     35
+    ],
+    [
+     32,
+     35
+    ]
+   ],
+   "tilled": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "ok": true
+  },
+  "pinchZoom": {
+   "zoomIndex": [
+    1,
+    2
+   ],
+   "commandsSent": 0,
+   "moved": [
+    2831,
+    2831
+   ],
+   "ok": true
+  }
+ },
+ "camera": {
+  "cam": "iso",
+  "fovDeg": 22,
+  "pitchDeg": 40,
+  "yawDeg": 45,
+  "vfovUsedDeg": 22,
+  "zoomTiles": 12,
+  "zoomAxis": "short",
+  "zoomIndex": 1,
+  "zoomVisibleTiles": 12,
+  "focus": [
+   33.5,
+   1,
+   39.49999999999999
+  ],
+  "viewport": [
+   844,
+   390
+  ]
+ },
+ "consoleErrors": []
+}

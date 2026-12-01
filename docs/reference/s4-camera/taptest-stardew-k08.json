@@ -1,0 +1,164 @@
+{
+ "phone-844x390 zoom0": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 2,
+  "offMap": 0,
+  "byKind": {
+   "screen-edge": {
+    "taps": 130,
+    "misPicks": 0
+   },
+   "terrace-edge": {
+    "taps": 70,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "phone-844x390 zoom1": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 1,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 105,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 95,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "phone-844x390 zoom2": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 1,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "phone-390x844 zoom0": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 0,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "phone-390x844 zoom1": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 8,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "phone-390x844 zoom2": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 8,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "desktop-1280x720 zoom0": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 2,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "desktop-1280x720 zoom1": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 1,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ },
+ "desktop-1280x720 zoom2": {
+  "taps": 200,
+  "misPicks": 0,
+  "hidden": 0,
+  "offMap": 0,
+  "byKind": {
+   "terrace-edge": {
+    "taps": 140,
+    "misPicks": 0
+   },
+   "screen-edge": {
+    "taps": 60,
+    "misPicks": 0
+   }
+  },
+  "badSamples": [],
+  "errors": []
+ }
+}

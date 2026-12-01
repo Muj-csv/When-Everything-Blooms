@@ -1,0 +1,111 @@
+{
+ "variant": "stardew-k08",
+ "viewport": [
+  844,
+  390
+ ],
+ "touch": true,
+ "dpr": 3,
+ "checks": {
+  "tapToMove": {
+   "from": [
+    33.5,
+    39.5
+   ],
+   "goal": [
+    38,
+    36
+   ],
+   "end": [
+    38.5,
+    36.5
+   ],
+   "tile": [
+    38,
+    36
+   ],
+   "ok": true
+  },
+  "oneCommandPerTap": {
+   "sent": 1,
+   "ok": true
+  },
+  "tapToTill": {
+   "tile": [
+    37,
+    36
+   ],
+   "tilled": true,
+   "playerTile": [
+    38,
+    36
+   ],
+   "ok": true
+  },
+  "holdDragTill": {
+   "row": [
+    [
+     32,
+     37
+    ],
+    [
+     33,
+     37
+    ],
+    [
+     34,
+     37
+    ],
+    [
+     35,
+     37
+    ]
+   ],
+   "tilled": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "ok": true
+  },
+  "pinchZoom": {
+   "zoomIndex": [
+    1,
+    2
+   ],
+   "commandsSent": 0,
+   "moved": [
+    2914,
+    2914
+   ],
+   "ok": true
+  }
+ },
+ "camera": {
+  "cam": "stardew",
+  "k": 0.8,
+  "pitchDeg": 51.34,
+  "yawDeg": 0,
+  "zoomClass": "phoneLandscape",
+  "zoomTiles": 15,
+  "zoomAxis": "width",
+  "zoomSteps": [
+   11,
+   15,
+   20
+  ],
+  "zoomIndex": 1,
+  "zoomVisibleTiles": 15,
+  "focus": [
+   33.5,
+   0,
+   38.3
+  ],
+  "viewport": [
+   844,
+   390
+  ]
+ },
+ "consoleErrors": []
+}
