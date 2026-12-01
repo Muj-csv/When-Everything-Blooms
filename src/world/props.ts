@@ -3,7 +3,7 @@
 // Footprints come from the asset manifest through an AssetLookup, so this stays sim-safe. Fills TileMap.occ
 // for occupying props so occlusion and later collision read one grid.
 import { createRng } from '../core/rng';
-import { PLACED, type Picks, RUNS, STAMPS, TILE_RULES } from '../../content/maps/island-s1';
+import { KEEP_CLEAR_TALL, PLACED, type Picks, RUNS, STAMPS, TILE_RULES } from '../../content/maps/island-s1';
 import type { AssetLookup } from '../data/assetManifest';
 import { CHUNK, Terrain, type TileMap, tileIndex, tileTop } from './islandMap';
 
@@ -130,6 +130,12 @@ export function placePropsReport(m: TileMap, assets: AssetLookup, seed = 7): Pla
     const asset = pick(band.picks);
     const quarter = Math.floor(rnd() * 4);
     const fp = asset === null ? [1, 1] : assets(asset)?.footprint;
+    if (band.vary && KEEP_CLEAR_TALL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1)) {
+      // Spend the rolls `add` would have spent, so the rest of the island's dressing does not reshuffle.
+      if (fp !== undefined && fp[0] === fp[1]) rnd();
+      rnd();
+      continue;
+    }
     add(asset, x, z, quarter, { jitterYaw: fp !== undefined && fp[0] === fp[1], vary: band.vary });
   }
   return { props, skippedPlaced, unknownIds: [...unknownIds] };

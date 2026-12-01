@@ -144,6 +144,16 @@ export const TILE_RULES: readonly TileRule[] = [
   { terrain: 'sand', bands: [{ p: 0.015, picks: [['rock-small', 1]] }] },
 ];
 
+/**
+ * Keep-clear zones for tall dressing (bands with `vary`: trees, pines), tile rects [x0, z0, x1, z1] inclusive.
+ * D-041 top-down camera: a tree draws k·height tiles up the screen, so a tall tree just south of the farm field
+ * covers the field and the player's start. The tile still rolls (the RNG stream is unchanged), it just stays open.
+ */
+export const KEEP_CLEAR_TALL: readonly (readonly [number, number, number, number])[] = [
+  [24, 42, 39, 46], // the row of meadow between the farm field and the hub road
+  [44, 38, 53, 43], // the village green round the well: an open plaza, its bench and the player stay visible
+];
+
 /** Inhabitants standing in the hub for S1 (v2 characters, WORLD §6); tile coords, yaw in degrees (0 = facing +z). */
 export const NPC_SPOTS: readonly { id: string; x: number; z: number; yawDeg?: number }[] = [
   { id: 'wyn', x: 45.5, z: 37.5 },              // outside her shop
