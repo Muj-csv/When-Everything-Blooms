@@ -16,7 +16,10 @@ import { placePropsReport, type Prop } from '../world/props';
 import { type AssetManifest, lookupFromManifest } from '../data/assetManifest';
 import { REGION_INDEX } from '../world/regions';
 import type { PickResult } from '../world/pick';
-import { defaultCameraConfig, IsoCameraRig } from './cameraRig';
+import { type CameraRig, defaultCameraConfig, IsoCameraRig } from './cameraRig';
+import { TopDownCameraRig } from './topDownRig';
+import { TOPDOWN_CAMERA } from '../data/camera';
+import { WATER_Y } from '../world/islandMap';
 import { TerrainView } from './terrain';
 import { greyFadeSink, PropsView } from './props';
 import { PackPropsView } from './packProps';
@@ -28,7 +31,7 @@ import { FxLayer } from './fxLayer';
 import { type ActorLayer, ActorsView } from './actors';
 import { CharacterActorsView } from './characterActors';
 import { NPC_SPOTS } from '../../content/maps/island-s1';
-import { clientToNdc, pickNdc } from './picking';
+import { clientToNdc, pickNdc, pickOblique } from './picking';
 import { makeTargetRing } from './actors';
 import type { Flags } from './flags';
 import type { FrameSample } from '../debug/bench';
@@ -39,11 +42,16 @@ const DEFAULT_ZOOM_INDEX = 1;
 const PORTRAIT_ZOOM_INDEX = 0;
 
 const now = (): number => performance.now();
-const SUN = new Vector3(-0.45, 1, 0.35).normalize();
+/** Direction toward the sun. Top-down (D-041): from the upper front-left, so south-facing fronts are lit and
+ * shadows fall back (north-east), mostly behind their casters. The iso rig keeps its S1 sun. */
+const SUN_TOPDOWN = new Vector3(-0.4, 1, 0.55).normalize();
+const SUN_ISO = new Vector3(-0.45, 1, 0.35).normalize();
+/** Character key light for the top-down view (the kit's grade lights from the west for the iso camera). */
+const KEY_TOPDOWN: [number, number, number] = [-0.45, 0.75, 0.55];
 const SKY = 0xd7e6e4;
 
 export interface S1App {
-  map: TileMap; props: Prop[]; rig: IsoCameraRig; renderer: WebGLRenderer; scene: Scene;
+  map: TileMap; props: Prop[]; rig: CameraRig; renderer: WebGLRenderer; scene: Scene;
   uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorLayer; fx: FxLayer;
   manifest: AssetManifest; mode: 'packs' | 'grey';
   occlusion: Occlusion; release: ReleaseTween; sim: Sim; controls: Controls;
@@ -126,24 +134,49 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun, sun.target);
 
-  // Characters (D-038) by default; capsules in the greybox fallback.
-  const actors: ActorLayer = mode === 'grey' ? new ActorsView() : new CharacterActorsView(lib);
+  const topDown = flags.cam !== 'iso';
+  const SUN = topDown ? SUN_TOPDOWN : SUN_ISO;
+  const k = flags.k ?? TOPDOWN_CAMERA.k;
+  // Characters (D-038) by default; capsules in the greybox fallback. NPCs without an authored yaw face the camera.
+  const actors: ActorLayer = mode === 'grey' ? new ActorsView() : new CharacterActorsView(lib, topDown ? 0 : Math.PI / 4);
+  if (topDown && actors instanceof CharacterActorsView) actors.shared.uniforms.uKeyDir.value.set(...KEY_TOPDOWN).normalize();
   scene.add(actors.group, actors.ring);
-  const occlusion = new Occlusion(map, props, packView ? [packView, greyFadeSink(propsView)] : [greyFadeSink(propsView)], now);
+  const extent = (p: Prop): { w: number; h: number } => {
+    const info = p.asset ? manifest.models[p.asset] : undefined;
+    if (info) {
+      const [sx, sy, sz] = info.size;
+      const q = Math.round(p.yaw / (Math.PI / 2)) % 2 !== 0;
+      return { w: (q ? sz : sx) * p.scale, h: sy * p.scale };
+    }
+    return GREY_EXTENT[p.kind];
+  };
+  const occlusion = new Occlusion(map, props, packView ? [packView, greyFadeSink(propsView)] : [greyFadeSink(propsView)], now,
+    topDown ? { k, extent } : null);
   occlusion.enabled = flags.occ === 'both';
   actors.silhouette.visible = flags.occ !== 'off';
   const fx = new FxLayer(map, uniforms, now);
   scene.add(fx.emitter);
   const release = new ReleaseTween(uniforms, 52.5, 26.5, farthestFrom(map, 52.5, 26.5, [REGION_INDEX.winter, REGION_INDEX.winterPocket]));
 
-  // Camera bounds: the walkable land, pulled in 1.5 tiles so the edge of the island frames the view.
-  const wb = walkBounds(map, sim.state.walk);
-  const rig = new IsoCameraRig(defaultCameraConfig(touch, { minX: wb.minX + 1.5, minZ: wb.minZ + 1.5, maxX: wb.maxX - 1.5, maxZ: wb.maxZ - 1.5 }));
-  rig.cfg.fovDeg = flags.fov; rig.cfg.pitchDeg = flags.pitch;
-  // Default zoom step per orientation (S3 measurement: the player must be >= 28 CSS px tall on phones).
+  // Camera. Top-down (D-041, default): clamped to the map rectangle, so the view never shows past the sea plane.
+  // Iso (`?cam=iso`, comparison only): the walkable land pulled in 1.5 tiles, FOV/pitch flags apply.
+  let rig: CameraRig;
+  let topRig: TopDownCameraRig | null = null;
+  if (topDown) {
+    topRig = new TopDownCameraRig({ k, touch, bounds: { minX: 0, minZ: 0, maxX: map.width, maxZ: map.depth }, groundY: WATER_Y, zoomIndex: TOPDOWN_CAMERA.defaultZoomIndex });
+    rig = topRig;
+  } else {
+    const wb = walkBounds(map, sim.state.walk);
+    const iso = new IsoCameraRig(defaultCameraConfig(touch, { minX: wb.minX + 1.5, minZ: wb.minZ + 1.5, maxX: wb.maxX - 1.5, maxZ: wb.maxZ - 1.5 }));
+    iso.cfg.fovDeg = flags.fov; iso.cfg.pitchDeg = flags.pitch;
+    rig = iso;
+  }
+  // Default zoom step. Top-down: the zoom sets already differ per orientation (data/camera.ts), so index 1
+  // everywhere. Iso: portrait starts one step closer (S3: the player must be >= 28 CSS px tall on phones).
   let userZoomed = flags.zoom !== null;
   const defaultZoom = (): void => {
     if (userZoomed) return;
+    if (topDown) { rig.setZoomIndex(TOPDOWN_CAMERA.defaultZoomIndex); return; }
     rig.setZoomIndex(touch && window.innerHeight > window.innerWidth ? PORTRAIT_ZOOM_INDEX : DEFAULT_ZOOM_INDEX);
   };
   if (flags.zoom !== null) rig.setZoomIndex(Math.round(flags.zoom)); else defaultZoom();
@@ -198,7 +231,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     renderer.shadowMap.needsUpdate = true;
     pendingShadowCull = true;
     rig.markShadowRefit();
-    lastZoom = rig.cfg.zoomIndex;
+    lastZoom = rig.zoomIndex;
     const tNow = now();
     if (refits > 0) refitMinMs = Math.min(refitMinMs, tNow - lastRefitAt);
     lastRefitAt = tNow;
@@ -206,7 +239,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   };
   // Occluder dither is limited to a soft screen-space circle around the player (≈1.75 tiles) and to fragments
   // nearer the camera than the player (regionTint FRAG_DITHER reads uIslaPlayer).
-  const DITHER_RADIUS_M = 1.75;
+  const DITHER_RADIUS_M = topDown ? 2.25 : 1.75;
   const pc = new Vector3(), pr = new Vector3(), right = new Vector3();
   const updateDitherCircle = (): void => {
     const cam = rig.camera, el = renderer.domElement;
@@ -233,7 +266,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   // player is going or what it will act on, the hover ring highlights an actionable tile before commit.
   const tapAt = (clientX: number, clientY: number): PickResult | null => {
     const n = clientToNdc(renderer.domElement, clientX, clientY);
-    return pickNdc(map, rig.camera, n.x, n.y);
+    return topRig ? pickOblique(map, topRig.view, n.x, n.y) : pickNdc(map, rig.camera, n.x, n.y);
   };
   const ringTile = (ring: { position: Vector3; visible: boolean }, i: number): void => {
     const top = map.height[i]! < 0 ? -0.15 : map.height[i]! + ((map.flags[i]! & TileFlag.Tilled) ? TILLED_LIFT : 0);
@@ -254,6 +287,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
       if (!p) return null;
       // The point on that tile's top plane under the pointer (drag-follow aims at it).
       const n = clientToNdc(renderer.domElement, cx, cy);
+      if (topRig) return topRig.groundAt(n.x, n.y, Math.max(0, map.height[p.i] ?? 0));
       ray.setFromCamera(nd.set(n.x, n.y), rig.camera);
       const top = Math.max(0, map.height[p.i] ?? 0), d = ray.ray.direction, o = ray.ray.origin;
       if (d.y > -1e-4) return { x: p.x + 0.5, z: p.z + 0.5 };
@@ -271,7 +305,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     zoomBy: (step) => { userZoomed = true; rig.zoomBy(step); },
     highlight: (i) => { if (i === null) hoverRing.visible = false; else ringTile(hoverRing, i); },
     holdCamera: (on) => { rig.hold = on; },
-    yawDeg: rig.cfg.yawDeg,
+    yawDeg: rig.yawDeg,
   });
   if (!flags.nohud) addZoomButtons((step) => { userZoomed = true; rig.zoomBy(step); });
 
@@ -373,10 +407,11 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     fx.update(dt);
     if (releaseAt >= 0 && tSec >= releaseAt) { release.start(); releaseAt = -1; }
     release.update(dtMs);
-    if ((rig.movedSinceRefit > REFIT_MOVE || rig.cfg.zoomIndex !== lastZoom) && now() - lastRefitAt >= 1000 / REFIT_HZ) fitShadow();
+    if ((rig.movedSinceRefit > REFIT_MOVE || rig.zoomIndex !== lastZoom) && now() - lastRefitAt >= 1000 / REFIT_HZ) fitShadow();
     cullProps();
     const fog = scene.fog as Fog;
-    fog.near = rig.lens.distance + 6; fog.far = rig.lens.distance + 70;
+    if (topDown) { fog.near = rig.focusDepth + 40; fog.far = rig.focusDepth + 120; } // top-down: no depth haze on screen
+    else { fog.near = rig.focusDepth + 6; fog.far = rig.focusDepth + 70; }
     renderer.render(scene, rig.camera);
     const cpu = now() - t0;
     const s: FrameSample = { t: ts, dt: rawMs, cpu, occ: occlusion.lastMs, calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
@@ -439,7 +474,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
         shadow: { refits, minIntervalMs: Number.isFinite(refitMinMs) ? Math.round(refitMinMs) : null, pad: SHADOW_PAD, refitMoveM: REFIT_MOVE, maxHz: REFIT_HZ },
         actors: actors.kind,
         occlusionMs: Math.round(occlusion.lastMs * 1000) / 1000, fading: occlusion.fadingCount,
-        lens: rig.lens, zoomTiles: rig.zoomVisibleTiles, near: rig.camera.near, far: rig.camera.far,
+        camera: rig.describe(), zoomTiles: rig.zoomVisibleTiles, near: rig.camera.near, far: rig.camera.far,
         bootMs: { manifest: tManifest - tBoot, world: tWorld - tManifest, terrain: tTerrain - tWorld, packs: tLoad, compileAsync: tCompile, firstFrame: firstFrameMs },
         releaseMs: release.timeMs, programs: renderer.info.programs?.length ?? -1,
       };
@@ -447,6 +482,11 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   };
   return app;
 }
+
+/** Greybox stand-in extents (width, height in metres) for the top-down cover test. */
+const GREY_EXTENT: Record<Prop['kind'], { w: number; h: number }> = {
+  tree: { w: 2.2, h: 4 }, pine: { w: 1.6, h: 5 }, house: { w: 3, h: 4 }, fence: { w: 1, h: 1 }, rock: { w: 1, h: 0.8 }, grass: { w: 0.5, h: 0.3 }, crop: { w: 0.5, h: 0.4 },
+};
 
 function farthestFrom(m: TileMap, ox: number, oz: number, regions: number[]): number {
   let d = 0;

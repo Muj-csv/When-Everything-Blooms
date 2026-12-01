@@ -6,9 +6,10 @@
 //    the camera holds still until the finger lifts.
 //  - Press on ground and drag → follow the finger/cursor (moveDir toward the point under it).
 //  - Two fingers → pinch zoom (snapped steps); a pinch never ends in a tap or a walk.
-//  - WASD/arrows → moveDir, screen-relative. E/Space → act on the auto-target; hold E/Space → repeat.
+//  - WASD/arrows → moveDir along the screen axes (top-down camera: W = north, D = east). E/Space → act on the auto-target; hold E/Space → repeat.
 //  - Mouse hover / touch-down highlights an actionable tile before anything happens.
 import type { Command } from '../core/commands';
+import { keyDirFor } from '../render/cameraMath';
 
 export interface ControlsHost {
   el: HTMLElement;
@@ -180,12 +181,8 @@ export class Controls {
     const has = (...ks: string[]) => ks.some((k) => this.keys.has(k));
     const up = (has('w', 'arrowup') ? 1 : 0) - (has('s', 'arrowdown') ? 1 : 0);
     const right = (has('d', 'arrowright') ? 1 : 0) - (has('a', 'arrowleft') ? 1 : 0);
-    if (up === 0 && right === 0) return { dx: 0, dz: 0 };
-    const y = (this.host.yawDeg * Math.PI) / 180;
-    // Camera sits at +x/+z looking down-north-west: screen-up = (-sin y, -cos y), screen-right = (cos y, -sin y).
-    const dx = -Math.sin(y) * up + Math.cos(y) * right, dz = -Math.cos(y) * up - Math.sin(y) * right;
-    const l = Math.hypot(dx, dz);
-    return { dx: Math.round((dx / l) * 1e4) / 1e4, dz: Math.round((dz / l) * 1e4) / 1e4 };
+    // Top-down camera (yaw 0): W = north = up the screen, D = east = right; no diagonal remap.
+    return keyDirFor(this.host.yawDeg, up, right);
   }
 
   /** Send moveDir when the wanted direction changes (drag-follow wins over keys while a finger is down). */

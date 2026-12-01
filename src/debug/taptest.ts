@@ -4,7 +4,7 @@
 // against the rendered terrain meshes (what the player actually sees under the finger).
 // mis-pick = grid pick ≠ rendered surface under the tap. hidden = the aimed-at tile is covered by a nearer
 // surface at that pixel (a visibility fact, not a picker error).
-import { type Object3D, type PerspectiveCamera, Vector3 } from 'three';
+import { type Camera, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { createRng } from '../core/rng';
 import { type TileMap, tileIndex } from '../world/islandMap';
 import type { PickResult } from '../world/pick';
@@ -14,7 +14,7 @@ import { round, showOverlay } from './overlay';
 
 export interface TapHost {
   map: TileMap;
-  camera: PerspectiveCamera;
+  camera: Camera;
   canvas: HTMLCanvasElement;
   terrain: Object3D[];
   pose(x: number, z: number): void;   // snap the camera focus and render once
@@ -28,6 +28,7 @@ export interface TapResult {
   taps: number; misPicks: number; hidden: number; offMap: number;
   byKind: Record<string, { taps: number; misPicks: number }>;
   topQuarter: { taps: number; misPicks: number };
+  /** Perspective (iso) only: projected tile height at the top edge vs the centre. Parallel projections: 1. */
   topEdgeTileRatio: number;
   samples: { kind: string; sx: number; sy: number; grid: string; truth: string; aim: string }[];
 }
@@ -42,7 +43,7 @@ export function runTapTest(host: TapHost, total = 200): TapResult {
   const res: TapResult = {
     kind: 'isla-taptest', label: host.label, build: __BUILD__, config: host.config,
     taps: 0, misPicks: 0, hidden: 0, offMap: 0, byKind: {}, topQuarter: { taps: 0, misPicks: 0 },
-    topEdgeTileRatio: round(topEdgeTileRatio(Number(host.config.pitchDeg), host.camera.fov), 3), samples: [],
+    topEdgeTileRatio: host.camera instanceof PerspectiveCamera ? round(topEdgeTileRatio(Number(host.config.pitchDeg), host.camera.fov), 3) : 1, samples: [],
   };
   const h = (x: number, z: number): number => m.height[tileIndex(m, x, z)] ?? -9;
   const edges: [number, number, number, number][] = []; // tile x, z, dir dx, dz toward the different neighbour

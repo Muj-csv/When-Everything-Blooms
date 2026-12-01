@@ -50,4 +50,10 @@ describe('parseFlags', () => {
     expect(parseFlags('?fov=25&pitch=35&taptest=1', true)).toMatchObject({ fov: 25, pitch: 35, taptest: true });
     expect(parseFlags('?fov=25&pitch=35&taptest=1&bench', false)).toMatchObject({ fov: 22, pitch: 40, taptest: false, bench: true });
   });
+  it('D-041: the top-down camera is the default; ?cam=iso and ?k= work in every build (comparison round)', () => {
+    expect(parseFlags('', false)).toMatchObject({ cam: 'stardew', k: null });
+    expect(parseFlags('?cam=iso', false)).toMatchObject({ cam: 'iso' });
+    expect(parseFlags('?k=0.8', false)).toMatchObject({ cam: 'stardew', k: 0.8 });
+    expect(parseFlags('?k=9', true).k).toBe(1.5);
+  });
 });

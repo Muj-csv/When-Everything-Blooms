@@ -4,15 +4,17 @@
 // lantern is the pack model (`lantern`, D-037) hung on his pole's `lantern` socket. One ink hull per actor
 // (2 draws each) and a player silhouette that draws only where the player is hidden (GreaterDepth).
 import {
-  type BufferGeometry, type Camera, Frustum, Matrix4, Sphere, Vector3 as V3, GreaterDepth, Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D,
+  type BufferGeometry, type Camera, Frustum, Matrix4, Sphere, Vector3 as V3, Group, Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D,
   SkinnedMesh, type Texture, type Vector3,
 } from 'three';
 import { ChibiActor, CHARACTERS } from './character';
 import { createIslaMaterial, createIslaShared, createRampAtlas, GRADES, type IslaShared, updateIslaFrame } from './materials/IslaMaterial';
 import { type ActorLayer, makeTargetRing } from './actors';
+import { PLAYER_ORDER, SILHOUETTE_ORDER, silhouetteMaterial } from './occlusion';
 import type { AssetLibrary } from './assetLibrary';
 
-const FACE_CAMERA = Math.PI / 4; // camera sits at +x/+z (yaw 45°); the kit's forward is +z
+/** Default yaw for actors with no authored facing: toward the camera (top-down: 0 = facing south, +z, the kit's
+ * forward; the iso rig sits at +x/+z, so π/4). */
 const WALK_SPEED = 0.6; // m/s above which the player plays `walk`
 
 export class CharacterActorsView implements ActorLayer {
@@ -28,7 +30,7 @@ export class CharacterActorsView implements ActorLayer {
   private readonly mats: ConstructorParameters<typeof ChibiActor>[1];
   private lanternMaterial: MeshBasicMaterial | ReturnType<typeof createIslaMaterial> | null = null;
 
-  constructor(private readonly lib: AssetLibrary | null) {
+  constructor(private readonly lib: AssetLibrary | null, private readonly faceCamera = 0) {
     // The island is lit by three's lights; the characters keep their own ramp lighting. Distance fog is pushed
     // out to the S1 camera's range (its look target is ~30-50 m away), so only the far island fades.
     this.shared = createIslaShared({ ...GRADES.hubDay, fogDistStart: 40, fogDistEnd: 110 });
@@ -41,11 +43,12 @@ export class CharacterActorsView implements ActorLayer {
     this.playerActor = this.spawn('player', 0);
     this.player = this.playerActor.root;
     this.player.name = 'player';
-    const sil = new MeshBasicMaterial({ color: 0x3a2a3f, transparent: true, opacity: 0.55, depthWrite: false, depthFunc: GreaterDepth });
-    this.silhouette = new SkinnedMesh(this.playerActor.mesh.geometry, sil);
+    // The player's meshes draw after its silhouette (occlusion.ts explains the order).
+    this.playerActor.root.traverse((o) => { o.renderOrder = PLAYER_ORDER; });
+    this.silhouette = new SkinnedMesh(this.playerActor.mesh.geometry, silhouetteMaterial());
     this.silhouette.bind(this.playerActor.mesh.skeleton, this.playerActor.mesh.bindMatrix);
     this.silhouette.frustumCulled = false;
-    this.silhouette.renderOrder = 10;
+    this.silhouette.renderOrder = SILHOUETTE_ORDER;
     this.silhouette.name = 'player-silhouette';
     this.playerActor.root.add(this.silhouette);
   }
@@ -55,7 +58,7 @@ export class CharacterActorsView implements ActorLayer {
     if (!def) throw new Error(`no character ${id}`);
     const a = new ChibiActor(def, this.mats, seed);
     for (const m of [a.mesh, a.ink]) if (m) { m.castShadow = false; m.receiveShadow = false; } // blob shadows later (ART §3.5)
-    a.root.rotation.y = FACE_CAMERA;
+    a.root.rotation.y = this.faceCamera;
     this.actors.push(a);
     this.group.add(a.root);
     return a;
@@ -65,7 +68,7 @@ export class CharacterActorsView implements ActorLayer {
     spots.forEach((s, i) => {
       const a = this.spawn(s.id ?? 'wyn', i + 1);
       a.root.position.set(s.x, s.y, s.z);
-      a.root.rotation.y = s.yaw ?? FACE_CAMERA;
+      a.root.rotation.y = s.yaw ?? this.faceCamera;
       a.root.name = `npc:${a.def.id}`;
       this.clones.push(a.root);
       if (a.def.id === 'corwin') this.hangLantern(a);

@@ -43,8 +43,7 @@ async function boot(): Promise<void> {
 
   const label = flags.label;
   const config = {
-    fovDeg: app.rig.cfg.fovDeg, pitchDeg: app.rig.cfg.pitchDeg, yawDeg: app.rig.cfg.yawDeg,
-    vfovUsedDeg: Math.round(app.rig.lens.vfovDeg * 100) / 100, zoomTiles: app.rig.cfg.zoomSteps[app.rig.cfg.zoomIndex],
+    ...app.rig.describe(),
     touch, occ: flags.occ, props: app.mode, material: 'MeshStandardMaterial+regionTint (onBeforeCompile)', shadowMap: 1024, mode: import.meta.env.MODE,
   };
   const bench = async (seconds = flags.benchSeconds): Promise<unknown> => {
@@ -70,6 +69,8 @@ async function boot(): Promise<void> {
       ready: Promise.resolve(true), flags, config, bench, taptest,
       release: () => app.release.start(), releaseSeek: (ms: number) => app.release.seek(ms),
       setFocus: (x: number, z: number) => app.setFocus(x, z), zoom: (i: number) => app.rig.setZoomIndex(i),
+      camera: () => ({ ...app.rig.describe(), zoomIndex: app.rig.zoomIndex, zoomVisibleTiles: app.rig.zoomVisibleTiles, focus: app.rig.focus.toArray(),
+        viewport: [window.innerWidth, window.innerHeight] }),
       stats: () => app.stats(), renderOnce: () => app.renderOnce(false),
       ring: (x: number, z: number) => app.ringAt(x, z),
       fx: (op: 'start' | 'expire') => { if (op === 'start') app.fx.start(31, 38, 2); else app.fx.expire(); return app.fx.events.at(-1); },
@@ -84,12 +85,12 @@ async function boot(): Promise<void> {
       verbAt: (i: number) => app.sim.verbAt(i),
       tileToScreen: (x: number, z: number) => app.tileToScreen(x, z),
       playerVisible: (v: boolean) => { app.setPlayerVisible(v); app.renderOnce(false); },
-      zoomIndex: () => app.rig.cfg.zoomIndex,
+      zoomIndex: () => app.rig.zoomIndex,
       sent: () => app.controls.sent,
       log: () => app.sim.log.slice(-50),
     };
   }
-  if (!flags.nohud) testMenu();
+  if (!flags.nohud) testMenu(flags.cam, flags.k);
   document.body.dataset.islaReady = '1';
   if (flags.taptest) await taptest();
   if (flags.bench) await bench();
@@ -98,7 +99,7 @@ async function boot(): Promise<void> {
 void boot();
 
 /** Phone-friendly test menu: each button reloads with hash flags (no typing URLs on a phone). */
-function testMenu(): void {
+function testMenu(cam: 'stardew' | 'iso', k: number | null): void {
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;right:8px;top:8px;font:13px system-ui;z-index:10;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px';
   const panel = document.createElement('div');
@@ -113,10 +114,17 @@ function testMenu(): void {
     location.hash = flags + (l ? `&label=${l}` : '');
     location.reload();
   };
+  // D-041 comparison round: the camera toggle keeps the other camera one tap away; FOV/pitch only exist in the
+  // diorama (iso) rig, so those buttons show only there.
+  const keep = cam === 'iso' ? 'cam=iso&' : (k !== null ? `k=${k}&` : '');
   const items: [string, string][] = [
-    ['Run benchmark (25 s, don\'t touch)', 'bench'], ['Run tap test', 'taptest=1'], ['Play the Exhale (release)', 'release=1'],
-    ['Camera FOV 20°', 'fov=20'], ['Camera FOV 22° (default)', 'fov=22'], ['Camera FOV 25°', 'fov=25'], ['Camera FOV 30°', 'fov=30'],
-    ['Pitch 35°', 'pitch=35'], ['Jar FX demo', 'fx=1'], ['Greybox props (compare)', 'grey=1'], ['Greybox benchmark', 'grey=1&bench'], ['Reset', ''],
+    [`Camera: Stardew / Diorama (now ${cam === 'iso' ? 'Diorama' : 'Stardew'})`, cam === 'iso' ? '' : 'cam=iso'],
+    ...(cam === 'iso'
+      ? [['Camera FOV 20°', 'cam=iso&fov=20'], ['Camera FOV 22° (default)', 'cam=iso&fov=22'], ['Camera FOV 25°', 'cam=iso&fov=25'],
+        ['Camera FOV 30°', 'cam=iso&fov=30'], ['Pitch 35°', 'cam=iso&pitch=35']] as [string, string][]
+      : [['Stardew height k 1.0 (default)', ''], ['Stardew height k 0.8', 'k=0.8']] as [string, string][]),
+    ['Run benchmark (25 s, don\'t touch)', `${keep}bench`], ['Run tap test', `${keep}taptest=1`], ['Play the Exhale (release)', `${keep}release=1`],
+    ['Jar FX demo', `${keep}fx=1`], ['Greybox props (compare)', `${keep}grey=1`], ['Greybox benchmark', `${keep}grey=1&bench`], ['Reset', ''],
   ];
   for (const [text, flags] of items) {
     const b = document.createElement('button');

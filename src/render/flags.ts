@@ -1,10 +1,13 @@
-// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench, ?grey, ?fx and ?label.
+// URL flags (ARCHITECTURE §19). Dev/test builds honour all of them; prod honours only ?bench, ?grey, ?fx, ?label
+// and, for the D-041 comparison round, ?cam=iso|stardew and ?k= (top-down height slope).
 // ?fx=1 runs the jar-fx demo (off by default since 0.2; review F5).
 // ?grey=1 swaps the pack models for the greybox stand-ins (same placement), for comparison and as a fallback.
 export interface Flags {
   bench: boolean; benchSeconds: number; taptest: boolean; release: boolean; grey: boolean;
   fov: number; pitch: number; zoom: number | null; occ: 'off' | 'sil' | 'both'; dpr: number | null;
   focus: { x: number; z: number } | null; label: string; nohud: boolean; fx: boolean;
+  /** D-041: 'stardew' = top-down (default), 'iso' = the previous 45° diorama rig. fov/pitch apply only to iso. */
+  cam: 'stardew' | 'iso'; k: number | null;
 }
 
 const num = (v: string | null, lo: number, hi: number): number | null => {
@@ -20,6 +23,7 @@ export function parseFlags(search: string, dev: boolean): Flags {
     bench: on('bench'), benchSeconds: num(q.get('bench'), 5, 120) ?? 20,
     taptest: false, release: false, grey: on('grey'), fov: 22, pitch: 40, zoom: null, occ: 'both', dpr: null,
     focus: null, label: q.get('label')?.slice(0, 80) ?? 'unlabelled-device', nohud: false, fx: on('fx'),
+    cam: q.get('cam') === 'iso' ? 'iso' : 'stardew', k: num(q.get('k'), 0.4, 1.5),
   };
   if (q.get('bench') === '1' || q.get('bench') === '') f.benchSeconds = 20;
   if (!dev) return f;

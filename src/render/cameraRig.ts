@@ -1,6 +1,7 @@
-// IsoCameraRig (ARCHITECTURE §7, ART_DIRECTION §5). Kept code. Perspective is the default; the orthographic
-// branch is an S1 emergency fallback and is not built unless a gate fails (only the type is reserved).
-import { PerspectiveCamera, Vector3 } from 'three';
+// Camera rigs (ARCHITECTURE §7). D-041: the default is the Stardew-style top-down rig (topDownRig.ts); the
+// IsoCameraRig below is the previous 45° perspective diorama rig, kept behind `?cam=iso` / the Test menu for one
+// comparison round, then removed. Both implement CameraRig, which is all s1App and main.ts use.
+import { type OrthographicCamera, PerspectiveCamera, Vector3 } from 'three';
 import { DEG, type Lens, solveClip, solveLens, type Spring1, springStep, ZOOM_STEPS } from './cameraMath';
 
 export interface IsoCameraConfig {
@@ -26,7 +27,38 @@ export const defaultCameraConfig = (touch: boolean, bounds: IsoCameraConfig['bou
   bounds, heightRange: { min: -3, max: 9 },
 });
 
-export class IsoCameraRig {
+export type CameraMode = 'stardew' | 'iso';
+
+/** What the island view needs from a camera rig. */
+export interface CameraRig {
+  readonly mode: CameraMode;
+  readonly camera: PerspectiveCamera | OrthographicCamera;
+  /** Smoothed focus point (world). */
+  readonly focus: Vector3;
+  /** Camera yaw in degrees (screen-relative keys): 0 = grid-aligned, 45 = the iso rig. */
+  readonly yawDeg: number;
+  readonly zoomIndex: number;
+  readonly zoomSteps: readonly number[];
+  /** Current (eased) zoom: visible tiles across the zoom axis. */
+  readonly zoomVisibleTiles: number;
+  /** View depth of the focus from the camera (distance fog starts past it). */
+  readonly focusDepth: number;
+  /** While true the follow goal stays put (a finger is painting tiles). */
+  hold: boolean;
+  /** Focus travel since the last shadow refit (world units). */
+  readonly movedSinceRefit: number;
+  setViewport(width: number, height: number): void;
+  setZoomIndex(i: number): void;
+  zoomBy(step: number): void;
+  snapTo(x: number, y: number, z: number): void;
+  update(dt: number, tx: number, ty: number, tz: number): void;
+  markShadowRefit(): void;
+  /** Numbers for bench/taptest/debug reports. */
+  describe(): Record<string, unknown>;
+}
+
+export class IsoCameraRig implements CameraRig {
+  readonly mode = 'iso' as const;
   readonly camera: PerspectiveCamera;
   readonly cfg: IsoCameraConfig;
   lens: Lens = { vfovDeg: 22, hfovDeg: 22, distance: 30 };
@@ -123,4 +155,12 @@ export class IsoCameraRig {
 
   markShadowRefit(): void { this.lastRefit.copy(this.focus); this.movedSinceRefit = 0; }
   get zoomVisibleTiles(): number { return this.zoomTiles; }
+  get yawDeg(): number { return this.cfg.yawDeg; }
+  get zoomIndex(): number { return this.cfg.zoomIndex; }
+  get zoomSteps(): readonly number[] { return this.cfg.zoomSteps; }
+  get focusDepth(): number { return this.lens.distance; }
+  describe(): Record<string, unknown> {
+    return { cam: 'iso', fovDeg: this.cfg.fovDeg, pitchDeg: this.cfg.pitchDeg, yawDeg: this.cfg.yawDeg,
+      vfovUsedDeg: Math.round(this.lens.vfovDeg * 100) / 100, zoomTiles: this.cfg.zoomSteps[this.cfg.zoomIndex], zoomAxis: 'short' };
+  }
 }
