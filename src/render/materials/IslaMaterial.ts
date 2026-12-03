@@ -29,6 +29,16 @@
  *   ISLA_INK   inverted-hull ink pass (BackSide): pushes vertices along the skinned smooth normal
  *              (aSmoothN) by uInkPx drawing-buffer pixels; colour = the row's shadow band darkened toward
  *              uInkColor (sel-out style), so ink is never the reserved interact.ink / actor.xray tokens.
+ * v0.3 (Round A of 0.3, Artisan):
+ *   uExposure  shared clock tint (vec3 multiply, 1 = day) written by the LightingDriver (render/lighting), applied to
+ *              every path before fog, so characters and crops darken and cool with the pack world at dusk/night.
+ *   uNightGlow shared 0..1 night factor (Moonbean pods, ART_DIRECTION §7); uTwos = time on twos (15 poses/s);
+ *              uMotion = 1 normal, 0 reduced motion (wind ×0.3, no hop, static sparkle).
+ *   ISLA_CROP  instanced crops (render/crops): every keyframe of a crop is merged into one geometry; vertices whose
+ *              aCrop.x (keyframe) differs from the instance's iCrop.x collapse, so a crop type costs ONE draw per chunk.
+ *              aCrop = (keyframe, sway weight, kind 0 body / 1 glow / 2 sparkle / 3 soft glow (40%), hull). The ink hull is baked into
+ *              the same geometry (flipped winding, hull = 1), pushed out in screen pixels like ISLA_INK: no 2nd draw.
+ *              iCrop = (keyframe, phase, flags: 1 thirsty droop, 2 ready hop + sparkle, 4 glow allowed, unused).
  * Skinning and instancing come from three's own USE_SKINNING / USE_INSTANCING.
  */
 import {
@@ -117,7 +127,26 @@ export interface IslaSharedUniforms {
   uInkPx: U<number>; uInkColor: U<Color>; uInkDarken: U<number>;
   /** ISLA_INK: hull pushed this far (m) away from the camera so it never pokes through overlapping parts. */
   uInkPush: U<number>;
+  /** Clock tint multiply (LightingDriver); (1,1,1) = no change. */
+  uExposure: U<Color>;
+  /** 0 day … 1 night: Moonbean glow, window glows. */
+  uNightGlow: U<number>;
+  /** Seconds, quantised to twos (15 poses/s), for crop sway and hops. */
+  uTwos: U<number>;
+  /** 1 = normal motion, 0 = reduced motion. */
+  uMotion: U<number>;
 }
+
+/**
+ * The hub clock's light, shared by EVERY IslaShared (characters, crops, labs): the LightingDriver
+ * (render/lighting/farmLighting.ts) writes these two IUniform objects once per frame, so characters and crops
+ * follow the clock without the driver needing a handle on each actor layer. Labs and the icon renderer that never
+ * run a driver keep the defaults (day: no tint, no glow).
+ */
+export const ISLA_CLOCK: { uExposure: IUniform<Color>; uNightGlow: IUniform<number> } = {
+  uExposure: { value: new Color(1, 1, 1) },
+  uNightGlow: { value: 0 },
+};
 
 /** Shared uniform objects: every material spreads these same IUniform objects, so updates are O(1). */
 export interface IslaShared {
@@ -140,6 +169,7 @@ export function createIslaShared(grade: IslaGrade = GRADES.hubDay): IslaShared {
     uBandA: { value: 0.4 }, uBandB: { value: 0.66 }, uBandSoft: { value: 0.08 },
     uBands: { value: new Vector3(0.38, 0.6, 0.9) }, uRimBand: { value: 0.62 },
     uInkPx: { value: 1.5 }, uInkColor: { value: new Color('#2e2230') }, uInkDarken: { value: 0.55 }, uInkPush: { value: 0.02 },
+    uExposure: ISLA_CLOCK.uExposure, uNightGlow: ISLA_CLOCK.uNightGlow, uTwos: { value: 0 }, uMotion: { value: 1 },
   };
   const shared: IslaShared = { uniforms: u, rampAtlases: new Set() };
   applyGrade(shared, grade);
@@ -200,6 +230,9 @@ export interface IslaMaterialOptions {
   ramps?: RampAtlas;
   /** ISLA_INK: the inverted-hull outline pass for the same geometry (needs `ramps`). */
   ink?: boolean;
+  /** Extra per-material uniforms (e.g. a crop's sparkle pivot). Part of the cache key via `cacheKey`. */
+  uniforms?: Record<string, IUniform>;
+  cacheKey?: string;
 }
 
 const VERT = /* glsl */ `
@@ -224,6 +257,14 @@ uniform float uInkMul;
 uniform float uInkPush;
 uniform vec2 uResolution;
 #endif
+#ifdef ISLA_CROP
+attribute vec4 aCrop;
+attribute vec3 aSmoothN;
+attribute vec4 iCrop;
+uniform float uTwos; uniform float uMotion; uniform float uInkPx; uniform float uInkPush; uniform vec2 uResolution;
+uniform vec3 uSparkle; uniform float uSway;
+varying float vHull; varying float vGlow; varying float vSpark; varying float vPhase;
+#endif
 void main() {
   #include <beginnormal_vertex>
 #ifdef ISLA_INK
@@ -232,6 +273,53 @@ void main() {
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
+#ifdef ISLA_CROP
+  // Keyframe select: vertices of the other keyframes collapse to a point (degenerate, rasterise nothing).
+  bool cropOn = abs(aCrop.x - iCrop.x) < 0.5;
+  float cflags = iCrop.z;
+  float thirsty = mod(cflags, 2.0);
+  float ready = mod(floor(cflags / 2.0), 2.0);
+  float glowOk = mod(floor(cflags / 4.0), 2.0);
+  vHull = aCrop.w; vGlow = (aCrop.z > 0.5 && aCrop.z < 1.5 ? 1.0 : (aCrop.z > 2.5 ? 0.4 : 0.0)) * glowOk; vSpark = aCrop.z > 1.5 && aCrop.z < 2.5 ? 1.0 : 0.0; vPhase = iCrop.y;
+  float tw = uTwos + iCrop.y * 7.0;
+  // Sway on twos (ART §10: wind 30% under reduced motion): x leans, z a little, weighted by height.
+  float sw = aCrop.y * uSway * mix(0.3, 1.0, uMotion);
+  transformed.x += sw * (sin(tw * 1.7) * 0.75 + sin(tw * 3.1 + 1.3) * 0.25);
+  transformed.z += sw * 0.35 * sin(tw * 1.3 + 0.7);
+  // Paused (thirsty / no sky): the plant slumps toward the viewer and spreads a little (GAME_DESIGN: droop);
+  // rigid parts (mound, stake) and the sparkle stay put.
+  if (thirsty > 0.5 && vSpark < 0.5 && aCrop.y > 0.0) { transformed.z += transformed.y * 0.3; transformed.x *= 1.08; transformed.y *= 0.86; }
+  // Ready: a small hop every 3.2 s (anticipation squash → stretch → settle); none under reduced motion.
+  if (ready > 0.5 && vSpark < 0.5 && uMotion > 0.5) {
+    float h = mod(tw * 0.3125, 1.0) * 3.2; // seconds into this cycle
+    float s = 1.0;
+    if (h < 0.12) s = 1.0 - 0.07 * sin(h / 0.12 * 1.5708);
+    else if (h < 0.36) s = 0.93 + 0.13 * sin((h - 0.12) / 0.24 * 3.1416) + 0.07 * (h - 0.12) / 0.24;
+    else if (h < 0.7) s = 1.0 + 0.03 * cos((h - 0.36) / 0.34 * 4.712) * (1.0 - (h - 0.36) / 0.34);
+    transformed.y *= s; transformed.xz *= 1.0 + (1.0 - s) * 0.5;
+  }
+  // Sparkle: a slow twinkle (scale about its pivot); static under reduced motion.
+  if (vSpark > 0.5) {
+    float k = uMotion > 0.5 ? 0.8 + 0.28 * sin(tw * 2.2) : 1.0;
+    transformed = uSparkle + (transformed - uSparkle) * k * ready;
+  }
+  // Harvest pop (iCrop.w = start time on the uTwos clock, 0 = none): anticipation squash 100 ms → release, a
+  // stretched hop up 0.42 m (ease-out) → settle at the apex, then it shrinks away into the bag. Reduced motion:
+  // a 200 ms shrink in place.
+  if (iCrop.w > 0.0) {
+    float p = max(0.0, uTwos - iCrop.w);
+    if (uMotion < 0.5) {
+      transformed *= clamp(1.0 - p / 0.2, 0.0, 1.0);
+    } else {
+      float sy = 1.0, sxz = 1.0, lift = 0.0, gone = 1.0;
+      if (p < 0.1) { float a = sin(p / 0.1 * 1.5708); sy = 1.0 - 0.18 * a; sxz = 1.0 + 0.1 * a; }
+      else if (p < 0.32) { float a = (p - 0.1) / 0.22; float e = 1.0 - (1.0 - a) * (1.0 - a); sy = 0.82 + 0.4 * sin(a * 3.1416 * 0.75); sxz = 1.1 - 0.2 * e; lift = 0.42 * e; }
+      else { float a = clamp((p - 0.32) / 0.28, 0.0, 1.0); sy = 1.0 + 0.06 * cos(a * 6.2832) * (1.0 - a); sxz = 0.92 + 0.08 * a; lift = 0.42 + 0.06 * a; gone = 1.0 - smoothstep(0.45, 1.0, a); }
+      transformed.y *= sy * gone; transformed.xz *= sxz * gone; transformed.y += lift;
+    }
+  }
+  if (!cropOn) transformed = vec3(0.0);
+#endif
   vObjPos = transformed;
   #include <skinning_vertex>
 #ifdef ISLA_VCOL
@@ -250,11 +338,26 @@ void main() {
 #ifdef ISLA_INK
   wp.xyz += normalize(wp.xyz - cameraPosition) * uInkPush;
 #endif
+#ifdef ISLA_CROP
+  if (aCrop.w > 0.5) wp.xyz += (isOrthographic ? normalize(-vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(wp.xyz - cameraPosition)) * uInkPush;
+#endif
   vPosW = wp.xyz;
   vNormalW = normalize(mat3(modelMatrix) * n);
   gl_Position = projectionMatrix * viewMatrix * wp;
 #ifdef ISLA_RAMP
   vPart = aPart;
+#endif
+#ifdef ISLA_CROP
+  if (aCrop.w > 0.5) {
+    vec3 sn = aSmoothN;
+  #ifdef USE_INSTANCING
+    sn = mat3(instanceMatrix) * sn;
+  #endif
+    vec2 np = (projectionMatrix * viewMatrix * vec4(normalize(mat3(modelMatrix) * sn), 0.0)).xy * uResolution;
+    float ln = length(np);
+    vec2 dir = ln > 1e-6 ? np / ln : vec2(0.0);
+    gl_Position.xy += dir * (uInkPx * 2.0 / uResolution) * gl_Position.w;
+  }
 #endif
 #ifdef ISLA_INK
   // screen-constant hull: offset in pixels along the projected smooth normal
@@ -283,6 +386,11 @@ uniform vec3 uFogColor; uniform float uFogHeightDensity; uniform float uFogBase;
 uniform float uFogDistStart; uniform float uFogDistEnd; uniform float uFogMax;
 uniform float uHeld; uniform float uGrain; uniform float uHaze;
 uniform float uBandA; uniform float uBandB; uniform float uBandSoft;
+uniform vec3 uExposure; uniform float uNightGlow;
+#ifdef ISLA_CROP
+uniform vec3 uGlowColor; uniform vec3 uSparkColor; uniform float uMotion;
+varying float vHull; varying float vGlow; varying float vSpark; varying float vPhase;
+#endif
 varying vec4 vCol; varying vec3 vPosW; varying vec3 vNormalW; varying vec3 vObjPos; varying vec2 vUv;
 #ifdef ISLA_RAMP
 uniform sampler2D uRamp; uniform float uRampRows; uniform vec3 uBands; uniform float uRimBand;
@@ -320,9 +428,21 @@ void main() {
 #else
   vec3 col = mix(rampCol(0.0) * uInkDarken, uInkColor, 0.5);
 #endif
+  col *= uExposure;
   col = islaFog(col);
   gl_FragColor = vec4(col, 1.0);
 #elif defined(ISLA_RAMP)
+#ifdef ISLA_CROP
+  if (vHull > 0.5) {
+    vec3 ic = mix(rampCol(0.0) * uInkDarken, uInkColor, 0.5);
+    if (vSpark > 0.5) ic = mix(uInkColor, uSparkColor, 0.25);
+    ic *= mix(uExposure, vec3(1.0), 0.35 * vGlow * uNightGlow);
+    gl_FragColor = vec4(islaFog(ic), 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
+#endif
   vec3 N = normalize(vNormalW);
   N = gl_FrontFacing ? N : -N;
   vec3 V = normalize(cameraPosition - vPosW);
@@ -339,6 +459,13 @@ void main() {
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, uSaturation);
   col = col * uGain + uLift * (1.0 - col);
+  col *= uExposure;
+#ifdef ISLA_CROP
+  // Moonbean glow (glow.wonder): only at night, a 4 s breath with per-instance phase (steady under reduced motion).
+  float pulse = uMotion > 0.5 ? 0.82 + 0.18 * sin(uTime * 1.5708 + vPhase * 6.2832) : 0.9;
+  col = mix(col, uGlowColor * (0.75 + 0.45 * pulse), vGlow * uNightGlow);
+  if (vSpark > 0.5) col = uSparkColor * mix(uExposure, vec3(1.0), 0.5);
+#endif
   col = islaFog(col);
 #ifdef ISLA_HAZE
   float sy = gl_FragCoord.y / uResolution.y;
@@ -370,6 +497,7 @@ void main() {
   col += rim * back * uRimStrength * uRimColor * (0.35 + 0.65 * albedo);
 #endif
   col = mix(col, albedo, vCol.a);
+  col *= uExposure;
 #ifdef ISLA_GRAIN
   float g = islaNoise(vObjPos * 38.0) * 0.6 + islaNoise(vObjPos * 91.0) * 0.4;
   col *= 1.0 + (g - 0.5) * 2.0 * uGrain;
@@ -402,6 +530,7 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
     opts.atlas?.uuid ?? '-', opts.variant ?? 'base', opts.vertexColors ? 'v' : '', rim ? 'r' : '', grain ? 'g' : '',
     haze ? 'h' : '', opts.blob ? 'b' : '', opts.doubleSided ? 'd' : '', new Color(opts.color ?? '#ffffff').getHexString(),
     opts.opacity ?? 1, JSON.stringify(opts.defines ?? {}), opts.ramps ? `ramp${opts.ramps.texture.uuid}` : '', opts.ink ? 'ink' : '',
+    opts.cacheKey ?? '',
   ].join('|');
   const hit = cache.get(key);
   if (hit) return hit;
@@ -430,6 +559,7 @@ export function createIslaMaterial(opts: IslaMaterialOptions): ShaderMaterial {
       uRamp: { value: opts.ramps?.texture ?? null },
       uRampRows: { value: RampAtlas.MAX_ROWS },
       uInkMul: { value: 1 },
+      ...opts.uniforms,
     },
     side,
     transparent: !!opts.blob || (opts.opacity ?? 1) < 1,

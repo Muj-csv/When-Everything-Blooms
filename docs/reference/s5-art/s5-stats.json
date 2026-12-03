@@ -1,0 +1,384 @@
+{
+ "s5-lineup-z0.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 4
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "_budget": {
+  "trisPerKeyframe": {
+   "turnip": [
+    {
+     "body": 55,
+     "hull": 0
+    },
+    {
+     "body": 80,
+     "hull": 32
+    },
+    {
+     "body": 40,
+     "hull": 40
+    },
+    {
+     "body": 88,
+     "hull": 88
+    },
+    {
+     "body": 142,
+     "hull": 142
+    }
+   ],
+   "moonbean": [
+    {
+     "body": 75,
+     "hull": 16
+    },
+    {
+     "body": 116,
+     "hull": 68
+    },
+    {
+     "body": 110,
+     "hull": 110
+    },
+    {
+     "body": 132,
+     "hull": 132
+    },
+    {
+     "body": 150,
+     "hull": 138
+    }
+   ]
+  },
+  "submittedPerInstance": {
+   "turnip": 707,
+   "moonbean": 1047
+  }
+ },
+ "s5-lineup-night-z0.png": {
+  "draws": 19,
+  "triangles": 29642,
+  "crops": {
+   "draws": 5,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 4
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-z0.png": {
+  "draws": 16,
+  "triangles": 36461,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-z1.png": {
+  "draws": 18,
+  "triangles": 45537,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-z2.png": {
+  "draws": 25,
+  "triangles": 56065,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-phone-z2.png": {
+  "draws": 25,
+  "triangles": 48048,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-phone-z1.png": {
+  "draws": 20,
+  "triangles": 41537,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "s5-field-night-z2.png": {
+  "draws": 30,
+  "triangles": 60004,
+  "crops": {
+   "draws": 4,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-0360.png": {
+  "draws": 30,
+  "triangles": 60004,
+  "crops": {
+   "draws": 4,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-0780.png": {
+  "draws": 28,
+  "triangles": 59984,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-1050.png": {
+  "draws": 29,
+  "triangles": 60000,
+  "crops": {
+   "draws": 3,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-1140.png": {
+  "draws": 30,
+  "triangles": 60004,
+  "crops": {
+   "draws": 4,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-1260.png": {
+  "draws": 30,
+  "triangles": 60004,
+  "crops": {
+   "draws": 4,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "day-1560.png": {
+  "draws": 30,
+  "triangles": 60004,
+  "crops": {
+   "draws": 4,
+   "instances": 27,
+   "chunkMeshes": 3,
+   "rebuilds": 3
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 89,
+   "rebuilds": 1
+  }
+ },
+ "pop-000.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-067.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-133.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-200.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-267.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-333.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-400.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ },
+ "pop-533.png": {
+  "draws": 18,
+  "triangles": 29640,
+  "crops": {
+   "draws": 4,
+   "instances": 12,
+   "chunkMeshes": 4,
+   "rebuilds": 6
+  },
+  "soil": {
+   "draws": 1,
+   "tiles": 60,
+   "rebuilds": 1
+  }
+ }
+}

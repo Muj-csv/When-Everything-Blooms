@@ -26,7 +26,7 @@ export const GAME_PALETTE: Record<string, string> = {
   // sanctuary
   'honey.glass': '#e3b86a', 'teal.deep': '#274c4f', 'stone.pale': '#d8d2c2',
   // crops and actors (§6, §7)
-  'turnip.violet': '#9a6fb0', moonleaf: '#a9b4c8', moonpod: '#8f97b8', 'leaf.warm': '#6f9e48', 'leaf.deep': '#4f7a3a', 'actor.coat': '#86352c',
+  'turnip.violet': '#9a6fb0', moonleaf: '#a9b4c8', moonpod: '#7b7fb6', 'leaf.warm': '#6f9e48', 'leaf.deep': '#4f7a3a', 'actor.coat': '#86352c',
   // tool metal (items.ts): the only neutral grey, so iron and steel do not snap to teal
   metal: '#8d9493', 'metal.dark': '#5c5f66',
   // darks so shadows do not collapse into the ink

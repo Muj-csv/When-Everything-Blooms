@@ -15,7 +15,7 @@ export interface Piece { g: BufferGeometry; token: string; ink?: number; unlit?:
 /** Item tokens (ART_DIRECTION §7, §9). glow.wonder is the one colour that means magic. */
 export const ITEM_TOKENS = {
   wood: '#a8754a', woodDark: '#6e4a33', metal: '#8d9493', leafWarm: '#6f9e48', leafDeep: '#4f7a3a',
-  turnipWhite: '#efe6d6', turnipViolet: '#9a6fb0', moonleaf: '#a9b4c8', moonpod: '#8f97b8', wonder: '#c8f0e0',
+  turnipWhite: '#efe6d6', turnipViolet: '#9a6fb0', moonleaf: '#a9b4c8', moonpod: '#7b7fb6', wonder: '#c8f0e0',
   glass: '#cfe3e6', glassShade: '#9fc2c8', cork: '#b88a58', twine: '#d9c29a', rime: '#eef1f4', ice: '#a9d4dc',
   kraft: '#cdb68a', paper: '#f1e9da', ink: '#5b4a5c', soil: '#7a5236',
 } as const;
