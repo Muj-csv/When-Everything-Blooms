@@ -141,7 +141,8 @@ describe('movement and collision', () => {
 describe('act: reach, queueing and the impact tick', () => {
   function setup(rows: string[], x: number, z: number) {
     const { m } = grid(rows);
-    const sim = new Sim(createGameState(m, [], assets, { x, z }));
+    // 0.2 behaviour: an empty bag, so a tap on soil only tills (no seed to chain a plant).
+    const sim = new Sim(createGameState(m, [], assets, { x, z }, { start: { coins: 0, items: [] } }));
     const events: GameEvent[] = [];
     const run = (n: number) => { for (let k = 0; k < n; k++) { sim.step(); events.push(...sim.drainEvents()); } };
     return { m, sim, events, run };
@@ -184,8 +185,8 @@ describe('act: reach, queueing and the impact tick', () => {
     const { m, sim, events, run } = setup(['SSg', 'ggg'], 0.5, 1.5);
     const planted = tileIndex(m, 0, 0), soil = tileIndex(m, 1, 0), grass = tileIndex(m, 2, 0);
     m.flags[planted] = m.flags[planted]! | TileFlag.Planted;
-    expect(resolveVerb(m, planted)).toBeNull();
-    expect(resolveVerb(m, grass)).toBeNull();
+    expect(resolveVerb(sim.state, planted)).toBeNull();
+    expect(resolveVerb(sim.state, grass)).toBeNull();
     sim.dispatch({ t: 'act', tile: { area: 'island', i: planted } });
     sim.dispatch({ t: 'act', tile: { area: 'island', i: grass } });
     run(1);
@@ -193,7 +194,7 @@ describe('act: reach, queueing and the impact tick', () => {
     sim.dispatch({ t: 'act', tile: { area: 'island', i: soil } });
     run(60);
     expect(m.flags[planted]! & TileFlag.Tilled).toBe(0);
-    expect(resolveVerb(m, soil)).toBeNull(); // already tilled
+    expect(resolveVerb(sim.state, soil)).toBe('water'); // already tilled: the auto-tool now offers water
   });
   it('hold-to-repeat queues a row and works through it in order', () => {
     const { m, sim, events, run } = setup(['SSSS', 'gggg'], 0.5, 1.5);
@@ -203,10 +204,10 @@ describe('act: reach, queueing and the impact tick', () => {
     expect(changed).toEqual([0, 1, 2, 3].map((x) => tileIndex(m, x, 0)));
   });
   it('keyboard auto-target picks the tile ahead first', () => {
-    const { m } = grid(['SSS', 'ggg', 'ggg']);
+    const { m, sim } = setup(['SSS', 'ggg', 'ggg'], 1.5, 1.5);
     const here = tileIndex(m, 1, 1);
-    expect(autoTarget(m, here, Math.PI)).toBe(tileIndex(m, 1, 0)); // facing -z
-    expect(autoTarget(m, here, 0)).toBeNull();                     // facing +z: grass only
+    expect(autoTarget(sim.state, here, Math.PI)).toBe(tileIndex(m, 1, 0)); // facing -z
+    expect(autoTarget(sim.state, here, 0)).toBeNull();                     // facing +z: grass only
   });
 });
 

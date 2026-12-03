@@ -340,7 +340,7 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
         if (hoverRing.visible) hoverRing.visible = sim.verbAt(ev.tile.i) !== null;
         break;
       }
-      case 'actionStarted': actors.playAction(ev.verb); ringTile(actors.ring, ev.tile.i); ringIdle = 0; break;
+      case 'actionStarted': if (ev.verb !== 'visit') actors.playAction('till'); ringTile(actors.ring, ev.tile.i); ringIdle = 0; break;
       case 'pathPlanned': if (ev.partial) { ringTile(actors.ring, ev.goal.i); ringBase = actors.ring.position.x; ringShake = 0; } break;
       case 'commandRejected': break;
     }

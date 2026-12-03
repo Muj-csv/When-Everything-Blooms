@@ -8,7 +8,7 @@ export type Terrain = (typeof Terrain)[keyof typeof Terrain];
 export const WATER_Y = -0.15;   // sea surface; sea tiles sit at height -1
 export const CHUNK = 16;
 
-/** Per-tile state bits (ARCHITECTURE §6). Planted marks a tile holding a crop until the crop store lands (0.3). */
+/** Per-tile state bits (ARCHITECTURE §6). Planted mirrors the crop store (systems/farming): a crop stands here. */
 export const TileFlag = { Tilled: 1, Watered: 2, Blocked: 4, NoBuild: 8, Planted: 16 } as const;
 /** Tilled soil sits this far above its tile (ARCHITECTURE §7: protects depth on the 0.04 m soil lift). */
 export const TILLED_LIFT = 0.04;

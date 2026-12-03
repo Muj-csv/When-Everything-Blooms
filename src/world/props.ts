@@ -136,6 +136,9 @@ export function placePropsReport(m: TileMap, assets: AssetLookup, seed = 7): Pla
       rnd();
       continue;
     }
+    // 0.3: crops are sim state (systems/farming), never placed props. A null pick still spends the yaw-jitter roll
+    // `add` would have spent, so the rest of the island's dressing does not reshuffle; the 3×3 bed stays bare soil.
+    if (asset === null) { rnd(); continue; }
     add(asset, x, z, quarter, { jitterYaw: fp !== undefined && fp[0] === fp[1], vary: band.vary });
   }
   return { props, skippedPlaced, unknownIds: [...unknownIds] };

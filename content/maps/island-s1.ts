@@ -39,7 +39,7 @@ export const SLICE_X0 = 22;
 export const SLICE_ROWS: readonly (readonly [number, string])[] = [
   [24, `nnnnnnnnnnnnnnnnnnggnnnnnn****pIppii**`],
   [26, `"""""CCCC"""""""""++""""""xxxxxxppii""`],
-  [28, `"""""CCCC"""""""tt++""""""""r"""""||""`],
+  [28, `"""""CCCC"""""""tt++""""""r"""""""||""`],
   [30, `"""""""""l""""""""++########RRRRRR||""`],
   [32, `""""""""""""""""""++#SSSS###RRBRRR||""`],
   [34, `""""FFPPPFFFFFFF""++#SSSS###RRRRRR||""`],
@@ -162,3 +162,21 @@ export const NPC_SPOTS: readonly { id: string; x: number; z: number; yawDeg?: nu
   { id: 'corwin', x: 44.8, z: 51.5, yawDeg: 160 }, // on the jetty, lantern pole in hand
   { id: 'pell', x: 27.5, z: 32.5, yawDeg: 70 },   // at the farm's north edge
 ];
+
+// ── 0.3 farm spots (round A) ────────────────────────────────────────────────────────────────────────────────
+/** Places the player acts on to sleep, buy and sell (GAME_DESIGN §3, §10; WORLD §5.3). `rect` = the tiles a tap
+ * targets (the building's footprint, inclusive [x0, z0, x1, z1]); `stand` = where the player stands (the bed spot
+ * also = where the player wakes); `reach` = how close (metres, from the player to the rect) a sheet's Commands may
+ * be sent from. */
+export type SpotId = 'bed' | 'stall' | 'sellBox';
+export interface FarmSpot { id: SpotId; rect: readonly [number, number, number, number]; stand: { x: number; z: number }; reach: number }
+export const FARM_SPOTS: readonly FarmSpot[] = [
+  { id: 'bed', rect: [28, 27, 30, 29], stand: { x: 29.5, z: 30.5 }, reach: 1.75 },      // Keeper's Cottage door (house-blue)
+  { id: 'stall', rect: [44, 33, 46, 35], stand: { x: 45.5, z: 36.5 }, reach: 1.75 },    // Wyn's shop, the honesty shelf (house-red)
+  { id: 'sellBox', rect: [41, 48, 43, 49], stand: { x: 42.5, z: 50.5 }, reach: 1.75 },  // Corwin's sell crate (honesty-counter)
+];
+
+/** Glyphs whose soil is frost-touched every night (the 2-tile frost bed by the rime-line, D7). */
+export const FROST_BED_GLYPH = 'r';
+/** Glyphs of tiles under a roof or canopy (`covered`; none on farm soil in 0.3). */
+export const COVERED_GLYPHS = '';
