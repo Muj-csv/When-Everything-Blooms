@@ -1,0 +1,632 @@
+{
+ "viewport": "phone-390x844",
+ "size": [
+  390,
+  844
+ ],
+ "touch": true,
+ "dpr": 3,
+ "art": "default",
+ "renderers": {
+  "soil": "artisan",
+  "crops": "artisan",
+  "lighting": "artisan"
+ },
+ "checks": [
+  {
+   "check": "new game: Day 1 at 15:00, 50 coins, 9 Turnip seeds",
+   "ok": true,
+   "detail": {
+    "day": 1,
+    "minute": 901,
+    "held": 0,
+    "label": "The Lean Spring \u00b7 Day 1 \u00b7 15:01",
+    "coins": 50,
+    "selected": 0,
+    "bag": [
+     {
+      "id": "seed.turnip",
+      "qty": 9
+     }
+    ],
+    "sellBox": [],
+    "crops": [],
+    "almanac": [
+     {
+      "day": 1,
+      "type": "arrived",
+      "ref": ""
+     }
+    ],
+    "impl": {
+     "soil": "artisan",
+     "crops": "artisan",
+     "lighting": "artisan"
+    },
+    "sheet": null,
+    "saveStatus": "idle",
+    "store": "idb",
+    "canonicalSaves": 0
+   }
+  },
+  {
+   "check": "tap = till + plant: 9 Turnips planted, 0 seeds left",
+   "ok": true,
+   "detail": {
+    "day": 1,
+    "minute": 926,
+    "held": 0,
+    "label": "The Lean Spring \u00b7 Day 1 \u00b7 15:26",
+    "coins": 50,
+    "selected": 0,
+    "bag": [],
+    "sellBox": [],
+    "crops": [
+     {
+      "i": 2748,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2749,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2750,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2828,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2829,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2830,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2908,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2909,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     },
+     {
+      "i": 2910,
+      "crop": "turnip",
+      "days": 0,
+      "stage": 0,
+      "paused": false
+     }
+    ],
+    "almanac": [
+     {
+      "day": 1,
+      "type": "arrived",
+      "ref": ""
+     },
+     {
+      "day": 1,
+      "type": "firstPlanting",
+      "ref": ""
+     }
+    ],
+    "impl": {
+     "soil": "artisan",
+     "crops": "artisan",
+     "lighting": "artisan"
+    },
+    "sheet": null,
+    "saveStatus": "idle",
+    "store": "idb",
+    "canonicalSaves": 0
+   }
+  },
+  {
+   "check": "Bed button walks to the cottage and opens the sleep sheet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "clock is held while the sheet is open",
+   "ok": true,
+   "detail": {
+    "before": 1236,
+    "after": 1236
+   }
+  },
+  {
+   "check": "wake card opens at dawn",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "Day 2 at 06:00, 9 sprouts",
+   "ok": true,
+   "detail": [
+    {
+     "i": 2748,
+     "crop": "turnip",
+     "days": 1,
+     "stage": 1,
+     "paused": false
+    },
+    {
+     "i": 2749,
+     "crop": "turnip",
+     "days": 1,
+     "stage": 1,
+     "paused": false
+    }
+   ]
+  },
+  {
+   "check": "Bed button walks to the cottage and opens the sleep sheet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "clock is held while the sheet is open",
+   "ok": true,
+   "detail": {
+    "before": 381,
+    "after": 381
+   }
+  },
+  {
+   "check": "wake card opens at dawn",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "Day 3: all 9 Turnips ripe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "harvest: 9 Turnips in the bag, plot back to tilled soil",
+   "ok": true,
+   "detail": [
+    {
+     "id": "crop.turnip",
+     "qty": 9
+    }
+   ]
+  },
+  {
+   "check": "Almanac: first harvest on day 3",
+   "ok": true,
+   "detail": [
+    {
+     "day": 1,
+     "type": "arrived",
+     "ref": ""
+    },
+    {
+     "day": 1,
+     "type": "firstPlanting",
+     "ref": ""
+    },
+    {
+     "day": 3,
+     "type": "firstHarvest",
+     "ref": "turnip"
+    }
+   ]
+  },
+  {
+   "check": "Sell box button walks to the beach crate and opens its sheet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "sell box holds 9 Turnips, coins unchanged until dawn",
+   "ok": true,
+   "detail": {
+    "day": 3,
+    "minute": 391,
+    "held": 1,
+    "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:31",
+    "coins": 50,
+    "selected": 0,
+    "bag": [],
+    "sellBox": [
+     {
+      "id": "crop.turnip",
+      "qty": 9
+     }
+    ],
+    "crops": [],
+    "almanac": [
+     {
+      "day": 1,
+      "type": "arrived",
+      "ref": ""
+     },
+     {
+      "day": 1,
+      "type": "firstPlanting",
+      "ref": ""
+     },
+     {
+      "day": 3,
+      "type": "firstHarvest",
+      "ref": "turnip"
+     }
+    ],
+    "impl": {
+     "soil": "artisan",
+     "crops": "artisan",
+     "lighting": "artisan"
+    },
+    "sheet": "sellBox",
+    "saveStatus": "saved",
+    "store": "idb",
+    "canonicalSaves": 2
+   }
+  },
+  {
+   "check": "Bed button walks to the cottage and opens the sleep sheet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "clock is held while the sheet is open",
+   "ok": true,
+   "detail": {
+    "before": 404,
+    "after": 404
+   }
+  },
+  {
+   "check": "wake card opens at dawn",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "dawn payout: 9 x 25 = 225 coins",
+   "ok": true,
+   "detail": 275
+  },
+  {
+   "check": "Almanac: first sale",
+   "ok": true,
+   "detail": [
+    {
+     "day": 1,
+     "type": "arrived",
+     "ref": ""
+    },
+    {
+     "day": 1,
+     "type": "firstPlanting",
+     "ref": ""
+    },
+    {
+     "day": 3,
+     "type": "firstHarvest",
+     "ref": "turnip"
+    },
+    {
+     "day": 3,
+     "type": "firstSale",
+     "ref": ""
+    }
+   ]
+  },
+  {
+   "check": "Stall button walks to Wyn's shop and opens the stall sheet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "bought 9 seeds for 90",
+   "ok": true,
+   "detail": {
+    "day": 4,
+    "minute": 370,
+    "held": 1,
+    "label": "The Lean Spring \u00b7 Day 4 \u00b7 06:10",
+    "coins": 185,
+    "selected": 0,
+    "bag": [
+     {
+      "id": "seed.turnip",
+      "qty": 9
+     }
+    ],
+    "sellBox": [],
+    "crops": [],
+    "almanac": [
+     {
+      "day": 1,
+      "type": "arrived",
+      "ref": ""
+     },
+     {
+      "day": 1,
+      "type": "firstPlanting",
+      "ref": ""
+     },
+     {
+      "day": 3,
+      "type": "firstHarvest",
+      "ref": "turnip"
+     },
+     {
+      "day": 3,
+      "type": "firstSale",
+      "ref": ""
+     }
+    ],
+    "impl": {
+     "soil": "artisan",
+     "crops": "artisan",
+     "lighting": "artisan"
+    },
+    "sheet": "stall",
+    "saveStatus": "saved",
+    "store": "idb",
+    "canonicalSaves": 3
+   }
+  },
+  {
+   "check": "reload restores day, coins, bag, crops and the Almanac (IndexedDB)",
+   "ok": true,
+   "detail": {
+    "day": [
+     4,
+     4
+    ],
+    "coins": [
+     185,
+     185
+    ],
+    "store": [
+     "idb",
+     "idb"
+    ]
+   }
+  },
+  {
+   "check": "export \u2192 import \u2192 identical save (Almanac included)",
+   "ok": true,
+   "detail": {
+    "err": null,
+    "diff": []
+   }
+  },
+  {
+   "check": "a newer-schema save is refused",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "Export downloads a plain-JSON .islasave (schema 1, Almanac inside)",
+   "ok": true,
+   "detail": "isla-current-2026-12-03.islasave"
+  },
+  {
+   "check": "no console errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "steps": [
+  {
+   "step": "start",
+   "png": "phone-390x844-01-start.png",
+   "label": "The Lean Spring \u00b7 Day 1 \u00b7 15:03",
+   "coins": 50,
+   "bag": [
+    {
+     "id": "seed.turnip",
+     "qty": 9
+    }
+   ],
+   "crops": 0,
+   "sheet": null,
+   "save": "idle"
+  },
+  {
+   "step": "planted",
+   "png": "phone-390x844-02-planted.png",
+   "label": "The Lean Spring \u00b7 Day 1 \u00b7 15:28",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": null,
+   "save": "idle"
+  },
+  {
+   "step": "watered",
+   "png": "phone-390x844-03-watered.png",
+   "label": "The Lean Spring \u00b7 Day 1 \u00b7 15:44",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": null,
+   "save": "idle"
+  },
+  {
+   "step": "dusk",
+   "png": "phone-390x844-04-dusk.png",
+   "label": "The Lean Spring \u00b7 Day 1 \u00b7 20:32",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": null,
+   "save": "idle"
+  },
+  {
+   "step": "sleep-sheet-day2",
+   "png": "phone-390x844-05-sleep-sheet-day2.png",
+   "label": "The Lean Spring \u00b7 Day 1 \u00b7 20:36",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": "bed",
+   "save": "idle"
+  },
+  {
+   "step": "wake-day2",
+   "png": "phone-390x844-06-wake-day2.png",
+   "label": "The Lean Spring \u00b7 Day 2 \u00b7 06:00",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": "wake",
+   "save": "saved"
+  },
+  {
+   "step": "sleep-sheet-day3",
+   "png": "phone-390x844-07-sleep-sheet-day3.png",
+   "label": "The Lean Spring \u00b7 Day 2 \u00b7 06:21",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": "bed",
+   "save": "saved"
+  },
+  {
+   "step": "wake-day3",
+   "png": "phone-390x844-08-wake-day3.png",
+   "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:00",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": "wake",
+   "save": "saved"
+  },
+  {
+   "step": "ripe",
+   "png": "phone-390x844-09-ripe.png",
+   "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:02",
+   "coins": 50,
+   "bag": [],
+   "crops": 9,
+   "sheet": null,
+   "save": "saved"
+  },
+  {
+   "step": "harvested",
+   "png": "phone-390x844-10-harvested.png",
+   "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:19",
+   "coins": 50,
+   "bag": [
+    {
+     "id": "crop.turnip",
+     "qty": 9
+    }
+   ],
+   "crops": 0,
+   "sheet": null,
+   "save": "saved"
+  },
+  {
+   "step": "sellbox-sheet",
+   "png": "phone-390x844-11-sellbox-sheet.png",
+   "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:31",
+   "coins": 50,
+   "bag": [],
+   "crops": 0,
+   "sheet": "sellBox",
+   "save": "saved"
+  },
+  {
+   "step": "sleep-sheet-day4",
+   "png": "phone-390x844-12-sleep-sheet-day4.png",
+   "label": "The Lean Spring \u00b7 Day 3 \u00b7 06:44",
+   "coins": 50,
+   "bag": [],
+   "crops": 0,
+   "sheet": "bed",
+   "save": "saved"
+  },
+  {
+   "step": "wake-day4",
+   "png": "phone-390x844-13-wake-day4.png",
+   "label": "The Lean Spring \u00b7 Day 4 \u00b7 06:00",
+   "coins": 275,
+   "bag": [],
+   "crops": 0,
+   "sheet": "wake",
+   "save": "saved"
+  },
+  {
+   "step": "stall-sheet",
+   "png": "phone-390x844-14-stall-sheet.png",
+   "label": "The Lean Spring \u00b7 Day 4 \u00b7 06:10",
+   "coins": 185,
+   "bag": [
+    {
+     "id": "seed.turnip",
+     "qty": 9
+    }
+   ],
+   "crops": 0,
+   "sheet": "stall",
+   "save": "saved"
+  },
+  {
+   "step": "after-reload",
+   "png": "phone-390x844-15-after-reload.png",
+   "label": "The Lean Spring \u00b7 Day 4 \u00b7 06:13",
+   "coins": 185,
+   "bag": [
+    {
+     "id": "seed.turnip",
+     "qty": 9
+    }
+   ],
+   "crops": 0,
+   "sheet": null,
+   "save": "idle"
+  },
+  {
+   "step": "save-sheet",
+   "png": "phone-390x844-16-save-sheet.png",
+   "label": "The Lean Spring \u00b7 Day 4 \u00b7 06:15",
+   "coins": 185,
+   "bag": [
+    {
+     "id": "seed.turnip",
+     "qty": 9
+    }
+   ],
+   "crops": 0,
+   "sheet": "save",
+   "save": "saved"
+  }
+ ],
+ "consoleErrors": [],
+ "passed": 26,
+ "failed": 0
+}
