@@ -1,5 +1,11 @@
-// Boot entry, build 0.2 "walking skeleton": capability check → island view + sim → build tag → test hooks.
+// Boot entry, build 0.3 round A: capability check → save load → island view + sim → debug HUD + autosave → build
+// tag → test hooks.
 import { parseFlags } from './render/flags';
+import { CLOCK } from './data/time';
+import { ISLAND_TILES } from './world/islandMap';
+import { noStore, openSlotStore, readFileText, SaveManager } from './save/browser';
+import { parseSave, saveToJson } from './save/serialize';
+import { SaveError } from './save/schema';
 
 const DEV = import.meta.env.MODE !== 'production';
 
@@ -30,16 +36,63 @@ async function boot(): Promise<void> {
     return;
   }
   const touch = matchMedia('(pointer: coarse)').matches;
+  const q = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
+  const artPlaceholder = q.get('art') === 'placeholder' || q.get('farmfx') === 'placeholder';
+  // Save v1 (ARCHITECTURE §14): IndexedDB (localStorage fallback). `?fresh=1` (dev/test) ignores the stored save
+  // and never writes, for clean smoke runs.
+  const fresh = DEV && q.get('fresh') === '1';
+  const saves = new SaveManager(fresh ? noStore : await openSlotStore(), ISLAND_TILES, { version: __VERSION__, sha: __SHA__ || 'dev' });
+  const loaded = await saves.load();
   const { createS1App } = await import('./render/s1App');
   let app: Awaited<ReturnType<typeof createS1App>>;
   try {
-    app = await createS1App(flags, touch);
+    app = await createS1App(flags, touch, { dev: DEV, save: loaded.save, artPlaceholder });
   } catch (err) {
     console.error('[isla] boot failed', err);
     stamp(`The island could not load (${err instanceof Error ? err.message : String(err)}). Try again, or add #grey=1.`);
     return;
   }
   if (!flags.nohud) buildTag();
+
+  // Autosave (GAME_DESIGN §3, ARCHITECTURE §14): canonical on waking (after sleep / the doze) and every
+  // CLOCK.autosaveEveryGameHours game hours; a suspend snapshot when the tab is hidden. Always between sim steps.
+  const st = app.sim.state;
+  app.onSimEvent((ev) => {
+    if (ev.e === 'dayStarted') { void saves.saveCanonical(st); void saves.askPersist(); }
+    else if (ev.e === 'timeTick' && ev.minute % (CLOCK.autosaveEveryGameHours * 60) === 0) void saves.saveCanonical(st);
+  });
+  const suspend = (): void => { void saves.saveSuspend(st); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') suspend(); });
+  window.addEventListener('pagehide', suspend);
+  const saveLabel = (): string => ({ idle: loaded.source === 'none' ? 'New game' : 'Resumed', saving: 'Saving…', saved: 'Saved', failed: 'Save failed', readOnly: 'Read-only (save kept)', noStorage: 'Not saving' } as const)[saves.status];
+  const importText = (text: string): string | null => {
+    try {
+      const save = saves.parseImport(text);
+      app.loadSave(save);
+      void saves.saveCanonical(st);
+      return null;
+    } catch (e) {
+      return e instanceof SaveError ? e.message : String(e);
+    }
+  };
+
+  // TEMPORARY debug HUD (round A): clock, hotbar, sheets. Lazy so the real UI can replace it without touching boot.
+  let hud: import('./ui/debug/debugHud').DebugHud | null = null;
+  if (!flags.nohud) {
+    const { DebugHud } = await import('./ui/debug/debugHud');
+    hud = new DebugHud({
+      sim: app.sim,
+      send: (cmd) => { app.sim.dispatch(cmd); },
+      doorTile: (id) => app.doorTile(id),
+      exportSave: () => saves.exportFile(st),
+      importSave: async (file) => { try { return importText(await readFileText(file)); } catch (e) { return String(e instanceof Error ? e.message : e); } },
+      saveStatus: saveLabel,
+    });
+    const h = hud;
+    app.onSimEvent((ev) => h.onEvent(ev));
+    app.onFrame((f) => h.update(f.t));
+    if (loaded.blocked) h.say(`Your save could not be opened here (${loaded.blocked.message}). It is kept; this session will not save.`);
+  }
 
   const label = flags.label;
   const config = {
@@ -88,6 +141,24 @@ async function boot(): Promise<void> {
       zoomIndex: () => app.rig.zoomIndex,
       sent: () => app.controls.sent,
       log: () => app.sim.log.slice(-50),
+      // 0.3 round A hooks: farm, clock, economy and saves.
+      farm: () => {
+        const f = app.sim.state;
+        return {
+          day: f.clock.day, minute: f.clock.minute, held: f.clock.holds, label: app.sim.clockLabel(), coins: f.coins,
+          selected: f.player.selected, bag: f.bag.slots.filter(Boolean), sellBox: f.sellBox.slots.filter(Boolean),
+          crops: [...f.crops.entries()].map(([i, c]) => ({ i, ...c })), almanac: f.almanac, impl: app.farm.impl,
+          sheet: hud?.sheetOpen ?? null, saveStatus: saves.status, store: saves.store.kind, canonicalSaves: saves.canonicalSaves,
+        };
+      },
+      clockSample: () => app.farm.clockSample(),
+      doorTile: (id: 'bed' | 'stall' | 'sellBox') => app.doorTile(id),
+      saveNow: () => saves.saveCanonical(st),
+      suspendNow: () => saves.saveSuspend(st),
+      exportSave: () => saveToJson(saves.snapshot(st)),
+      loadSave: (json: string) => importText(json),
+      parseOnly: (json: string) => { try { parseSave(json, ISLAND_TILES); return null; } catch (e) { return String(e); } },
+      readStored: (key: 'current' | 'suspend' | 'bak0') => saves.store.get(key),
     };
   }
   if (!flags.nohud) testMenu(flags.cam, flags.k);

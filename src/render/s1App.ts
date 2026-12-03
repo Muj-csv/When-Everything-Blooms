@@ -8,6 +8,12 @@ import {
 } from 'three';
 import { buildIslandMap, TILLED_LIFT, TileFlag, tileIndex, type TileMap, CHUNK } from '../world/islandMap';
 import { createGameState, Sim } from '../core/sim';
+import { applySave } from '../save/serialize';
+import type { SaveFile } from '../save/schema';
+import { spotById, spotDoorTile } from '../systems/spots';
+import type { SpotId } from '../../content/maps/island-s1';
+import { FarmView } from './farmView';
+import type { FarmRenderContext } from './contracts/farm';
 import { FixedStep } from '../core/loop';
 import { PLAYER_SPAWN } from '../data/movement';
 import { walkBounds } from '../world/walk';
@@ -54,7 +60,13 @@ export interface S1App {
   map: TileMap; props: Prop[]; rig: CameraRig; renderer: WebGLRenderer; scene: Scene;
   uniforms: WorldUniforms; terrain: TerrainView; propsView: PropsView; packView: PackPropsView | null; actors: ActorLayer; fx: FxLayer;
   manifest: AssetManifest; mode: 'packs' | 'grey';
-  occlusion: Occlusion; release: ReleaseTween; sim: Sim; controls: Controls;
+  occlusion: Occlusion; release: ReleaseTween; sim: Sim; controls: Controls; farm: FarmView;
+  /** Sim Events, after the view has handled them (ui, saving). */
+  onSimEvent(fn: (ev: GameEvent) => void): () => void;
+  /** Put a validated save into the running game (import): world bits, crops, player, clock; view resynced. */
+  loadSave(save: SaveFile): void;
+  /** The tile a tap on a spot's building targets (its door). */
+  doorTile(id: SpotId): number;
   tapAt(clientX: number, clientY: number): PickResult | null;
   setFocus(x: number, z: number): void;
   /** Hide/show the player (screen measurements diff a frame with and without it). */
@@ -71,7 +83,16 @@ export interface S1App {
   fxHitches: { kind: string; frameMs: number; cpuMs: number }[];
 }
 
-export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> {
+export interface S1Options {
+  /** Accept `dbg` Commands (dev/test builds). */
+  dev?: boolean;
+  /** A validated save to resume (applied before the first frame). */
+  save?: SaveFile | null;
+  /** `?art=placeholder`: the placeholder farm renderers instead of the Artisan's. */
+  artPlaceholder?: boolean;
+}
+
+export async function createS1App(flags: Flags, touch: boolean, opts: S1Options = {}): Promise<S1App> {
   const tBoot = now();
   const manifest = await fetchManifest();
   const tManifest = now();
@@ -81,7 +102,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   const props = placed.props;
   if (placed.unknownIds.length || placed.skippedPlaced.length) console.warn('[isla] placement:', placed);
   // The sim owns the player and every tile change from here on (ADR-002).
-  const sim = new Sim(createGameState(map, props, lookup, flags.focus ? { x: flags.focus.x + 0.5, z: flags.focus.z + 0.5 } : PLAYER_SPAWN));
+  const sim = new Sim(createGameState(map, props, lookup, flags.focus ? { x: flags.focus.x + 0.5, z: flags.focus.z + 0.5 } : PLAYER_SPAWN), { dev: opts.dev ?? false });
+  if (opts.save) { applySave(sim.state, opts.save); sim.resetTransient(); }
   const stepper = new FixedStep();
   const tWorld = now();
 
@@ -135,7 +157,8 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   scene.add(hemi, sun, sun.target);
 
   const topDown = flags.cam !== 'iso';
-  const SUN = topDown ? SUN_TOPDOWN : SUN_ISO;
+  // The sun direction is shared with the lighting driver (contracts/farm.ts: it may change it, then ask for a refit).
+  const SUN = (topDown ? SUN_TOPDOWN : SUN_ISO).clone();
   const k = flags.k ?? TOPDOWN_CAMERA.k;
   // Characters (D-038) by default; capsules in the greybox fallback. NPCs without an authored yaw face the camera.
   const actors: ActorLayer = mode === 'grey' ? new ActorsView() : new CharacterActorsView(lib, topDown ? 0 : Math.PI / 4);
@@ -262,6 +285,17 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     pendingShadowCull = false;
   };
 
+  // Farm render glue (contracts/farm.ts): the Artisan's soil/crop/lighting implementations if present, else
+  // placeholders (`?art=placeholder` forces them).
+  let refitRequested = false;
+  const farmCtx: FarmRenderContext = {
+    scene, sun, hemi, fog: scene.fog as Fog, background: scene.background as Color, sunDir: SUN,
+    requestShadowRefit: () => { refitRequested = true; },
+    uniforms, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, topDown,
+  };
+  const farm = new FarmView(farmCtx, sim, opts.artPlaceholder ?? false);
+  console.log(`[isla] farm renderers: soil ${farm.impl.soil}, crops ${farm.impl.crops}, lighting ${farm.impl.lighting}`);
+
   // Input → Commands (src/input). Picking stays the grid pick (S1: 0 mis-picks); the target ring marks where the
   // player is going or what it will act on, the hover ring highlights an actionable tile before commit.
   const tapAt = (clientX: number, clientY: number): PickResult | null => {
@@ -332,18 +366,35 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
   // Sim Events → view. tileChanged rebuilds one terrain chunk; actionStarted plays the clip (the sim already
   // decided when the tile changes); a partial path shakes the target ring (GAME_DESIGN §14).
   let ringBase = 0;
+  // The terrain mesh only shows tilled furrows, so only a change of the Tilled bit rebuilds its chunk.
+  const tilledShown = new Uint8Array(map.flags.length);
+  for (let i = 0; i < tilledShown.length; i++) tilledShown[i] = map.flags[i]! & TileFlag.Tilled;
+  const simListeners = new Set<(ev: GameEvent) => void>();
   const onEvent = (ev: GameEvent): void => {
+    farm.onEvent(ev);
     switch (ev.e) {
       case 'tileChanged': {
-        const x = ev.tile.i % map.width, z = Math.floor(ev.tile.i / map.width);
-        terrain.rebuild(Math.floor(x / CHUNK), Math.floor(z / CHUNK), now);
+        const t = map.flags[ev.tile.i]! & TileFlag.Tilled;
+        if (t !== tilledShown[ev.tile.i]) {
+          tilledShown[ev.tile.i] = t;
+          const x = ev.tile.i % map.width, z = Math.floor(ev.tile.i / map.width);
+          terrain.rebuild(Math.floor(x / CHUNK), Math.floor(z / CHUNK), now);
+        }
         if (hoverRing.visible) hoverRing.visible = sim.verbAt(ev.tile.i) !== null;
+        break;
+      }
+      case 'dayStarted': {
+        // Woke at the cottage: snap the view there (a teleport, not a walk).
+        player.x = P.x; player.z = P.z; player.y = heightAt(P.x, P.z);
+        rig.snapTo(player.x, player.y, player.z);
+        refitRequested = true;
         break;
       }
       case 'actionStarted': if (ev.verb !== 'visit') actors.playAction('till'); ringTile(actors.ring, ev.tile.i); ringIdle = 0; break;
       case 'pathPlanned': if (ev.partial) { ringTile(actors.ring, ev.goal.i); ringBase = actors.ring.position.x; ringShake = 0; } break;
       case 'commandRejected': break;
     }
+    for (const fn of simListeners) fn(ev);
   };
 
   const hooks = new Set<(s: FrameSample) => void>();
@@ -405,9 +456,10 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
       else if (fxCycle.t >= 20) { fxCycle.t = 0; fxCycle.phase = 0; }
     }
     fx.update(dt);
+    farm.update(dt, tSec);
     if (releaseAt >= 0 && tSec >= releaseAt) { release.start(); releaseAt = -1; }
     release.update(dtMs);
-    if ((rig.movedSinceRefit > REFIT_MOVE || rig.zoomIndex !== lastZoom) && now() - lastRefitAt >= 1000 / REFIT_HZ) fitShadow();
+    if ((refitRequested || rig.movedSinceRefit > REFIT_MOVE || rig.zoomIndex !== lastZoom) && now() - lastRefitAt >= 1000 / REFIT_HZ) { refitRequested = false; fitShadow(); }
     cullProps();
     const fog = scene.fog as Fog;
     if (topDown) { fog.near = rig.focusDepth + 40; fog.far = rig.focusDepth + 120; } // top-down: no depth haze on screen
@@ -419,12 +471,29 @@ export async function createS1App(flags: Flags, touch: boolean): Promise<S1App> 
     for (const h of hooks) h(s);
     requestAnimationFrame(step);
   };
-  document.addEventListener('visibilitychange', () => { last = now(); stepper.reset(); });
+  // A hidden tab holds the game clock (GAME_DESIGN §3); on return the frame backlog is dropped, never replayed.
+  document.addEventListener('visibilitychange', () => {
+    last = now(); stepper.reset();
+    sim.dispatch({ t: 'clockHold', on: document.visibilityState === 'hidden', reason: 'hidden' });
+  });
   requestAnimationFrame((ts) => { last = ts; requestAnimationFrame(step); });
 
   const app: S1App = {
     map, props, rig, renderer, scene, uniforms, terrain, propsView, packView, actors, fx, occlusion, release, tapAt, firstFrameMs, fxHitches,
-    manifest, mode, sim, controls,
+    manifest, mode, sim, controls, farm,
+    onSimEvent(fn) { simListeners.add(fn); return () => simListeners.delete(fn); },
+    loadSave(save) {
+      applySave(sim.state, save);
+      sim.resetTransient();
+      for (let i = 0; i < tilledShown.length; i++) tilledShown[i] = map.flags[i]! & TileFlag.Tilled;
+      for (let cz = 0; cz < Math.ceil(map.depth / CHUNK); cz++) for (let cx = 0; cx < Math.ceil(map.width / CHUNK); cx++) terrain.rebuild(cx, cz, now);
+      farm.resyncAll();
+      player.x = P.x; player.z = P.z; player.y = heightAt(P.x, P.z);
+      actors.player.position.set(player.x, player.y, player.z);
+      rig.snapTo(player.x, player.y, player.z);
+      fitShadow();
+    },
+    doorTile(id) { return spotDoorTile(map, spotById(id)); },
     setFocus(x, z) {
       sim.teleport(x, z);
       player.x = x; player.z = z; player.y = heightAt(x, z);

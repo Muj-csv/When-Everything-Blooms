@@ -12,5 +12,6 @@ export const PLAYER_MOVE = {
   stuckTicks: 30,
 } as const;
 
-/** Spawn tile (the farm's north-east corner, by the Keeper's Cottage). */
-export const PLAYER_SPAWN = { x: 33.5, z: 39.5 } as const;
+/** New-game spawn: on the meadow between the Keeper's Cottage and the farm field, so the first view (desktop
+ * 20 tiles across) shows the cottage front and the field's top rows (0.3 round A). */
+export const PLAYER_SPAWN = { x: 32.5, z: 32.5 } as const;

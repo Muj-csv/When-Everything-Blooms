@@ -39,6 +39,8 @@ export function scriptedRun(stopAfterDay2 = false) {
   const { sim, run, ti } = h;
   const tap = (x: number, z: number, hold?: 'repeat') => sim.dispatch({ t: 'act', tile: { area: 'island', i: ti(x, z) }, hold });
   const idle = () => { run(2); for (let k = 0; k < 40 * 60 && !sim.idle; k++) run(1); };
+  // Start from a fixed point (not PLAYER_SPAWN), so the frozen schema-1 fixture never depends on the spawn data.
+  sim.dispatch({ t: 'dbg', op: 'teleport', x: 33.5, z: 39.5 });
   for (let x = 28; x <= 31; x++) tap(x, 35, 'repeat');
   idle();
   for (let x = 28; x <= 31; x++) tap(x, 35, 'repeat');

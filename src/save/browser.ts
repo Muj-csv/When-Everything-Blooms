@@ -79,7 +79,8 @@ function localStore(): SlotStore | null {
   };
 }
 
-const noStore: SlotStore = { kind: 'none', get: async () => null, putCurrent: async () => {}, put: async () => {}, del: async () => {} };
+/** Writes nothing (storage blocked, or `?fresh=1` smoke runs). */
+export const noStore: SlotStore = { kind: 'none', get: async () => null, putCurrent: async () => {}, put: async () => {}, del: async () => {} };
 
 export async function openSlotStore(prefer: 'idb' | 'local' = 'idb'): Promise<SlotStore> {
   if (prefer === 'idb') { const db = await openIdb(); if (db) return idbStore(db); }

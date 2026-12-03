@@ -78,6 +78,9 @@ function regionAt(x: number, z: number, glyph: string): number {
   return REGION_INDEX.hub;
 }
 
+/** Tile count of the authored island (80×64); the save validator needs it before the map is built. */
+export const ISLAND_TILES = MASTER_ROWS[0]!.length * 2 * MASTER_ROWS.length * 2;
+
 /** Decode the authored S1 layout into an 80×64 TileMap. */
 export function buildIslandMap(): TileMap {
   const W = MASTER_ROWS[0]!.length * 2, D = MASTER_ROWS.length * 2;
